@@ -1,15 +1,17 @@
 /** Черновые тексты из макета / кейсов.md — чистовая замена на этапе 5 */
 
+import { asset } from './asset.js'
+
 /** Этап 5: ассеты сертификатов (без подписей — только src / pdf) */
 export const certificates = [
-  { src: '/assets/certs/cert-01-google-ai-en.webp' },
-  { src: '/assets/certs/cert-04-neuro-pro-en.webp' },
-  { src: '/assets/certs/cert-05-business-booster.webp' },
-  { src: '/assets/certs/cert-06-vibe-coding-en.webp' },
-  { src: '/assets/certs/cert-08-elements-ai.webp' },
+  { src: asset('/assets/certs/cert-01-google-ai-en.webp') },
+  { src: asset('/assets/certs/cert-04-neuro-pro-en.webp') },
+  { src: asset('/assets/certs/cert-05-business-booster.webp') },
+  { src: asset('/assets/certs/cert-06-vibe-coding-en.webp') },
+  { src: asset('/assets/certs/cert-08-elements-ai.webp') },
   {
-    src: '/assets/certs/cert-09-inco-linkedin.webp',
-    pdf: '/assets/certs/cert-09-inco-linkedin.pdf',
+    src: asset('/assets/certs/cert-09-inco-linkedin.webp'),
+    pdf: asset('/assets/certs/cert-09-inco-linkedin.pdf'),
   },
 ]
 
@@ -57,11 +59,11 @@ export const groups = [
         materials: 4,
         featured: 'image',
         gallery: [
-          { type: 'image', src: '/assets/cases/social-fund/featured.webp' },
-          { type: 'image', src: '/assets/cases/social-fund/01.webp' },
-          { type: 'image', src: '/assets/cases/social-fund/02.webp' },
-          { type: 'image', src: '/assets/cases/social-fund/03.webp' },
-          { type: 'image', src: '/assets/cases/social-fund/04.webp' },
+          { type: 'image', src: asset('/assets/cases/social-fund/featured.webp') },
+          { type: 'image', src: asset('/assets/cases/social-fund/01.webp') },
+          { type: 'image', src: asset('/assets/cases/social-fund/02.webp') },
+          { type: 'image', src: asset('/assets/cases/social-fund/03.webp') },
+          { type: 'image', src: asset('/assets/cases/social-fund/04.webp') },
         ],
         links: [
           { label: 'Отчёт for-future.ru', href: 'https://for-future.ru/report-26' },
@@ -78,7 +80,7 @@ export const groups = [
         featured: 'image',
         gallery: [
           /* featured.webp был photo_22 (док. фото) — снят 2026-11-30 */
-          { type: 'image', src: '/assets/cases/email/01.webp' },
+          { type: 'image', src: asset('/assets/cases/email/01.webp') },
         ],
         /* Google Doc стратегия — GIF-кандидат (нет /pub) */
         gifNeeded: true,
@@ -96,10 +98,10 @@ export const groups = [
         gallery: [
           {
             type: 'video',
-            src: '/assets/cases/b2b/featured.mp4',
-            poster: '/assets/cases/b2b/featured-poster.webp',
+            src: asset('/assets/cases/b2b/featured.mp4'),
+            poster: asset('/assets/cases/b2b/featured-poster.webp'),
           },
-          { type: 'image', src: '/assets/cases/b2b/01.webp' },
+          { type: 'image', src: asset('/assets/cases/b2b/01.webp') },
         ],
         /* Google Doc таймлайн — GIF-кандидат; баннер/тезисы — в gallery */
         gifNeeded: true,
@@ -133,11 +135,11 @@ export const groups = [
         materials: 3,
         featured: 'image',
         gallery: [
-          { type: 'image', src: '/assets/cases/linkedin/featured.webp' },
+          { type: 'image', src: asset('/assets/cases/linkedin/featured.webp') },
           /* 01.webp = дубль ai-shorts/03.webp — снят, остаётся в ai-shorts */
-          { type: 'image', src: '/assets/cases/linkedin/02.webp' },
-          { type: 'image', src: '/assets/cases/linkedin/03.webp' },
-          { type: 'image', src: '/assets/cases/linkedin/04.webp' },
+          { type: 'image', src: asset('/assets/cases/linkedin/02.webp') },
+          { type: 'image', src: asset('/assets/cases/linkedin/03.webp') },
+          { type: 'image', src: asset('/assets/cases/linkedin/04.webp') },
         ],
         links: [
           {
@@ -157,20 +159,20 @@ export const groups = [
         gallery: [
           {
             type: 'video',
-            src: '/assets/cases/flav/featured.mp4',
-            poster: '/assets/cases/flav/featured-poster.webp',
+            src: asset('/assets/cases/flav/featured.mp4'),
+            poster: asset('/assets/cases/flav/featured-poster.webp'),
           },
-          { type: 'image', src: '/assets/cases/flav/01.webp' },
-          { type: 'image', src: '/assets/cases/flav/02.webp' },
+          { type: 'image', src: asset('/assets/cases/flav/01.webp') },
+          { type: 'image', src: asset('/assets/cases/flav/02.webp') },
           {
             type: 'video',
-            src: '/assets/cases/flav/03.mp4',
-            poster: '/assets/cases/flav/03-poster.webp',
+            src: asset('/assets/cases/flav/03.mp4'),
+            poster: asset('/assets/cases/flav/03-poster.webp'),
           },
           {
             type: 'video',
-            src: '/assets/cases/flav/04.mp4',
-            poster: '/assets/cases/flav/04-poster.webp',
+            src: asset('/assets/cases/flav/04.mp4'),
+            poster: asset('/assets/cases/flav/04-poster.webp'),
           },
         ],
         links: [],
@@ -194,8 +196,8 @@ export const groups = [
         gallery: [
           {
             type: 'video',
-            src: '/assets/cases/ai-ops/featured.mp4',
-            poster: '/assets/cases/ai-ops/featured-poster.webp',
+            src: asset('/assets/cases/ai-ops/featured.mp4'),
+            poster: asset('/assets/cases/ai-ops/featured-poster.webp'),
           },
         ],
         links: [],
@@ -299,8 +301,8 @@ export const groups = [
         gallery: [
           {
             type: 'video',
-            src: '/assets/cases/reels/featured.mp4',
-            poster: '/assets/cases/reels/featured-poster.webp',
+            src: asset('/assets/cases/reels/featured.mp4'),
+            poster: asset('/assets/cases/reels/featured-poster.webp'),
           },
         ],
         links: [],
@@ -315,13 +317,13 @@ export const groups = [
         materials: 6,
         featured: 'image',
         gallery: [
-          { type: 'image', src: '/assets/cases/avatar-video/featured.webp' },
-          { type: 'image', src: '/assets/cases/avatar-video/01.webp' },
-          { type: 'image', src: '/assets/cases/avatar-video/02.webp' },
-          { type: 'image', src: '/assets/cases/avatar-video/03.webp' },
-          { type: 'image', src: '/assets/cases/avatar-video/04.webp' },
-          { type: 'image', src: '/assets/cases/avatar-video/05.webp' },
-          { type: 'image', src: '/assets/cases/avatar-video/06.webp' },
+          { type: 'image', src: asset('/assets/cases/avatar-video/featured.webp') },
+          { type: 'image', src: asset('/assets/cases/avatar-video/01.webp') },
+          { type: 'image', src: asset('/assets/cases/avatar-video/02.webp') },
+          { type: 'image', src: asset('/assets/cases/avatar-video/03.webp') },
+          { type: 'image', src: asset('/assets/cases/avatar-video/04.webp') },
+          { type: 'image', src: asset('/assets/cases/avatar-video/05.webp') },
+          { type: 'image', src: asset('/assets/cases/avatar-video/06.webp') },
         ],
         links: [],
       },
@@ -336,20 +338,20 @@ export const groups = [
         gallery: [
           {
             type: 'video',
-            src: '/assets/cases/ai-shorts/featured.mp4',
-            poster: '/assets/cases/ai-shorts/featured-poster.webp',
+            src: asset('/assets/cases/ai-shorts/featured.mp4'),
+            poster: asset('/assets/cases/ai-shorts/featured-poster.webp'),
           },
           {
             type: 'video',
-            src: '/assets/cases/ai-shorts/01.mp4',
-            poster: '/assets/cases/ai-shorts/01-poster.webp',
+            src: asset('/assets/cases/ai-shorts/01.mp4'),
+            poster: asset('/assets/cases/ai-shorts/01-poster.webp'),
           },
           {
             type: 'video',
-            src: '/assets/cases/ai-shorts/02.mp4',
-            poster: '/assets/cases/ai-shorts/02-poster.webp',
+            src: asset('/assets/cases/ai-shorts/02.mp4'),
+            poster: asset('/assets/cases/ai-shorts/02-poster.webp'),
           },
-          { type: 'image', src: '/assets/cases/ai-shorts/03.webp' },
+          { type: 'image', src: asset('/assets/cases/ai-shorts/03.webp') },
         ],
         links: [],
       },
@@ -374,3 +376,22 @@ export const copy = {
     { id: 'contacts', label: 'Контакты' },
   ],
 }
+
+/** Apply Vite `base` to root-absolute media paths for GitHub Pages. */
+function rebaseMedia(node) {
+  if (Array.isArray(node)) {
+    for (const item of node) rebaseMedia(item)
+    return
+  }
+  if (!node || typeof node !== 'object') return
+  for (const [key, value] of Object.entries(node)) {
+    if ((key === 'src' || key === 'poster' || key === 'pdf') && typeof value === 'string') {
+      node[key] = asset(value)
+    } else {
+      rebaseMedia(value)
+    }
+  }
+}
+
+rebaseMedia(certificates)
+rebaseMedia(groups)

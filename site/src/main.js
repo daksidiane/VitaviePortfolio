@@ -16,6 +16,7 @@ import '@fontsource/roboto/cyrillic-ext-500.css'
 import '@fontsource/roboto/cyrillic-ext-600.css'
 import '@fontsource/roboto/cyrillic-ext-700.css'
 import './style.css'
+import { asset } from './asset.js'
 import { groups, copy, certificates, resumeHref, telegramHref, linkedinHref } from './data.js'
 
 const CERT_COUNT = certificates.length
@@ -101,7 +102,7 @@ function renderNav() {
           <span class="nav__role-02">${copy.role} • ${copy.name}</span>
         </p>
         <div class="nav__photo-wrap">
-          <img class="nav__photo" src="/assets/profile.webp" alt="Виктория Шелли" width="274" height="274" decoding="async" fetchpriority="high" />
+          <img class="nav__photo" src="${asset('/assets/profile.webp')}" alt="Виктория Шелли" width="274" height="274" decoding="async" fetchpriority="high" />
         </div>
         <p class="nav__name">${copy.name}</p>
         <div class="nav__links" aria-label="Связь">
@@ -125,16 +126,16 @@ function renderSocialRow() {
   return `
     <div class="btn-row btn-row--social">
       <a class="btn btn--pink btn--md" href="${telegramHref}" data-external="telegram" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
-        <img class="btn__icon" src="/assets/icon-telegram.svg" alt="" width="16" height="14" />
+        <img class="btn__icon" src="${asset('/assets/icon-telegram.svg')}" alt="" width="16" height="14" />
         <span class="btn__label btn__label--full">Telegram</span>
       </a>
       <a class="btn btn--green btn--md" href="${resumeHref}" data-external="resume">
-        <img class="btn__icon" src="/assets/icon-resume.svg" alt="" width="16" height="15" />
+        <img class="btn__icon" src="${asset('/assets/icon-resume.svg')}" alt="" width="16" height="15" />
         <span class="btn__label btn__label--full">Скачать резюме</span>
         <span class="btn__label btn__label--short">Резюме</span>
       </a>
       <a class="btn btn--pink btn--md" href="${linkedinHref}" data-external="linkedin" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-        <img class="btn__icon" src="/assets/icon-linkedin.svg" alt="" width="16" height="15" />
+        <img class="btn__icon" src="${asset('/assets/icon-linkedin.svg')}" alt="" width="16" height="15" />
         <span class="btn__label btn__label--full">LinkedIn</span>
       </a>
     </div>`
@@ -190,7 +191,7 @@ function renderCaseMaterials(group, active, { arrowSm = false } = {}) {
     })
     .join('')
 
-  const arrowSrc = arrowSm ? '/assets/arrow-up-end-sm.svg' : '/assets/arrow-up-end.svg'
+  const arrowSrc = arrowSm ? asset('/assets/arrow-up-end-sm.svg') : asset('/assets/arrow-up-end.svg')
   const arrowSize = arrowSm ? 12 : 48
   const gifChip = active.gifNeeded
     ? `<div class="materials__gif-chip" role="status"${active.gifNote ? ` title="${active.gifNote}"` : ''}>Нужен GIF${active.gifNote ? ` — ${active.gifNote}` : ''}</div>`
@@ -279,8 +280,8 @@ function renderOpenInnerMobile(group) {
     .map((c) => {
       const expanded = openIds.has(c.id)
       const chevron = expanded
-        ? '/assets/icon-collapse-case.svg'
-        : '/assets/icon-expand-case.svg'
+        ? asset('/assets/icon-collapse-case.svg')
+        : asset('/assets/icon-expand-case.svg')
       let body = ''
       if (expanded) {
         const { featured, thumbsBlock, links, gifChip } = renderCaseMaterials(group, c, {
@@ -388,13 +389,13 @@ function renderPopup() {
         </button>
         <div class="popup__stage">
           <button class="popup__nav popup__nav--prev" type="button" data-popup-prev aria-label="Предыдущее">
-            <img src="/assets/popup-prev.svg" alt="" width="64" height="64" />
+            <img src="${asset('/assets/popup-prev.svg')}" alt="" width="64" height="64" />
           </button>
           <div class="popup__main" id="popup-main">
             <div class="popup__media" id="popup-media" role="img" aria-label="Материал"></div>
           </div>
           <button class="popup__nav popup__nav--next" type="button" data-popup-next aria-label="Следующее">
-            <img src="/assets/popup-next.svg" alt="" width="64" height="64" />
+            <img src="${asset('/assets/popup-next.svg')}" alt="" width="64" height="64" />
           </button>
         </div>
         <div class="popup__divider" aria-hidden="true"></div>
@@ -422,10 +423,10 @@ function render() {
     <div class="page">
       <div class="page__paint" aria-hidden="true">
         <div class="bg-watermark bg-watermark--hero" data-parallax="0.25">
-          <img src="/assets/hero-bg.webp" alt="" width="1600" height="1600" decoding="async" fetchpriority="low" />
+          <img src="${asset('/assets/hero-bg.webp')}" alt="" width="1600" height="1600" decoding="async" fetchpriority="low" />
         </div>
         <div class="bg-watermark bg-watermark--footer">
-          <img src="/assets/hero-bg.webp" alt="" width="1600" height="1600" loading="lazy" decoding="async" />
+          <img src="${asset('/assets/hero-bg.webp')}" alt="" width="1600" height="1600" loading="lazy" decoding="async" />
         </div>
       </div>
 
@@ -442,7 +443,7 @@ function render() {
         <h2 class="section-title reveal" id="about">Обо мне</h2>
         <section class="about reveal" data-section="about">
           <div class="about__bg" data-parallax="0.2">
-            <img src="/assets/about-bg.webp" alt="Виктория Шелли" width="1154" height="1154" loading="lazy" decoding="async" />
+            <img src="${asset('/assets/about-bg.webp')}" alt="Виктория Шелли" width="1154" height="1154" loading="lazy" decoding="async" />
           </div>
           <div class="about__content">
             <div class="about__text">

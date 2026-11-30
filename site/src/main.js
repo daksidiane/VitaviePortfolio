@@ -403,16 +403,20 @@ function syncPopupCloseButton() {
   const btn = document.querySelector('#media-popup .popup__close')
   if (!btn) return
   btn.setAttribute('aria-label', popupCloseLabel())
+  /* iOS back chevron → top-left; Android/desktop X → top-right */
+  btn.classList.toggle('popup__close--back', isMobileLayout() && isIosPlatform())
   btn.innerHTML = renderPopupCloseIcon()
 }
 
 function renderPopup() {
   const closeLabel = popupCloseLabel()
+  const backClass =
+    isMobileLayout() && isIosPlatform() ? ' popup__close--back' : ''
   return `
     <div class="popup" id="media-popup" hidden aria-hidden="true">
       <button class="popup__overlay" type="button" data-popup-close aria-label="Закрыть"></button>
       <div class="popup__dialog" role="dialog" aria-modal="true" aria-label="Галерея материалов">
-        <button class="popup__close" type="button" data-popup-close aria-label="${closeLabel}">
+        <button class="popup__close${backClass}" type="button" data-popup-close aria-label="${closeLabel}">
           ${renderPopupCloseIcon()}
         </button>
         <div class="popup__stage">
@@ -420,6 +424,7 @@ function renderPopup() {
             <img src="${asset('/assets/popup-prev.svg')}" alt="" width="64" height="64" />
           </button>
           <div class="popup__main" id="popup-main">
+            <div class="popup__media popup__media--peek" id="popup-media-peek" hidden aria-hidden="true"></div>
             <div class="popup__media" id="popup-media" role="img" aria-label="Материал"></div>
           </div>
           <button class="popup__nav popup__nav--next" type="button" data-popup-next aria-label="Следующее">
@@ -930,14 +935,95 @@ function bindThumbsDrag(root) {
 /* —— Mobile media viewer: zoom / chrome / gestures (Telegram-like) —— */
 const POPUP_CHROME_IDLE_MS = 3000
 const POPUP_SWIPE_EASE = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)'
+/** Gap between current + adjacent slides during horizontal drag (Telegram-like). */
+const POPUP_SWIPE_GAP = 12
 const popupZoom = { scale: 1, x: 0, y: 0 }
-/** Finger-follow offset while swiping (not zoom pan). */
-let popupSwipe = { x: 0, y: 0, animating: false }
+/**
+ * Finger-follow offset while swiping (not zoom pan).
+ * side: +1 = next peek to the right; −1 = prev peek to the left; 0 = no peek.
+ */
+let popupSwipe = { x: 0, y: 0, side: 0, animating: false }
 let popupChromeTimer = 0
 let popupLastTap = 0
 
 function getPopupMedia() {
   return document.getElementById('popup-media')
+}
+
+function getPopupPeek() {
+  return document.getElementById('popup-media-peek')
+}
+
+function popupSwipeStep(width) {
+  return Math.max(1, width) + POPUP_SWIPE_GAP
+}
+
+/** Lightweight adjacent frame (thumb/poster/src) for dual-pane drag. */
+function paintPeekMedia(index) {
+  const peek = getPopupPeek()
+  if (!peek) return
+  const len = state.popup.items?.length || 0
+  if (len <= 1) {
+    clearPeekMedia()
+    return
+  }
+  const i = ((index % len) + len) % len
+  if (peek.dataset.peekIndex === String(i) && !peek.hidden) return
+  const item = state.popup.gallery?.[i]
+  const src =
+    galleryThumbSrc(item) || item?.src || state.popup.sources?.[i] || ''
+  peek.hidden = false
+  peek.setAttribute('aria-hidden', 'false')
+  peek.innerHTML = ''
+  peek.dataset.peekIndex = String(i)
+  if (src) {
+    peek.style.backgroundImage = `url("${src}")`
+    peek.style.backgroundSize = 'contain'
+    peek.style.backgroundPosition = 'center'
+    peek.style.backgroundRepeat = 'no-repeat'
+    peek.style.backgroundColor = 'transparent'
+  } else {
+    peek.style.backgroundImage = ''
+    peek.style.backgroundSize = ''
+    peek.style.backgroundPosition = ''
+    peek.style.backgroundRepeat = ''
+    peek.style.backgroundColor = ''
+  }
+}
+
+function clearPeekMedia() {
+  const peek = getPopupPeek()
+  if (!peek) return
+  peek.hidden = true
+  peek.setAttribute('aria-hidden', 'true')
+  peek.innerHTML = ''
+  peek.style.backgroundImage = ''
+  peek.style.backgroundSize = ''
+  peek.style.backgroundPosition = ''
+  peek.style.backgroundRepeat = ''
+  peek.style.backgroundColor = ''
+  peek.style.transform = ''
+  peek.style.transition = 'none'
+  delete peek.dataset.peekIndex
+}
+
+function syncSwipePeek(dx) {
+  const itemCount = state.popup.items?.length || 0
+  if (itemCount <= 1) {
+    if (popupSwipe.side) {
+      popupSwipe.side = 0
+      clearPeekMedia()
+    }
+    return
+  }
+  /* Near center: keep current peek (avoid flash); side flips only once past 1px. */
+  if (Math.abs(dx) < 1) return
+  /* Finger left (dx < 0) → next on the right (+1); finger right → prev (−1). */
+  const side = dx < 0 ? 1 : -1
+  if (side !== popupSwipe.side) {
+    popupSwipe.side = side
+    paintPeekMedia(state.popup.index + side)
+  }
 }
 
 function applyPopupZoom({ transition = false } = {}) {
@@ -946,13 +1032,28 @@ function applyPopupZoom({ transition = false } = {}) {
   const { scale, x, y } = popupZoom
   const tx = x + popupSwipe.x
   const ty = y + popupSwipe.y
-  media.style.transition = transition ? POPUP_SWIPE_EASE : 'none'
+  const ease = transition ? POPUP_SWIPE_EASE : 'none'
+  media.style.transition = ease
   media.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`
+
+  const peek = getPopupPeek()
+  if (!peek) return
+  if (peek.hidden || !popupSwipe.side) {
+    if (!peek.hidden && !popupSwipe.side) clearPeekMedia()
+    return
+  }
+  const main = document.getElementById('popup-main')
+  const width = Math.max(1, main?.getBoundingClientRect().width || window.innerWidth)
+  const peekX = popupSwipe.x + popupSwipe.side * popupSwipeStep(width)
+  peek.style.transition = ease
+  peek.style.transform = `translate3d(${peekX}px, ${ty}px, 0)`
 }
 
 function resetPopupSwipe(transition = false) {
   popupSwipe.x = 0
   popupSwipe.y = 0
+  popupSwipe.side = 0
+  clearPeekMedia()
   applyPopupZoom({ transition })
 }
 
@@ -962,7 +1063,9 @@ function resetPopupZoom() {
   popupZoom.y = 0
   popupSwipe.x = 0
   popupSwipe.y = 0
+  popupSwipe.side = 0
   popupSwipe.animating = false
+  clearPeekMedia()
   applyPopupZoom()
 }
 
@@ -1077,14 +1180,17 @@ function bindPopupGestures() {
   }
 
   /**
-   * Commit horizontal page: slide current off with finger, swap, settle at 0.
+   * Commit horizontal page: dual-pane settle (current off, peek → center), swap, clear peek.
    * dir +1 = next (finger left); dir -1 = previous (finger right).
    */
   async function commitHorizontalSwipe(dir) {
     const media = getPopupMedia()
     const width = Math.max(1, main.getBoundingClientRect().width || window.innerWidth)
+    const step = popupSwipeStep(width)
+    popupSwipe.side = dir
+    paintPeekMedia(state.popup.index + dir)
     popupSwipe.animating = true
-    popupSwipe.x = dir > 0 ? -width : width
+    popupSwipe.x = dir > 0 ? -step : step
     popupSwipe.y = 0
     applyPopupZoom({ transition: true })
     await waitTransformEnd(media)
@@ -1093,16 +1199,13 @@ function bindPopupGestures() {
       resetPopupSwipe()
       return
     }
+    /* Peek is now centered with adjacent thumb; swap real media and drop peek. */
     movePopup(dir)
-    /* movePopup resets swipe offsets; re-enter from opposite edge then ease to rest */
-    popupSwipe.animating = true
-    popupSwipe.x = dir > 0 ? width : -width
-    popupSwipe.y = 0
-    applyPopupZoom({ transition: false })
-    if (media) void media.offsetWidth
     popupSwipe.x = 0
-    applyPopupZoom({ transition: true })
-    await waitTransformEnd(media)
+    popupSwipe.y = 0
+    popupSwipe.side = 0
+    clearPeekMedia()
+    applyPopupZoom({ transition: false })
     if (media) media.style.transition = 'none'
     popupSwipe.animating = false
     bumpPopupChrome()
@@ -1116,6 +1219,10 @@ function bindPopupGestures() {
     applyPopupZoom({ transition: true })
     await waitTransformEnd(media)
     if (media) media.style.transition = 'none'
+    const peek = getPopupPeek()
+    if (peek) peek.style.transition = 'none'
+    popupSwipe.side = 0
+    clearPeekMedia()
     popupSwipe.animating = false
     bumpPopupChrome()
   }
@@ -1222,14 +1329,16 @@ function bindPopupGestures() {
     }
     if (!axis) return
 
-    /* Finger-follow: media translates with dx/dy (messengers). */
+    /* Finger-follow: media translates with dx/dy; multi-item shows adjacent peek. */
     if (axis === 'x') {
       const itemCount = state.popup.items?.length || 0
       if (itemCount <= 1) {
         /* Single item: rubber-band clamp — never past ~1/3 viewport, no page commit. */
         const maxDrag = Math.max(1, window.innerWidth) / 3
         popupSwipe.x = Math.max(-maxDrag, Math.min(maxDrag, dx))
+        popupSwipe.side = 0
       } else {
+        syncSwipePeek(dx)
         popupSwipe.x = dx
       }
       popupSwipe.y = 0
@@ -1238,6 +1347,10 @@ function bindPopupGestures() {
       return
     }
     if (axis === 'y') {
+      if (popupSwipe.side) {
+        popupSwipe.side = 0
+        clearPeekMedia()
+      }
       popupSwipe.x = 0
       popupSwipe.y = Math.max(0, dy)
       applyPopupZoom()
@@ -1863,6 +1976,7 @@ function closePopup() {
   state.popup.open = false
   clearPopupChromeTimer()
   resetPopupZoom()
+  clearPeekMedia()
   const media = getPopupMedia()
   const playing = media?.querySelector('video')
   if (playing) {

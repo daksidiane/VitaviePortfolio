@@ -2376,6 +2376,12 @@ button.materials__featured:active {
     height: 55px;
   }
 
+  /* iOS back chevron — top-left (HID); Android X stays top-right */
+  .popup__close--back {
+    right: auto;
+    left: 4px;
+  }
+
   .popup__close-icon {
     width: 55px;
     height: 55px;
@@ -2412,6 +2418,7 @@ button.materials__featured:active {
   }
 
   .popup__main {
+    position: relative;
     width: 100%;
     height: 100%;
     max-width: none;
@@ -2423,6 +2430,8 @@ button.materials__featured:active {
   }
 
   .popup__media {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     max-width: 100%;
@@ -2433,6 +2442,17 @@ button.materials__featured:active {
     object-fit: contain;
     transform-origin: center center;
     will-change: transform;
+    z-index: 1;
+  }
+
+  /* Adjacent slide during horizontal drag — sits beside current with JS gap */
+  .popup__media--peek {
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .popup__media--peek[hidden] {
+    display: none !important;
   }
 
   .popup__nav {

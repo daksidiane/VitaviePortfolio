@@ -242,6 +242,26 @@ export const groups = [
         gifNote: 'Демо manus: ИИ-помощник при возражениях',
         links: [],
       },
+      {
+        id: 'avatar-video',
+        title: 'Бот-примерка одежды',
+        problem: 'Съёмка спикера недоступна.',
+        done: 'Ролик с говорящим аватаром.',
+        result: 'Контент без съёмки.',
+        /* локального avatar-ролика нет — featured = фото пайплайна */
+        materials: 6,
+        featured: 'image',
+        gallery: [
+          { type: 'image', src: asset('/assets/cases/avatar-video/featured.webp') },
+          { type: 'image', src: asset('/assets/cases/avatar-video/01.webp') },
+          { type: 'image', src: asset('/assets/cases/avatar-video/02.webp') },
+          { type: 'image', src: asset('/assets/cases/avatar-video/03.webp') },
+          { type: 'image', src: asset('/assets/cases/avatar-video/04.webp') },
+          { type: 'image', src: asset('/assets/cases/avatar-video/05.webp') },
+          { type: 'image', src: asset('/assets/cases/avatar-video/06.webp') },
+        ],
+        links: [],
+      },
     ],
   },
   {
@@ -289,7 +309,7 @@ export const groups = [
     id: 'video',
     title: 'Видео и motion под задачи',
     teaser: 'Движущийся контент как отдельный результат.',
-    body: 'Рилс (Google Flow), презентации с озвучкой, аватары, короткие AI-ролики, оверлеи на видео.',
+    body: 'Рилс (Google Flow), презентации с озвучкой, короткие AI-ролики, оверлеи на видео.',
     cases: [
       {
         id: 'reels',
@@ -305,26 +325,6 @@ export const groups = [
             src: asset('/assets/cases/reels/featured.mp4'),
             poster: asset('/assets/cases/reels/featured-poster.webp'),
           },
-        ],
-        links: [],
-      },
-      {
-        id: 'avatar-video',
-        title: 'Видео с AI-аватаром',
-        problem: 'Съёмка спикера недоступна.',
-        done: 'Ролик с говорящим аватаром.',
-        result: 'Контент без съёмки.',
-        /* локального avatar-ролика нет — featured = фото пайплайна */
-        materials: 6,
-        featured: 'image',
-        gallery: [
-          { type: 'image', src: asset('/assets/cases/avatar-video/featured.webp') },
-          { type: 'image', src: asset('/assets/cases/avatar-video/01.webp') },
-          { type: 'image', src: asset('/assets/cases/avatar-video/02.webp') },
-          { type: 'image', src: asset('/assets/cases/avatar-video/03.webp') },
-          { type: 'image', src: asset('/assets/cases/avatar-video/04.webp') },
-          { type: 'image', src: asset('/assets/cases/avatar-video/05.webp') },
-          { type: 'image', src: asset('/assets/cases/avatar-video/06.webp') },
         ],
         links: [],
       },

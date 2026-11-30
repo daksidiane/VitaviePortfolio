@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Вайрфрейм — кейсы mobile | VitaVie</title>
+  <style>
+    :root {
+      --ink: #3a2a28;
+      --ink-soft: #6b5550;
+      --line: #cfc4be;
+      --paper: #f7f3ef;
+      --panel: #efe6df;
+      --media: #d4cdc6;
+      --accent: #8b4a3a;
+      --white: #fff;
+      --font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --phone: 390px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: #e4ddd6;
+      line-height: 1.4;
+    }
+    .anno {
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .note { font-size: 13px; color: var(--ink-soft); }
+    header.bar {
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 18px;
+      position: sticky; top: 0; z-index: 10;
+    }
+    header h1 { margin: 4px 0 0; font-size: 18px; }
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+      display: grid;
+      gap: 28px;
+    }
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .compare article {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      display: grid;
+      gap: 8px;
+    }
+    .compare h3 { margin: 0; font-size: 15px; }
+    .compare ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-soft); }
+    .rec {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .phones {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+    .phone-wrap { display: grid; gap: 8px; justify-items: center; }
+    .phone-wrap h2 { margin: 0; font-size: 14px; text-align: center; }
+    .phone {
+      width: min(var(--phone), 100%);
+      height: 760px;
+      background: var(--paper);
+      border: 2px solid #2a2220;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0,0,0,.12);
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    .phone-status {
+      height: 28px;
+      background: #2a2220;
+      color: #eee;
+      font-size: 10px;
+      display: grid;
+      place-items: center;
+    }
+    .phone-scroll {
+      overflow: auto;
+      padding: 10px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+    .group-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--panel);
+    }
+    .group-card .media {
+      height: 110px;
+      background: var(--media);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      color: var(--ink-soft);
+    }
+    .group-card .body { padding: 10px; display: grid; gap: 6px; }
+    .group-card h3 { margin: 0; font-size: 15px; color: var(--accent); }
+    .group-card p { margin: 0; font-size: 11px; }
+    .btn {
+      justify-self: end;
+      border: 1px solid var(--line);
+      background: var(--white);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .expand {
+      border: 1px dashed var(--accent);
+      border-radius: 14px;
+      background: var(--white);
+      padding: 8px;
+      display: grid;
+      gap: 8px;
+    }
+    .expand .title {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* chips */
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11px;
+      background: var(--panel);
+      white-space: nowrap;
+    }
+    .chip.on {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .case-list button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .case-list button.on {
+      background: var(--white);
+      box-shadow: inset 3px 0 0 var(--accent);
+      font-weight: 700;
+    }
+
+    .triad { display: grid; gap: 6px; }
+    .triad div {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 11px;
+      background: var(--paper);
+    }
+    .triad strong {
+      display: block;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    .hero {
+      border-radius: 12px;
+      background: var(--media);
+      aspect-ratio: 16 / 9;
+      display: grid;
+      place-items: end stretch;
+      color: #fff;
+      font-size: 11px;
+      position: relative;
+    }
+    .hero span {
+      padding: 8px;
+      background: linear-gradient(transparent, rgba(0,0,0,.65));
+    }
+    .hero::after {
+      content: "▶";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      text-shadow: 0 2px 8px #000;
+    }
+    .shelf {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .thumb {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      background: var(--media);
+      border: 1px solid var(--line);
+      font-size: 9px;
+      display: grid;
+      place-items: end;
+      color: #fff;
+      padding: 4px;
+      background-image: linear-gradient(135deg, transparent 40%, rgba(255,255,255,.25) 50%, transparent 60%);
+    }
+    .docs {
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 11px;
+      background: var(--paper);
+    }
+
+    details.acc {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+      padding: 0 8px;
+    }
+    details.acc summary {
+      padding: 10px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: default;
+    }
+    details.acc .inner { padding: 0 2px 10px; display: grid; gap: 8px; }
+
+    .sheet-dim {
+      background: rgba(40,28,26,.35);
+      border-radius: 12px;
+      padding: 8px;
+      min-height: 420px;
+      position: relative;
+    }
+    .sheet {
+      position: absolute;
+      left: 8px; right: 8px; bottom: 8px;
+      top: 48px;
+      background: var(--white);
+      border-radius: 16px 16px 12px 12px;
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+      overflow: auto;
+      box-shadow: 0 -8px 24px rgba(0,0,0,.15);
+    }
+    .sheet .grab {
+      width: 42px; height: 4px; border-radius: 99px;
+      background: var(--line); margin: 0 auto 4px;
+    }
+    .back {
+      font-size: 11px; color: var(--accent); font-weight: 700;
+    }
+
+    .warn {
+      background: #fff7f2;
+      border: 1px solid #e2b9a8;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 980px) {
+      .compare, .phones { grid-template-columns: 1fr; }
+      .phone { height: auto; min-height: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="anno">UI · mobile landing · блок кейсов</div>
+    <h1>Как переложить десктопный «список + деталь» на вертикаль</h1>
+    <p class="note" style="margin:6px 0 0; max-width:70ch">
+      На десктопе: разъезд группы → две колонки (список кейсов | деталь).
+      На ~390px две колонки нельзя: либо один кейс на экране с переключателем, либо drill-down, либо аккордеон.
+    </p>
+  </header>
+
+  <main>
+    <section class="warn">
+      <b>Что сохраняем с десктопа:</b> разъезд группы (не отдельный URL) · триада проблема/сделано/результат ·
+      герой + полка с кропом 1:1 · клик по медиа → лайтбокс · доки списком.
+      <br /><b>Что меняем:</b> только навигацию между кейсами и плотность вертикального скролла.
+    </section>
+
+    <section class="compare">
+      <article>
+        <h3>M1. Чипы + один кейс</h3>
+        <ul>
+          <li>Горизонтальные чипы названий кейсов</li>
+          <li>Ниже — деталь выбранного кейса</li>
+          <li>Ближе всего к десктопному list+detail</li>
+        </ul>
+        <div class="rec">Рекомендация по умолчанию</div>
+      </article>
+      <article>
+        <h3>M2. Аккордеон кейсов</h3>
+        <ul>
+          <li>Все кейсы в одной колонке, открыт один</li>
+          <li>Меньше жестов, длиннее страница</li>
+          <li>Герой/полка внутри каждого открытого</li>
+        </ul>
+        <div class="rec">Утверждено</div>
+      </article>
+      <article>
+        <h3>M3. Список → шит кейса</h3>
+        <ul>
+          <li>Сначала только названия кейсов</li>
+          <li>Тап — нижний sheet / полный экран кейса</li>
+          <li>«Назад» к списку группы</li>
+        </ul>
+        <div class="rec">Если кейсов 5+ или длинные материалы</div>
+      </article>
+    </section>
+
+    <section class="phones" aria-label="Три мобильных варианта">
+      <!-- M1 -->
+      <div class="phone-wrap">
+        <h2>M1 · чипы + деталь</h2>
+        <div class="phone">
+          <div class="phone-status">390 × 844 · M1</div>
+          <div class="phone-scroll">
+            <div class="group-card">
+              <div class="media">превью группы</div>
+              <div class="body">
+                <h3>Фандрайзинг и коммуникации НКО</h3>
+                <p>Контент, который приводит деньги и доноров…</p>
+                <span class="btn">Свернуть</span>
+              </div>
+            </div>
+            <div class="expand">
+              <div class="title">Кейсы группы</div>
+              <div class="chips" aria-label="Кейсы">
+                <span class="chip on">B2B партнёры</span>
+                <span class="chip">Planeta</span>
+                <span class="chip">Соцсети</span>
+                <span class="chip">Email</span>
+              </div>
+              <div class="triad">
+                <div><strong>Проблема</strong>Бизнесу непонятна ценность участия.</div>
+                <div><strong>Сделано</strong>Видео, таймлайн, баннер.</div>
+                <div><strong>Результат</strong>Упакованное B2B-предложение.</div>
+              </div>
+              <div class="hero"><span>герой · 16:9 · тап → лайтбокс</span></div>
+              <div class="shelf">
+                <div class="thumb">1</div>
+                <div class="thumb">2</div>
+                <div class="thumb">3</div>
+                <div class="thumb">4</div>
+              </div>
+              <div class="docs">ссылка · Google Doc (или GIF)<br />текст · тезисы оффера</div>
+            </div>
+            <div class="group-card" style="opacity:.45">
+              <div class="media" style="height:72px">следующая группа</div>
+              <div class="body"><h3>AI-продукты…</h3></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- M2 -->
+      <div class="phone-wrap">
+        <h2>M2 · аккордеон</h2>
+        <div class="phone">
+          <div class="phone-status">390 × 844 · M2</div>
+          <div class="phone-scroll">
+            <div class="group-card">
+              <div class="media">превью группы</div>
+              <div class="body">
+                <h3>Фандрайзинг…</h3>
+                <span class="btn">Свернуть</span>
+              </div>
+            </div>
+            <div class="expand">
+              <details class="acc" open>
+                <summary>B2B для партнёров</summary>
+                <div class="inner">
+                  <div class="triad">
+                    <div><strong>Проблема</strong>…</div>
+                    <div><strong>Сделано</strong>…</div>
+                    <div><strong>Результат</strong>…</div>
+                  </div>
+                  <div class="hero"><span>герой</span></div>
+                  <div class="shelf">
+                    <div class="thumb">1</div><div class="thumb">2</div><div class="thumb">3</div><div class="thumb">4</div>
+                  </div>
+                </div>
+              </details>
+              <details class="acc"><summary>Краудфандинг Planeta</summary></details>
+              <details class="acc"><summary>Контент соцсетей</summary></details>
+              <details class="acc"><summary>Стратегия email</summary></details>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- M3 -->
+      <div class="phone-wrap">
+        <h2>M3 · список → sheet</h2>
+        <div class="phone">
+          <div class="phone-status">390 × 844 · M3</div>
+          <div class="phone-scroll">
+            <div class="group-card">
+              <div class="media" style="height:80px">превью группы</div>
+              <div class="body">
+                <h3>Фандрайзинг…</h3>
+                <span class="btn">Свернуть</span>
+              </div>
+            </div>
+            <div class="sheet-dim">
+              <div class="case-list" style="padding:4px">
+                <button type="button">Planeta</button>
+                <button type="button">Соцсети</button>
+                <button type="button" class="on">B2B партнёры →</button>
+                <button type="button">Email</button>
+              </div>
+              <div class="sheet">
+                <div class="grab"></div>
+                <div class="back">← к списку кейсов</div>
+                <div class="title" style="font-weight:700;font-size:13px">B2B для партнёров</div>
+                <div class="triad">
+                  <div><strong>Проблема</strong>…</div>
+                  <div><strong>Сделано</strong>…</div>
+                  <div><strong>Результат</strong>…</div>
+                </div>
+                <div class="hero"><span>герой · лайтбокс</span></div>
+                <div class="shelf">
+                  <div class="thumb">1</div><div class="thumb">2</div><div class="thumb">3</div><div class="thumb">4</div>
+                </div>
+                <div class="docs">доки / GIF-кандидаты</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="compare">
+      <article>
+        <h3>Карточка группы на mobile</h3>
+        <ul>
+          <li>Не side-by-side: медиа сверху, текст снизу, кнопка внизу справа</li>
+          <li>Разъезд — сразу под карточкой, на всю ширину</li>
+          <li>Одновременно открыта одна группа (остальные свёрнуты)</li>
+        </ul>
+      </article>
+      <article>
+        <h3>Материалы на mobile</h3>
+        <ul>
+          <li>Триада — столбик, не 3 колонки</li>
+          <li>Герой на всю ширину; вертикальный герой — max-height ~55vh</li>
+          <li>Полка: 4 квадрата в ряд (на очень узких — 3) или горизонтальный скролл</li>
+          <li>Лайтбокс: fullscreen, свайп влево/вправо</li>
+        </ul>
+      </article>
+      <article>
+        <h3>Чего избегать</h3>
+        <ul>
+          <li>Две колонки list|detail</li>
+          <li>Все кейсы развёрнуты сразу с медиа — страница бесконечная</li>
+          <li>Отдельный URL на каждый кейс в v1 (если не нужен шаринг)</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

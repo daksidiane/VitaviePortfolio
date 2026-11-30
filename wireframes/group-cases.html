@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Вайрфрейм — группа → кейсы | VitaVie</title>
+  <style>
+    :root {
+      --ink: #3a2a28;
+      --ink-soft: #6b5550;
+      --line: #cfc4be;
+      --paper: #f7f3ef;
+      --panel: #efe6df;
+      --panel-2: #e8ddd4;
+      --media: #d9d4cf;
+      --accent: #8b4a3a;
+      --white: #fff;
+      --shadow: 0 8px 28px rgba(58, 42, 40, 0.12);
+      --radius: 18px;
+      --font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.45;
+    }
+
+    .anno {
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--ink-soft);
+      max-width: 62ch;
+    }
+
+    header.wf-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(247, 243, 239, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 20px;
+      display: grid;
+      gap: 10px;
+    }
+
+    header.wf-bar h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--white);
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      padding: 8px 14px;
+      cursor: pointer;
+      color: var(--ink-soft);
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .seg button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+      display: grid;
+      gap: 36px;
+    }
+
+    section.block {
+      display: grid;
+      gap: 14px;
+    }
+
+    /* —— Landing strip —— */
+    .landing-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+
+    .group-stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .group-card {
+      display: grid;
+      grid-template-columns: minmax(140px, 34%) 1fr;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      transition: box-shadow 0.2s ease;
+    }
+
+    .group-card.is-active {
+      box-shadow: 0 12px 36px rgba(58, 42, 40, 0.18);
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .group-card .media {
+      min-height: 160px;
+      background:
+        linear-gradient(135deg, transparent 45%, rgba(255,255,255,0.35) 45% 55%, transparent 55%),
+        var(--media);
+      display: grid;
+      place-items: center;
+      color: var(--ink-soft);
+      font-size: 13px;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .group-card .body {
+      padding: 20px 22px 18px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .group-card h2 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--accent);
+    }
+
+    .group-card p {
+      margin: 0;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .group-card .actions {
+      margin-top: 8px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--white);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary {
+      background: var(--ink);
+      color: var(--white);
+      border-color: var(--ink);
+    }
+
+    .ghost-card {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .ghost-card .media { min-height: 120px; }
+    .ghost-card h2 { font-size: 18px; }
+
+    /* —— Expand panel —— */
+    .expand-slot {
+      display: none;
+      border: 1px dashed var(--accent);
+      border-radius: var(--radius);
+      background: var(--white);
+      padding: 16px;
+      gap: 14px;
+    }
+
+    .expand-slot.is-open {
+      display: grid;
+    }
+
+    .expand-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+      flex-wrap: wrap;
+    }
+
+    .expand-head h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+    }
+
+    /* —— Modal —— */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .modal.is-open { display: grid; }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(40, 28, 26, 0.45);
+    }
+
+    .modal-panel {
+      position: relative;
+      width: min(920px, 100%);
+      max-height: min(88vh, 860px);
+      overflow: auto;
+      background: var(--white);
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .modal-panel .close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+    }
+
+    /* —— Layout variant switcher inside detail —— */
+    .layout-switch {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .layout-switch button {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--ink-soft);
+    }
+
+    .layout-switch button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--white);
+      border-color: var(--ink);
+    }
+
+    .layout-pane { display: none; }
+    .layout-pane.is-visible { display: grid; gap: 12px; }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-size: 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 8px;
+      color: var(--ink-soft);
+      background: var(--paper);
+    }
+
+    .chip.media-text { border-color: #9aa7b5; }
+    .chip.media-link { border-color: #7a9e7e; }
+    .chip.media-image { border-color: #b89a6a; }
+    .chip.media-video { border-color: #a67a8a; }
+
+    /* A: stacked list */
+    .case-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .case-row {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      background: var(--paper);
+      display: grid;
+      gap: 8px;
+    }
+
+    .case-row h4 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .triad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .triad div {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .triad strong {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    /* B: cards grid */
+    .case-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .case-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--paper);
+      display: grid;
+      grid-template-rows: 88px 1fr;
+    }
+
+    .case-card .thumb {
+      background: var(--media);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .case-card .copy {
+      padding: 12px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .case-card h4 { margin: 0; font-size: 14px; }
+    .case-card p { margin: 0; font-size: 12px; color: var(--ink-soft); }
+
+    /* C: accordion */
+    details.case-acc {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      padding: 0 12px;
+    }
+
+    details.case-acc summary {
+      cursor: pointer;
+      padding: 12px 4px;
+      font-weight: 650;
+      list-style: none;
+    }
+
+    details.case-acc summary::-webkit-details-marker { display: none; }
+
+    details.case-acc .acc-body {
+      padding: 0 4px 12px;
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    /* D: master-detail */
+    .split {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 10px;
+      min-height: 280px;
+    }
+
+    .split-nav {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--panel-2);
+      display: grid;
+      align-content: start;
+    }
+
+    .split-nav button {
+      text-align: left;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      padding: 12px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .split-nav button[aria-current="true"] {
+      background: var(--white);
+      font-weight: 700;
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .split-detail {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      background: var(--paper);
+      display: grid;
+      gap: 10px;
+    }
+
+    .split-detail h4 { margin: 0; font-size: 16px; }
+
+    .materials {
+      display: grid;
+      gap: 6px;
+    }
+
+    .mat {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      padding: 8px;
+      background: var(--white);
+    }
+
+    .mat .tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+      text-align: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 4px;
+    }
+
+    /* comparison board */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .compare article {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      background: var(--white);
+      display: grid;
+      gap: 8px;
+    }
+
+    .compare h3 { margin: 0; font-size: 15px; }
+    .compare ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-soft); }
+
+    @media (max-width: 800px) {
+      .group-card { grid-template-columns: 1fr; }
+      .triad { grid-template-columns: 1fr; }
+      .case-grid { grid-template-columns: 1fr; }
+      .split { grid-template-columns: 1fr; }
+      .compare { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wf-bar">
+    <div>
+      <div class="anno">Wireframe · UI · этап 1</div>
+      <h1>Группа на лендинге → кейсы (разъезд / попап)</h1>
+      <p class="note" style="margin:6px 0 0">
+        Серый каркас для выбора компоновки. Материалы кейса бывают текстом, ссылками и графикой —
+        в раскладках это отмечено чипами. Демо на группе «Фандрайзинг и коммуникации НКО».
+      </p>
+    </div>
+    <div class="controls">
+      <span class="anno">Режим открытия</span>
+      <div class="seg" role="group" aria-label="Режим открытия">
+        <button type="button" id="mode-expand" aria-pressed="true">Разъезд карточки</button>
+        <button type="button" id="mode-popup" aria-pressed="false">Попап поверх</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- LANDING -->
+    <section class="block" aria-labelledby="landing-title">
+      <div class="landing-label">
+        <div>
+          <div class="anno" id="landing-title">Лендинг · блок групп</div>
+          <p class="note">Карточка группы как в макете: медиа слева, текст + «Подробнее» справа.</p>
+        </div>
+      </div>
+
+      <div class="group-stack">
+        <article class="group-card" id="group-1" data-group="fundraising">
+          <div class="media">Превью группы<br />фото / кадр видео</div>
+          <div class="body">
+            <h2>Фандрайзинг и коммуникации НКО</h2>
+            <p>
+              Контент, который приводит деньги и доноров. Фонд «В Будущее!»: сборы на Planeta,
+              стратегия рассылок, тексты про животных/проекты, видео для бизнес-партнёров,
+              бот текстов для сборов.
+            </p>
+            <div class="actions">
+              <button type="button" class="btn" data-open-group="fundraising">Подробнее</button>
+            </div>
+          </div>
+        </article>
+
+        <div id="expand-slot" class="expand-slot" aria-live="polite"></div>
+
+        <article class="group-card ghost-card" aria-hidden="true">
+          <div class="media">Превью</div>
+          <div class="body">
+            <h2>AI-системы производства контента</h2>
+            <p>Соседняя группа на лендинге — для контекста плотности.</p>
+            <div class="actions"><span class="btn">Подробнее</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- DESIGN NOTES -->
+    <section class="block">
+      <div class="anno">Сравнение режимов</div>
+      <div class="compare">
+        <article>
+          <h3>A. Разъезд</h3>
+          <ul>
+            <li>Контекст лендинга сохраняется: соседние группы видны</li>
+            <li>Удобно на десктопе при длинной ленте</li>
+            <li>Риск: страница «прыгает», якоря сложнее</li>
+          </ul>
+        </article>
+        <article>
+          <h3>B. Попап</h3>
+          <ul>
+            <li>Фокус на кейсах одной группы</li>
+            <li>Одинаково работает с телефона</li>
+            <li>Риск: тяжёлый скролл внутри модалки, если кейсов много</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="anno">Варианты компоновки кейсов внутри группы</div>
+      <p class="note">
+        Все четыре варианта доступны и в разъезде, и в попапе (переключатель Layout).
+        У каждого кейса одна схема: проблема → сделано → результат + типы материалов.
+      </p>
+      <div class="compare">
+        <article>
+          <h3>1. Список с триадой</h3>
+          <ul>
+            <li>Все кейсы сразу читаются сверху вниз</li>
+            <li>Хорошо, когда кейсов 3–5 и важны формулировки</li>
+          </ul>
+        </article>
+        <article>
+          <h3>2. Сетка карточек</h3>
+          <ul>
+            <li>Сильный визуальный ритм</li>
+            <li>Краткий текст; детали — по клику позже</li>
+          </ul>
+        </article>
+        <article>
+          <h3>3. Аккордеон</h3>
+          <ul>
+            <li>Компактно при 5+ кейсах</li>
+            <li>Один кейс развёрнут — остальные свёрнуты</li>
+          </ul>
+        </article>
+        <article>
+          <h3>4. Список + деталь</h3>
+          <ul>
+            <li>Слева навигация, справа полный кейс и материалы</li>
+            <li>Лучше показывает смесь текста / ссылок / медиа</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL SHELL -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-panel">
+      <button type="button" class="btn close" data-close-modal aria-label="Закрыть">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <template id="tpl-detail">
+    <div class="detail-root">
+      <div class="expand-head">
+        <div>
+          <div class="anno">Группа · кейсы</div>
+          <h3 id="modal-title">Фандрайзинг и коммуникации НКО</h3>
+          <p class="note">Выберите раскладку кейсов. Чипы: текст · ссылка · изображение · видео.</p>
+        </div>
+        <button type="button" class="btn" data-close-all>Свернуть</button>
+      </div>
+
+      <div class="layout-switch" role="tablist" aria-label="Компоновка кейсов">
+        <button type="button" data-layout="list" aria-pressed="true">1. Список + триада</button>
+        <button type="button" data-layout="grid" aria-pressed="false">2. Сетка</button>
+        <button type="button" data-layout="accordion" aria-pressed="false">3. Аккордеон</button>
+        <button type="button" data-layout="split" aria-pressed="false">4. Список + деталь</button>
+      </div>
+
+      <div class="layout-pane is-visible" data-pane="list"></div>
+      <div class="layout-pane" data-pane="grid"></div>
+      <div class="layout-pane" data-pane="accordion"></div>
+      <div class="layout-pane" data-pane="split"></div>
+    </div>
+  </template>
+
+  <script>
+    const CASES = [
+      {
+        id: "c11",
+        title: "Краудфандинг Planeta.ru",
+        problem: "Нужен публичный сбор на стерилизацию и вакцинацию бездомных животных в городе.",
+        done: "Тексты кампании, посты с оффером и ссылками на Planeta (в т.ч. «Здоровый город»).",
+        result: "Кампании на платформе запущены и поддержаны контентом в каналах фонда.",
+        materials: [
+          { type: "link", label: "planeta.ru/campaigns/zdoroviy_gorod" },
+          { type: "link", label: "planeta.ru/campaigns/233378" },
+          { type: "text", label: "Пост о цели сбора и трёх шагах программы" },
+        ],
+      },
+      {
+        id: "c12",
+        title: "Контент соцсетей фонда и Котошеф",
+        problem: "Низкая вовлечённость и разрозненные истории помощи без единой линии публикаций.",
+        done: "Серия постов (отчёт о лете, поиск дома хаски, гайд «котик не ест»), опрос по «Академии», ссылки на VK и сайт.",
+        result: "Регулярная лента с переходами на отчёт, донаты и исследование сообщества.",
+        materials: [
+          { type: "image", label: "Скрин поста-отчёта VK" },
+          { type: "link", label: "for-future.ru/report-26" },
+          { type: "link", label: "koto-shef.ru / VK wall" },
+          { type: "text", label: "Тексты постов и опроса" },
+        ],
+      },
+      {
+        id: "c13",
+        title: "Стратегия email-рассылок",
+        problem: "Нет системного плана писем для новых, постоянных и «спящих» доноров.",
+        done: "Документ стратегии рассылок; зафиксирована зона ответственности фандрайзера.",
+        result: "Каркас сегментов и писем для роста повторных донатов.",
+        materials: [
+          { type: "link", label: "Google Doc — стратегия рассылок" },
+          { type: "image", label: "Фото / скан зоны ответственности" },
+          { type: "text", label: "Тезисы сегментов и сценариев" },
+        ],
+      },
+      {
+        id: "c14",
+        title: "B2B для бизнес-партнёров",
+        problem: "Бизнесу непонятно, зачем участвовать в зоозащите и что они получают взамен.",
+        done: "Видеопрезентация с озвучкой, таймлайн в документе, баннер «Забота — это стандарт».",
+        result: "Упакованное партнёрское предложение: КСО, вовлечение сотрудников, PR.",
+        materials: [
+          { type: "video", label: "Видео для бизнес-партнёров" },
+          { type: "link", label: "Google Doc — описание и таймлайн" },
+          { type: "image", label: "Баннер / слайд B2B" },
+        ],
+      },
+    ];
+
+    const typeLabel = { text: "текст", link: "ссылка", image: "изобр.", video: "видео" };
+
+    let mode = "expand"; // expand | popup — утверждено: разъезд
+    let layout = "split"; // утверждено: список + деталь
+    let activeCaseId = CASES[0].id;
+
+    const groupCard = document.getElementById("group-1");
+    const expandSlot = document.getElementById("expand-slot");
+    const modal = document.getElementById("modal");
+    const modalBody = document.getElementById("modal-body");
+    const tpl = document.getElementById("tpl-detail");
+
+    function chips(materials) {
+      return materials
+        .map((m) => `<span class="chip media-${m.type}">${typeLabel[m.type]}</span>`)
+        .join("");
+    }
+
+    function triad(c) {
+      return `
+        <div class="triad">
+          <div><strong>Проблема</strong>${c.problem}</div>
+          <div><strong>Сделано</strong>${c.done}</div>
+          <div><strong>Результат</strong>${c.result}</div>
+        </div>`;
+    }
+
+    function materialsBlock(c) {
+      return `
+        <div class="materials">
+          ${c.materials
+            .map(
+              (m) => `
+            <div class="mat">
+              <div class="tag">${typeLabel[m.type]}</div>
+              <div>${m.label}</div>
+            </div>`
+            )
+            .join("")}
+        </div>`;
+    }
+
+    function renderList(root) {
+      root.innerHTML = `
+        <div class="case-list">
+          ${CASES.map(
+            (c) => `
+            <article class="case-row">
+              <h4>${c.title}</h4>
+              <div class="chip-row">${chips(c.materials)}</div>
+              ${triad(c)}
+            </article>`
+          ).join("")}
+        </div>`;
+    }
+
+    function renderGrid(root) {
+      root.innerHTML = `
+        <div class="case-grid">
+          ${CASES.map(
+            (c) => `
+            <article class="case-card">
+              <div class="thumb">превью кейса<br/>или первый материал</div>
+              <div class="copy">
+                <h4>${c.title}</h4>
+                <p><b>Проблема:</b> ${c.problem}</p>
+                <p><b>Сделано:</b> ${c.done}</p>
+                <p><b>Результат:</b> ${c.result}</p>
+                <div class="chip-row">${chips(c.materials)}</div>
+              </div>
+            </article>`
+          ).join("")}
+        </div>`;
+    }
+
+    function renderAccordion(root) {
+      root.innerHTML = CASES.map(
+        (c, i) => `
+        <details class="case-acc" ${i === 0 ? "open" : ""}>
+          <summary>${c.title}</summary>
+          <div class="acc-body">
+            <div class="chip-row">${chips(c.materials)}</div>
+            ${triad(c)}
+            ${materialsBlock(c)}
+          </div>
+        </details>`
+      ).join("");
+    }
+
+    function renderSplit(root) {
+      const current = CASES.find((c) => c.id === activeCaseId) || CASES[0];
+      root.innerHTML = `
+        <div class="split">
+          <nav class="split-nav" aria-label="Кейсы группы">
+            ${CASES.map(
+              (c) => `
+              <button type="button" data-case="${c.id}" aria-current="${
+                c.id === current.id ? "true" : "false"
+              }">${c.title}</button>`
+            ).join("")}
+          </nav>
+          <div class="split-detail">
+            <h4>${current.title}</h4>
+            ${triad(current)}
+            <div class="anno">Материалы кейса</div>
+            ${materialsBlock(current)}
+          </div>
+        </div>`;
+
+      root.querySelectorAll("[data-case]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCaseId = btn.getAttribute("data-case");
+          paintDetail();
+        });
+      });
+    }
+
+    function fillPanes(scope) {
+      renderList(scope.querySelector('[data-pane="list"]'));
+      renderGrid(scope.querySelector('[data-pane="grid"]'));
+      renderAccordion(scope.querySelector('[data-pane="accordion"]'));
+      renderSplit(scope.querySelector('[data-pane="split"]'));
+
+      scope.querySelectorAll("[data-layout]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          layout = btn.getAttribute("data-layout");
+          syncLayoutButtons(scope);
+          showPane(scope, layout);
+        });
+      });
+
+      scope.querySelectorAll("[data-close-all]").forEach((btn) => {
+        btn.addEventListener("click", closeAll);
+      });
+
+      syncLayoutButtons(scope);
+      showPane(scope, layout);
+    }
+
+    function syncLayoutButtons(scope) {
+      scope.querySelectorAll("[data-layout]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-layout") === layout));
+      });
+    }
+
+    function showPane(scope, name) {
+      scope.querySelectorAll("[data-pane]").forEach((pane) => {
+        pane.classList.toggle("is-visible", pane.getAttribute("data-pane") === name);
+      });
+      if (name === "split") {
+        renderSplit(scope.querySelector('[data-pane="split"]'));
+      }
+    }
+
+    function buildDetailNode() {
+      const node = tpl.content.cloneNode(true);
+      const wrap = document.createElement("div");
+      wrap.appendChild(node);
+      fillPanes(wrap);
+      return wrap;
+    }
+
+    function paintDetail() {
+      if (mode === "expand" && expandSlot.classList.contains("is-open")) {
+        expandSlot.innerHTML = "";
+        expandSlot.appendChild(buildDetailNode());
+      }
+      if (mode === "popup" && modal.classList.contains("is-open")) {
+        modalBody.innerHTML = "";
+        modalBody.appendChild(buildDetailNode());
+      }
+    }
+
+    function openGroup() {
+      groupCard.classList.add("is-active");
+      if (mode === "expand") {
+        closeModalOnly();
+        expandSlot.classList.add("is-open");
+        expandSlot.innerHTML = "";
+        expandSlot.appendChild(buildDetailNode());
+        expandSlot.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } else {
+        expandSlot.classList.remove("is-open");
+        expandSlot.innerHTML = "";
+        modal.hidden = false;
+        modal.classList.add("is-open");
+        modalBody.innerHTML = "";
+        modalBody.appendChild(buildDetailNode());
+      }
+    }
+
+    function closeModalOnly() {
+      modal.classList.remove("is-open");
+      modal.hidden = true;
+      modalBody.innerHTML = "";
+    }
+
+    function closeAll() {
+      groupCard.classList.remove("is-active");
+      expandSlot.classList.remove("is-open");
+      expandSlot.innerHTML = "";
+      closeModalOnly();
+    }
+
+    document.getElementById("mode-expand").addEventListener("click", () => {
+      mode = "expand";
+      document.getElementById("mode-expand").setAttribute("aria-pressed", "true");
+      document.getElementById("mode-popup").setAttribute("aria-pressed", "false");
+      if (groupCard.classList.contains("is-active")) openGroup();
+    });
+
+    document.getElementById("mode-popup").addEventListener("click", () => {
+      mode = "popup";
+      document.getElementById("mode-expand").setAttribute("aria-pressed", "false");
+      document.getElementById("mode-popup").setAttribute("aria-pressed", "true");
+      if (groupCard.classList.contains("is-active")) openGroup();
+    });
+
+    document.querySelectorAll("[data-open-group]").forEach((btn) => {
+      btn.addEventListener("click", openGroup);
+    });
+
+    document.querySelectorAll("[data-close-modal]").forEach((el) => {
+      el.addEventListener("click", closeAll);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeAll();
+    });
+  </script>
+</body>
+</html>

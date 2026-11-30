@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Вайрфрейм — герой + полка (кроп) + лайтбокс | VitaVie</title>
+  <style>
+    :root {
+      --ink: #3a2a28;
+      --ink-soft: #6b5550;
+      --line: #cfc4be;
+      --paper: #f7f3ef;
+      --panel-2: #e8ddd4;
+      --media: #d4cdc6;
+      --accent: #8b4a3a;
+      --white: #fff;
+      --shadow: 0 8px 28px rgba(58, 42, 40, 0.12);
+      --font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.45;
+    }
+    .anno {
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .note { font-size: 13px; color: var(--ink-soft); max-width: 72ch; }
+    header.wf-bar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(247, 243, 239, 0.95);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 20px;
+      display: grid; gap: 6px;
+    }
+    header h1 { margin: 0; font-size: 18px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .pill {
+      font-size: 12px; border: 1px solid var(--line); border-radius: 999px;
+      padding: 5px 10px; background: var(--white); color: var(--ink-soft);
+    }
+    .pill.ok { border-color: var(--accent); color: var(--accent); }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 72px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .shell {
+      border: 1px dashed var(--accent);
+      border-radius: 18px;
+      background: var(--white);
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .shell h2 { margin: 4px 0 0; font-size: 18px; }
+
+    .split {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 10px;
+      min-height: 540px;
+    }
+    .nav {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel-2);
+      overflow: hidden;
+      align-self: start;
+    }
+    .nav button {
+      display: block; width: 100%; text-align: left;
+      border: 0; border-bottom: 1px solid var(--line);
+      background: transparent; padding: 12px; font: inherit; font-size: 13px;
+    }
+    .nav button[aria-current="true"] {
+      background: var(--white);
+      font-weight: 700;
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    .detail {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--paper);
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+    .triad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .triad div {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .triad strong {
+      display: block; font-size: 10px; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--accent); margin-bottom: 4px;
+    }
+
+    /* —— Approved materials layout —— */
+    .materials { display: grid; gap: 10px; }
+    .materials h3 { margin: 0; font-size: 15px; }
+
+    .hero {
+      position: relative;
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--media);
+      cursor: pointer;
+      aspect-ratio: 16 / 9; /* native of current hero; JS can swap */
+    }
+    .hero.is-v { aspect-ratio: 9 / 16; max-width: 280px; justify-self: start; }
+    .hero.is-s { aspect-ratio: 1 / 1; max-width: 360px; justify-self: start; }
+    .hero .label, .thumb .label {
+      position: absolute; left: 8px; top: 8px;
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em;
+      background: rgba(255,255,255,0.92); border-radius: 999px; padding: 3px 7px; color: var(--ink-soft);
+    }
+    .hero .caption, .thumb .caption {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      padding: 10px 12px; font-size: 12px; color: #fff;
+      background: linear-gradient(transparent, rgba(40,28,26,0.75));
+    }
+    .hero.video::after, .thumb.video::after {
+      content: "▶";
+      position: absolute; inset: 0;
+      display: grid; place-items: center;
+      font-size: 26px; color: #fff;
+      text-shadow: 0 2px 10px rgba(0,0,0,.45);
+      pointer-events: none;
+    }
+    .hero .hint {
+      position: absolute; right: 8px; top: 8px;
+      font-size: 10px; background: rgba(58,42,40,.78); color: #fff;
+      border-radius: 8px; padding: 4px 8px;
+    }
+
+    /* Shelf: uniform crop cells */
+    .shelf {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .thumb {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, transparent 42%, rgba(255,255,255,.28) 50%, transparent 58%),
+        var(--media);
+      cursor: pointer;
+    }
+    .thumb.is-active {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    .thumb .crop-mark {
+      position: absolute; inset: 18% 8%;
+      border: 1px dashed rgba(255,255,255,.55);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .thumb .orient {
+      position: absolute; right: 6px; top: 6px;
+      font-size: 10px; background: rgba(58,42,40,.75); color: #fff;
+      border-radius: 6px; padding: 2px 6px;
+    }
+
+    .docs { display: grid; gap: 6px; }
+    .doc {
+      display: grid;
+      grid-template-columns: 72px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--white);
+      font-size: 12px;
+    }
+    .doc .tag {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em;
+      text-align: center; border: 1px solid var(--line); border-radius: 8px; padding: 6px 4px; color: var(--ink-soft);
+    }
+    .doc a { color: var(--accent); }
+
+    .rules {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .rules article {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      background: var(--white);
+      display: grid; gap: 6px;
+    }
+    .rules h3 { margin: 0; font-size: 15px; }
+    .rules ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-soft); }
+
+    /* Lightbox */
+    .lb {
+      position: fixed; inset: 0; z-index: 80;
+      display: none; place-items: center; padding: 20px;
+    }
+    .lb.is-open { display: grid; }
+    .lb-back {
+      position: absolute; inset: 0;
+      background: rgba(30, 20, 18, 0.72);
+    }
+    .lb-panel {
+      position: relative;
+      width: min(920px, 100%);
+      max-height: min(90vh, 860px);
+      background: #1e1513;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+      color: #f5efe9;
+    }
+    .lb-toolbar {
+      display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap;
+    }
+    .lb-toolbar .meta { font-size: 13px; opacity: .9; }
+    .lb-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      appearance: none; border: 1px solid rgba(255,255,255,.25);
+      background: rgba(255,255,255,.08); color: #fff;
+      border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 12px; cursor: pointer;
+    }
+    .lb-stage {
+      min-height: 280px;
+      max-height: 70vh;
+      display: grid;
+      place-items: center;
+      background: #120d0c;
+      border-radius: 12px;
+      overflow: auto;
+      padding: 12px;
+    }
+    .lb-frame {
+      background: var(--media);
+      border-radius: 8px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      font-size: 13px;
+      text-align: center;
+      padding: 16px;
+    }
+    .lb-frame.v { width: min(320px, 70vw); aspect-ratio: 9 / 16; }
+    .lb-frame.h { width: min(780px, 90vw); aspect-ratio: 16 / 9; }
+    .lb-frame.s { width: min(420px, 80vw); aspect-ratio: 1 / 1; }
+    .lb-frame.wide { width: min(780px, 90vw); aspect-ratio: 2.5 / 1; }
+    .lb-frame.video::after {
+      content: "▶ видео в полном кадре";
+      position: absolute; inset: auto auto 12px 50%;
+      transform: translateX(-50%);
+      font-size: 11px; color: #fff;
+      background: rgba(0,0,0,.45); padding: 4px 8px; border-radius: 999px;
+    }
+    .lb-thumbs {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 64px;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .lb-thumbs button {
+      aspect-ratio: 1; border: 1px solid rgba(255,255,255,.2);
+      border-radius: 8px; background: #3a322f; cursor: pointer; padding: 0;
+      color: #ddd; font-size: 10px;
+    }
+    .lb-thumbs button[aria-current="true"] {
+      outline: 2px solid #e8b4a4;
+    }
+
+    @media (max-width: 860px) {
+      .split { grid-template-columns: 1fr; }
+      .triad { grid-template-columns: 1fr; }
+      .shelf { grid-template-columns: repeat(3, 1fr); }
+      .rules { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wf-bar">
+    <div class="anno">Wireframe · утверждаемая схема материалов</div>
+    <h1>Герой (родной ratio) + полка (кроп 1:1) → лайтбокс</h1>
+    <p class="note" style="margin:0">
+      Полка не ломается из‑за вертикалей/горизонталей: превью обрезаны в квадрат.
+      Полный кадр без кропа — в попапе (лайтбоксе). Документы и ссылки остаются списком, не в полке.
+    </p>
+    <div class="pills">
+      <span class="pill ok">разъезд</span>
+      <span class="pill ok">список + деталь</span>
+      <span class="pill ok">герой + полка-кроп</span>
+      <span class="pill ok">фото/видео → лайтбокс</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="shell">
+      <div>
+        <div class="anno">Разъезд группы · кейс в детали</div>
+        <h2>Фандрайзинг и коммуникации НКО</h2>
+      </div>
+
+      <div class="split">
+        <nav class="nav" aria-label="Кейсы">
+          <button type="button">Краудфандинг Planeta</button>
+          <button type="button">Контент соцсетей</button>
+          <button type="button" aria-current="true">B2B для партнёров</button>
+          <button type="button">Стратегия email</button>
+        </nav>
+
+        <div class="detail">
+          <div>
+            <div class="anno">Кейс 1.4</div>
+            <strong style="font-size:16px">B2B для бизнес-партнёров фонда</strong>
+          </div>
+          <div class="triad">
+            <div><strong>Проблема</strong>Бизнесу непонятна ценность участия в зоозащите.</div>
+            <div><strong>Сделано</strong>Видео, таймлайн, баннер-оффер.</div>
+            <div><strong>Результат</strong>Упакованное партнёрское предложение.</div>
+          </div>
+
+          <div class="materials">
+            <h3>Материалы кейса</h3>
+            <p class="note" style="margin:0">Клик по герою или превью полки → лайтбокс в родном ratio. Активный объект подсвечен.</p>
+
+            <button type="button" class="hero video h" id="hero" data-id="m0" aria-label="Открыть главный материал">
+              <span class="label">герой · видео · 16:9</span>
+              <span class="hint">открыть полностью</span>
+              <span class="caption" id="hero-caption">Видео для бизнес-партнёров</span>
+            </button>
+
+            <div class="shelf" id="shelf" aria-label="Полка превью с кропом"></div>
+
+            <div class="docs" aria-label="Документы и ссылки">
+              <div class="doc">
+                <div class="tag">ссылка</div>
+                <div>Google Doc — таймлайн и описание</div>
+                <a href="#" onclick="return false">открыть</a>
+              </div>
+              <div class="doc">
+                <div class="tag">текст</div>
+                <div>Ключевые тезисы оффера для бизнеса</div>
+                <span class="note">в карточке</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="rules">
+      <article>
+        <h3>Правила полки</h3>
+        <ul>
+          <li>Все превью — квадрат 1:1, object-fit: cover (кроп по центру или smart-crop позже)</li>
+          <li>Бейдж ориентации (верт / гор / кв) — чтобы было ясно, что в попапе другой кадр</li>
+          <li>В полку только фото и видео; PDF/Doc/ссылки/тексты — списком ниже</li>
+          <li>Клик по превью: делает объект героем <em>или</em> сразу открывает лайтбокс (ниже выбор)</em></li>
+        </ul>
+      </article>
+      <article>
+        <h3>Правила лайтбокса (попап)</h3>
+        <ul>
+          <li>Кадр без кропа: 9:16 / 16:9 / 1:1 / широкий</li>
+          <li>Листание стрелками / превью внизу только по медиа кейса</li>
+          <li>Видео: плеер в лайтбоксе; автоплей — по желанию, не обязателен</li>
+          <li>Esc / клик по фону — закрыть; фокус возвращается на превью</li>
+        </ul>
+      </article>
+      <article>
+        <h3>Два микро-варианта клика по полке</h3>
+        <ul>
+          <li><b>A.</b> Клик → сразу лайтбокс (герой не меняется). Быстрее смотреть галерею.</li>
+          <li><b>B.</b> Клик → смена героя; повторный клик / кнопка на герое → лайтбокс. Больше контроля на странице.</li>
+        </ul>
+        <p class="note" style="margin:0"><b>Утверждено: A</b> — клик по полке сразу открывает лайтбокс (+ подсветка активного).</p>
+      </article>
+      <article>
+        <h3>Если героя нет</h3>
+        <ul>
+          <li>Первый медиа-объект кейса становится героем</li>
+          <li>Или полка на всю ширину без героя (редко; для кейсов «только скрины»)</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <div class="lb" id="lb" hidden>
+    <div class="lb-back" data-close></div>
+    <div class="lb-panel" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+      <div class="lb-toolbar">
+        <div class="meta" id="lb-title">Материал</div>
+        <div class="lb-tools">
+          <button type="button" class="btn" id="lb-prev">←</button>
+          <button type="button" class="btn" id="lb-next">→</button>
+          <button type="button" class="btn" data-close>Закрыть</button>
+        </div>
+      </div>
+      <div class="lb-stage"><div class="lb-frame h" id="lb-frame">полный кадр</div></div>
+      <div class="lb-thumbs" id="lb-thumbs"></div>
+    </div>
+  </div>
+
+  <script>
+    const MEDIA = [
+      { id: "m0", kind: "video", orient: "h", title: "Видео для бизнес-партнёров", shelf: "B2B видео" },
+      { id: "m1", kind: "image", orient: "h", title: "Баннер «Забота — стандарт»", shelf: "Баннер" },
+      { id: "m2", kind: "image", orient: "v", title: "Скрин поста VK", shelf: "Скрин VK" },
+      { id: "m3", kind: "image", orient: "wide", title: "Фрагмент ТЗ / документа", shelf: "ТЗ" },
+      { id: "m4", kind: "image", orient: "s", title: "Квадратный визуал", shelf: "Визуал" },
+      { id: "m5", kind: "video", orient: "v", title: "Короткий рилс", shelf: "Рилс" },
+    ];
+
+    const orientWord = { h: "гор", v: "верт", s: "кв", wide: "широкий" };
+    let activeId = "m0";
+    let lbIndex = 0;
+
+    const shelf = document.getElementById("shelf");
+    const hero = document.getElementById("hero");
+    const heroCaption = document.getElementById("hero-caption");
+    const lb = document.getElementById("lb");
+    const lbFrame = document.getElementById("lb-frame");
+    const lbTitle = document.getElementById("lb-title");
+    const lbThumbs = document.getElementById("lb-thumbs");
+
+    function paintShelf() {
+      shelf.innerHTML = MEDIA.map((m) => `
+        <button type="button" class="thumb ${m.kind === "video" ? "video" : ""} ${m.id === activeId ? "is-active" : ""}"
+          data-id="${m.id}" aria-label="Открыть: ${m.title}">
+          <span class="orient">${orientWord[m.orient]}</span>
+          <span class="label">${m.kind === "video" ? "видео" : "фото"}</span>
+          <span class="crop-mark" title="зона кропа превью"></span>
+          <span class="caption">${m.shelf}</span>
+        </button>
+      `).join("");
+
+      shelf.querySelectorAll("[data-id]").forEach((btn) => {
+        btn.addEventListener("click", () => openLightbox(btn.getAttribute("data-id")));
+      });
+    }
+
+    function setHero(id) {
+      const m = MEDIA.find((x) => x.id === id) || MEDIA[0];
+      activeId = m.id;
+      hero.className = `hero ${m.kind === "video" ? "video" : ""} ${m.orient === "v" ? "is-v" : m.orient === "s" ? "is-s" : ""}`;
+      // keep 16:9 class via style for h/wide
+      if (m.orient === "h" || m.orient === "wide") {
+        hero.style.aspectRatio = m.orient === "wide" ? "2.5 / 1" : "16 / 9";
+        hero.classList.remove("is-v", "is-s");
+      } else {
+        hero.style.aspectRatio = "";
+      }
+      hero.dataset.id = m.id;
+      hero.querySelector(".label").textContent = `герой · ${m.kind === "video" ? "видео" : "фото"} · ${orientWord[m.orient]}`;
+      heroCaption.textContent = m.title;
+      paintShelf();
+    }
+
+    function openLightbox(id) {
+      lbIndex = Math.max(0, MEDIA.findIndex((m) => m.id === id));
+      activeId = MEDIA[lbIndex].id;
+      paintShelf();
+      renderLb();
+      lb.hidden = false;
+      lb.classList.add("is-open");
+    }
+
+    function renderLb() {
+      const m = MEDIA[lbIndex];
+      lbTitle.textContent = `${m.title} · ${m.kind === "video" ? "видео" : "фото"} · ${orientWord[m.orient]} (без кропа)`;
+      lbFrame.className = `lb-frame ${m.orient} ${m.kind === "video" ? "video" : ""}`;
+      lbFrame.textContent = `полный кадр · ${orientWord[m.orient]}`;
+      lbThumbs.innerHTML = MEDIA.map((item, i) => `
+        <button type="button" aria-current="${i === lbIndex}" data-i="${i}">${item.shelf}</button>
+      `).join("");
+      lbThumbs.querySelectorAll("[data-i]").forEach((b) => {
+        b.addEventListener("click", () => {
+          lbIndex = Number(b.getAttribute("data-i"));
+          activeId = MEDIA[lbIndex].id;
+          paintShelf();
+          renderLb();
+        });
+      });
+    }
+
+    function closeLb() {
+      lb.classList.remove("is-open");
+      lb.hidden = true;
+    }
+
+    hero.addEventListener("click", () => openLightbox(hero.dataset.id));
+    document.getElementById("lb-prev").addEventListener("click", () => {
+      lbIndex = (lbIndex - 1 + MEDIA.length) % MEDIA.length;
+      activeId = MEDIA[lbIndex].id;
+      paintShelf();
+      renderLb();
+    });
+    document.getElementById("lb-next").addEventListener("click", () => {
+      lbIndex = (lbIndex + 1) % MEDIA.length;
+      activeId = MEDIA[lbIndex].id;
+      paintShelf();
+      renderLb();
+    });
+    document.querySelectorAll("[data-close]").forEach((el) => el.addEventListener("click", closeLb));
+    document.addEventListener("keydown", (e) => {
+      if (!lb.classList.contains("is-open")) return;
+      if (e.key === "Escape") closeLb();
+      if (e.key === "ArrowLeft") document.getElementById("lb-prev").click();
+      if (e.key === "ArrowRight") document.getElementById("lb-next").click();
+    });
+
+    setHero("m0");
+  </script>
+</body>
+</html>

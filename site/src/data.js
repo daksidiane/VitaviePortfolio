@@ -376,22 +376,3 @@ export const copy = {
     { id: 'contacts', label: 'Контакты' },
   ],
 }
-
-/** Apply Vite `base` to root-absolute media paths for GitHub Pages. */
-function rebaseMedia(node) {
-  if (Array.isArray(node)) {
-    for (const item of node) rebaseMedia(item)
-    return
-  }
-  if (!node || typeof node !== 'object') return
-  for (const [key, value] of Object.entries(node)) {
-    if ((key === 'src' || key === 'poster' || key === 'pdf') && typeof value === 'string') {
-      node[key] = asset(value)
-    } else {
-      rebaseMedia(value)
-    }
-  }
-}
-
-rebaseMedia(certificates)
-rebaseMedia(groups)

@@ -13,6 +13,7 @@ export const certificates = [
     src: asset('/assets/certs/cert-09-inco-linkedin.webp'),
     pdf: asset('/assets/certs/cert-09-inco-linkedin.pdf'),
   },
+  { src: asset('/assets/certs/cert-10-project-manager-diploma.webp') },
 ]
 
 /** Резюме: не подключаем до PDF (файл .doc в assets есть, но не в CTA) */

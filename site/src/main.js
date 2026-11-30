@@ -1540,8 +1540,9 @@ function bindPopupWheel() {
 
 /**
  * Сертификаты: infinite strip на translate3d (не scrollLeft).
- * Wheel + marquee only (pointer drag выключен). Wrap в [p, 2p);
- * число копий растёт, чтобы справа до wrap не было пустоты.
+ * Wheel + marquee; touch/pen horizontal pan (mouse-drag выключен — jerk).
+ * Wrap в [p, 2p) — во время drag без wrap, нормализация на release.
+ * Число копий растёт, чтобы справа до wrap не было пустоты.
  */
 function bindCertsCarousel() {
   const root = document.getElementById('certs-carousel')
@@ -1552,6 +1553,8 @@ function bindCertsCarousel() {
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const EASE = 0.18
+  const AXIS_LOCK = 8
+  const CLICK_SLOP = 5
   let x = 0
   let target = null
   let rafSoft = 0
@@ -1560,6 +1563,9 @@ function bindCertsCarousel() {
   let lastTs = 0
   let wheelResumeTimer = 0
   let cachedPeriod = 0
+  /** @type {{ id: number, sx: number, sy: number, origin: number, axis: null | 'x' | 'y', moved: boolean, samples: { t: number, cx: number }[] } | null} */
+  let drag = null
+  let suppressClick = false
 
   function measurePeriod() {
     cachedPeriod = measureLoopPeriod(root, CERT_COUNT)
@@ -1635,9 +1641,17 @@ function bindCertsCarousel() {
     while (x - target > p / 2) target += p
   }
 
+  function hardStopSoft() {
+    target = null
+    if (rafSoft) {
+      cancelAnimationFrame(rafSoft)
+      rafSoft = 0
+    }
+  }
+
   function tickSoft() {
     rafSoft = 0
-    if (target == null) return
+    if (drag?.axis === 'x' || target == null) return
     pullTargetNear()
     const next = x + (target - x) * EASE
     if (Math.abs(target - next) < 0.5) {
@@ -1656,6 +1670,7 @@ function bindCertsCarousel() {
   }
 
   function addDelta(dx) {
+    if (drag?.axis === 'x') return
     const base = target == null ? x : target
     target = base + dx
     pullTargetNear()
@@ -1667,9 +1682,20 @@ function bindCertsCarousel() {
     root.classList.add('is-paused')
   }
   const maybePlay = () => {
+    if (drag) return
     paused = false
     root.classList.remove('is-paused')
     startMarquee()
+  }
+
+  /** force — после touch/drag (sticky :hover на mobile иначе не отпустит) */
+  function scheduleResume(ms, force = false) {
+    window.clearTimeout(wheelResumeTimer)
+    wheelResumeTimer = window.setTimeout(() => {
+      if (drag) return
+      if (!force && (root.matches(':hover') || root.matches(':focus-within'))) return
+      maybePlay()
+    }, ms)
   }
 
   const boot = () => {
@@ -1693,24 +1719,113 @@ function bindCertsCarousel() {
   })
 
   root.addEventListener('pointerenter', pause)
-  root.addEventListener('pointerleave', maybePlay)
+  root.addEventListener('pointerleave', () => {
+    if (!drag) maybePlay()
+  })
   root.addEventListener('touchstart', pause, { passive: true })
-  root.addEventListener('touchend', maybePlay)
-  root.addEventListener('touchcancel', maybePlay)
+  root.addEventListener('touchend', () => {
+    if (!drag) scheduleResume(280, true)
+  })
+  root.addEventListener('touchcancel', () => {
+    if (!drag) scheduleResume(280, true)
+  })
 
-  /* drag/scrub отключён — только wheel + marquee + click→popup */
+  /*
+   * Touch/pen only: finger follows translate3d without mid-drag wrap.
+   * Mouse stays wheel-only (desktop drag jerk).
+   */
+  root.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') return
+    if (e.button != null && e.button !== 0) return
+    pause()
+    hardStopSoft()
+    drag = {
+      id: e.pointerId,
+      sx: e.clientX,
+      sy: e.clientY,
+      origin: x,
+      axis: null,
+      moved: false,
+      samples: [{ t: performance.now(), cx: e.clientX }],
+    }
+  })
+
+  root.addEventListener(
+    'pointermove',
+    (e) => {
+      if (!drag || e.pointerId !== drag.id) return
+      const dx = e.clientX - drag.sx
+      const dy = e.clientY - drag.sy
+
+      if (!drag.axis) {
+        if (Math.abs(dx) < AXIS_LOCK && Math.abs(dy) < AXIS_LOCK) return
+        if (Math.abs(dy) >= Math.abs(dx)) {
+          /* vertical page scroll — abandon horizontal claim */
+          drag = null
+          return
+        }
+        drag.axis = 'x'
+        try {
+          root.setPointerCapture(e.pointerId)
+        } catch {
+          /* ignore */
+        }
+      }
+
+      if (drag.axis !== 'x') return
+      e.preventDefault()
+      if (Math.abs(dx) > CLICK_SLOP) drag.moved = true
+      /* no wrap while dragging — avoids teleport jerk */
+      paint(drag.origin - dx)
+      const now = performance.now()
+      drag.samples.push({ t: now, cx: e.clientX })
+      if (drag.samples.length > 6) drag.samples.shift()
+    },
+    { passive: false },
+  )
+
+  function endTouchDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return
+    const wasX = drag.axis === 'x'
+    const moved = drag.moved
+    let vx = 0
+    if (wasX && drag.samples.length >= 2) {
+      const a = drag.samples[0]
+      const b = drag.samples[drag.samples.length - 1]
+      const dt = Math.max(1, b.t - a.t)
+      vx = (b.cx - a.cx) / dt
+    }
+    try {
+      if (root.hasPointerCapture?.(e.pointerId)) root.releasePointerCapture(e.pointerId)
+    } catch {
+      /* ignore */
+    }
+    drag = null
+
+    if (wasX) {
+      applyWrapped(x)
+      const projected = -vx * 240
+      if (Math.abs(projected) >= 10) addDelta(projected)
+    }
+    if (moved) {
+      suppressClick = true
+      window.setTimeout(() => {
+        suppressClick = false
+      }, 0)
+    }
+    scheduleResume(500, true)
+  }
+
+  root.addEventListener('pointerup', endTouchDrag)
+  root.addEventListener('pointercancel', endTouchDrag)
+
   root.addEventListener(
     'wheel',
     (e) => {
       e.preventDefault()
       pause()
       addDelta(wheelDeltaX(e))
-      if (!root.matches(':hover') && !root.matches(':focus-within')) {
-        window.clearTimeout(wheelResumeTimer)
-        wheelResumeTimer = window.setTimeout(() => {
-          maybePlay()
-        }, 900)
-      }
+      scheduleResume(900)
     },
     { passive: false },
   )
@@ -1722,6 +1837,10 @@ function bindCertsCarousel() {
       if (!cert) return
       e.preventDefault()
       e.stopPropagation()
+      if (suppressClick) {
+        suppressClick = false
+        return
+      }
       const idx = Number(cert.getAttribute('data-cert')) || 0
       openPopup(CERT_COUNT, idx, {
         sources: certificates.map((c) => c.src),
@@ -1735,7 +1854,7 @@ function bindCertsCarousel() {
     if (!lastTs) lastTs = ts
     const dt = Math.min(48, ts - lastTs)
     lastTs = ts
-    if (!reduceMotion && !paused && target == null) {
+    if (!reduceMotion && !paused && target == null && drag?.axis !== 'x') {
       const p = period()
       if (p > 1) applyWrapped(x + (p / 40000) * dt)
     }

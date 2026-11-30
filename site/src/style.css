@@ -1178,7 +1178,7 @@ button.materials__featured:active {
 
 /* —— Certificates —— */
 /* Figma Certificate List 1832×373 @ x=-276 — на всю ширину main (без vw/scrollbar-сдвига) */
-/* translateX-marquee + wheel only (без drag); padding — место под lift+тень */
+/* translateX-marquee + wheel; touch-only horizontal pan (JS); padding — место под lift+тень */
 .certs {
   align-self: stretch;
   width: calc(100% + 2 * var(--page-pad));
@@ -1187,7 +1187,7 @@ button.materials__featured:active {
   margin-right: calc(-1 * var(--page-pad));
   overflow: hidden;
   padding: 14px 0 18px;
-  /* horizontal — JS wheel; vertical page scroll на touch */
+  /* pan-y: native vertical page scroll; horizontal claimed by JS on axis lock */
   touch-action: pan-y;
   overscroll-behavior-x: contain;
 }

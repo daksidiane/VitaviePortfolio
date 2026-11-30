@@ -180,6 +180,8 @@
 
 **Follow-up M5 (drag-follow swipe, 2026-11-30):** mobile popup — медиа следует за пальцем (`popupSwipe` + `translate3d`); на release: threshold/velocity → animate off + next/prev, иначе spring-back. Направление: swipe left → next, right → previous. Pinch/pan-zoomed/chrome/strip без изменений. `ai-shorts` inventory: 4 unique SHA (featured.mp4, 01.mp4, 02.mp4, 03.webp) — не дубли.
 
+**Follow-up M5 (video play dim, 2026-11-30):** mobile popup — при воспроизведении убран полупрозрачный scrim: native `controls` скрыты на play (tap = play/pause), `.popup__device-shade` off на `.is-video-playing`, webkit media-controls overlay transparent. Desktop controls без изменений.
+
 ### [M1] Hero / шапка — PASS
 **Эталон:** Landing/Mobile `17:3992` (photo `17:3995`, name `17:3996`, role `17:3997`, intro `17:3998`, lang `17:3999`, resume `17:4000`/`17:4001`, Hero Background `17:3993`)  
 **Сборка:** 375×812, `mobile:true`, scrollY=0  

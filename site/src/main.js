@@ -1241,6 +1241,15 @@ function bindPopupGestures() {
         return
       }
       popupLastTap = now
+      /* Single tap on mobile video toggles play/pause (no native controls scrim). */
+      const video = getPopupMedia()?.querySelector('video')
+      if (video && popupZoom.scale <= 1.05) {
+        if (video.paused || video.ended) {
+          video.play().catch(() => {})
+        } else {
+          video.pause()
+        }
+      }
       bumpPopupChrome()
       return
     }
@@ -1722,6 +1731,11 @@ function syncPopupMediaUnderClose() {
     setPopupMediaUnderClose(false)
     return
   }
+  /* Playing video: keep frame clear — no Device UI Bg veil. */
+  if (popup.classList.contains('is-video-playing')) {
+    setPopupMediaUnderClose(false)
+    return
+  }
   const { w: natW, h: natH } = popupMediaNatural
   if (!(natW > 0 && natH > 0)) {
     setPopupMediaUnderClose(false)
@@ -1782,6 +1796,38 @@ function setPopupVideoLetterbox(w, h) {
   media.style.backgroundColor = letterbox ? '#000' : 'transparent'
 }
 
+function setPopupVideoPlaying(playing) {
+  const popup = document.getElementById('media-popup')
+  if (!popup) return
+  popup.classList.toggle('is-video-playing', !!playing)
+  /* No Device UI Bg veil over the frame while the clip is running. */
+  if (playing) setPopupMediaUnderClose(false)
+  else scheduleSyncPopupMediaUnderClose()
+}
+
+/**
+ * Mobile: hide native controls while playing — browser control chrome paints a
+ * semi-transparent dark scrim over the frame. Desktop keeps native controls.
+ */
+function bindPopupVideoChrome(video) {
+  if (!video) return
+  const sync = () => {
+    const mobile = isMobileLayout()
+    const playing = !video.paused && !video.ended
+    setPopupVideoPlaying(playing)
+    if (mobile) {
+      video.controls = !playing
+    } else {
+      video.controls = true
+    }
+  }
+  video.addEventListener('play', sync)
+  video.addEventListener('playing', sync)
+  video.addEventListener('pause', sync)
+  video.addEventListener('ended', sync)
+  sync()
+}
+
 function tryAutoplayPopupVideo(video) {
   if (!video) return
   const play = () => {
@@ -1802,6 +1848,7 @@ function paintPopupMedia() {
   if (!media) return
   media.innerHTML = ''
   media.classList.remove('is-video-letterbox')
+  setPopupVideoPlaying(false)
   const token = (state.popup.mediaToken = (state.popup.mediaToken || 0) + 1)
   popupMediaNatural = { w: 0, h: 0 }
   setPopupMediaUnderClose(false)
@@ -1816,15 +1863,18 @@ function paintPopupMedia() {
     const video = document.createElement('video')
     video.src = item.src
     if (item.poster) video.poster = item.poster
-    video.controls = true
+    video.controls = !isMobileLayout()
     video.playsInline = true
     video.preload = 'auto'
     video.setAttribute('playsinline', '')
+    video.setAttribute('webkit-playsinline', '')
+    video.disablePictureInPicture = true
     video.style.width = '100%'
     video.style.height = '100%'
     video.style.objectFit = 'contain'
     video.style.objectPosition = 'center'
     video.style.borderRadius = 'inherit'
+    video.style.backgroundColor = 'transparent'
     const applyVideoAspect = () => {
       if (token !== state.popup.mediaToken) return
       popupMediaNatural = { w: video.videoWidth, h: video.videoHeight }
@@ -1834,6 +1884,7 @@ function paintPopupMedia() {
     video.addEventListener('loadedmetadata', applyVideoAspect)
     if (video.readyState >= 1) applyVideoAspect()
     media.appendChild(video)
+    bindPopupVideoChrome(video)
     tryAutoplayPopupVideo(video)
     return
   }
@@ -1895,7 +1946,7 @@ function closePopup() {
   }
   const popup = document.getElementById('media-popup')
   popup.hidden = true
-  popup.classList.remove('is-open', 'is-media-under-close')
+  popup.classList.remove('is-open', 'is-media-under-close', 'is-video-playing')
   popupMediaNatural = { w: 0, h: 0 }
   popup.setAttribute('aria-hidden', 'true')
   document.body.style.overflow = ''

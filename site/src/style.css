@@ -2420,6 +2420,36 @@ button.materials__featured:active {
     outline-color: var(--white);
   }
 
+  /* Playing video: no top veil / native-control scrim over the frame */
+  .popup.is-video-playing .popup__device-shade {
+    display: none !important;
+    opacity: 0 !important;
+  }
+
+  .popup.is-video-playing .popup__close {
+    color: var(--white);
+  }
+
+  .popup__media video {
+    background-color: transparent;
+  }
+
+  .popup__media video::-webkit-media-controls-overlay-enclosure {
+    display: none !important;
+    background: transparent !important;
+    opacity: 0 !important;
+  }
+
+  .popup__media video::-webkit-media-controls-enclosure {
+    background: transparent !important;
+    background-image: none !important;
+  }
+
+  .popup__media video::-webkit-media-controls-panel {
+    background: transparent !important;
+    background-image: none !important;
+  }
+
   /* Media fills fullscreen; strip/divider overlay bottom like Telegram preview */
   .popup__stage {
     position: absolute;

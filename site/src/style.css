@@ -1311,37 +1311,23 @@ button.materials__featured:active {
   overflow-y: auto;
 }
 
-/* Device UI Bg inside popup — mobile only (see MQ). Between media and ✕. */
-.popup__device-shade {
-  display: none;
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 75px;
-  z-index: 2;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    #fff 0%,
-    #fff 60.35%,
-    rgba(255, 255, 255, 0) 100%
-  );
-}
-
+/* Desktop Close: plain white X, no circular plate. Mobile: Figma 55px circle asset. */
 .popup__close {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 24px;
-  height: 24px;
+  top: 8px;
+  right: 8px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: none;
+  border-radius: 0;
   background: transparent;
+  box-shadow: none;
   cursor: pointer;
   z-index: 3;
   line-height: 0;
-  color: var(--white);
+  display: grid;
+  place-items: center;
 }
 
 .popup__close-icon {
@@ -1352,8 +1338,9 @@ button.materials__featured:active {
 }
 
 .popup__close:focus-visible {
-  outline: 2px solid var(--white);
+  outline: 2px solid var(--pink-btn);
   outline-offset: 2px;
+  border-radius: 50%;
 }
 
 .popup__stage {
@@ -2381,53 +2368,17 @@ button.materials__featured:active {
     overflow: hidden;
   }
 
-  /* Hit area always mobile-sized; Device UI Bg + pink ✕ when media under Close */
+  /* Figma Close circle (iOS chevron / Android X); above media, no Device UI Bg */
   .popup__close {
-    top: 8px;
-    right: 8px;
-    width: 44px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    transition: color 0.35s ease;
+    top: 4px;
+    right: 4px;
+    width: 55px;
+    height: 55px;
   }
 
-  .popup.is-media-under-close .popup__device-shade {
-    display: block;
-    opacity: 1;
-    transition: opacity 0.35s ease;
-  }
-
-  .popup.is-media-under-close .popup__close {
-    /* Pink 04 — readable over white Device UI Bg */
-    color: var(--pink-04);
-  }
-
-  .popup.is-media-under-close .popup__close:focus-visible {
-    outline-color: var(--pink-04);
-  }
-
-  /* Same 3s idle as strip/arrows: shade gone, Close back to white */
-  .popup.is-media-under-close.is-chrome-hidden .popup__device-shade {
-    opacity: 0;
-  }
-
-  .popup.is-media-under-close.is-chrome-hidden .popup__close {
-    color: var(--white);
-  }
-
-  .popup.is-media-under-close.is-chrome-hidden .popup__close:focus-visible {
-    outline-color: var(--white);
-  }
-
-  /* Playing video: no top veil / native-control scrim over the frame */
-  .popup.is-video-playing .popup__device-shade {
-    display: none !important;
-    opacity: 0 !important;
-  }
-
-  .popup.is-video-playing .popup__close {
-    color: var(--white);
+  .popup__close-icon {
+    width: 55px;
+    height: 55px;
   }
 
   .popup__media video {

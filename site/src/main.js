@@ -376,16 +376,44 @@ function renderPopupThumbs(count, activeIndex = 0, sources = null) {
     .join('')
 }
 
+/** iOS / iPadOS → HID back chevron; Android & others → M3 close (X). Both dismiss popup. */
+function isIosPlatform() {
+  const ua = navigator.userAgent || ''
+  if (/iPad|iPhone|iPod/.test(ua)) return true
+  /* iPadOS 13+ may report as MacIntel with touch */
+  return navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1
+}
+
+/** Desktop: plain white X (no plate). Mobile: Figma circle + coral icon (iOS chevron / else X). */
+function renderPopupCloseIcon() {
+  if (!isMobileLayout()) {
+    return `<img class="popup__close-icon" src="${asset('/assets/popup-close.svg')}" alt="" width="24" height="24" decoding="async" />`
+  }
+  const src = isIosPlatform()
+    ? asset('/assets/popup-close-back.svg')
+    : asset('/assets/popup-close-x.svg')
+  return `<img class="popup__close-icon" src="${src}" alt="" width="55" height="55" decoding="async" />`
+}
+
+function popupCloseLabel() {
+  return isMobileLayout() && isIosPlatform() ? 'Назад' : 'Закрыть'
+}
+
+function syncPopupCloseButton() {
+  const btn = document.querySelector('#media-popup .popup__close')
+  if (!btn) return
+  btn.setAttribute('aria-label', popupCloseLabel())
+  btn.innerHTML = renderPopupCloseIcon()
+}
+
 function renderPopup() {
+  const closeLabel = popupCloseLabel()
   return `
     <div class="popup" id="media-popup" hidden aria-hidden="true">
       <button class="popup__overlay" type="button" data-popup-close aria-label="Закрыть"></button>
       <div class="popup__dialog" role="dialog" aria-modal="true" aria-label="Галерея материалов">
-        <div class="popup__device-shade" aria-hidden="true"></div>
-        <button class="popup__close" type="button" data-popup-close aria-label="Закрыть">
-          <svg class="popup__close-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-            <path d="M6.4 19L5 17.6L10.6 12L5 6.4L6.4 5L12 10.6L17.6 5L19 6.4L13.4 12L19 17.6L17.6 19L12 13.4L6.4 19Z" fill="currentColor"/>
-          </svg>
+        <button class="popup__close" type="button" data-popup-close aria-label="${closeLabel}">
+          ${renderPopupCloseIcon()}
         </button>
         <div class="popup__stage">
           <button class="popup__nav popup__nav--prev" type="button" data-popup-prev aria-label="Предыдущее">
@@ -936,7 +964,6 @@ function resetPopupZoom() {
   popupSwipe.y = 0
   popupSwipe.animating = false
   applyPopupZoom()
-  if (state.popup.open) scheduleSyncPopupMediaUnderClose()
 }
 
 function clampPopupPan() {
@@ -960,8 +987,6 @@ function bumpPopupChrome() {
   window.clearTimeout(popupChromeTimer)
   popupChromeTimer = 0
   if (!isMobileLayout()) return
-  /* Re-check contain-content vs Close; shade+pink only while overlapping */
-  scheduleSyncPopupMediaUnderClose()
   popupChromeTimer = window.setTimeout(() => {
     popupChromeTimer = 0
     if (state.popup.open && isMobileLayout()) {
@@ -1199,7 +1224,14 @@ function bindPopupGestures() {
 
     /* Finger-follow: media translates with dx/dy (messengers). */
     if (axis === 'x') {
-      popupSwipe.x = dx
+      const itemCount = state.popup.items?.length || 0
+      if (itemCount <= 1) {
+        /* Single item: rubber-band clamp — never past ~1/3 viewport, no page commit. */
+        const maxDrag = Math.max(1, window.innerWidth) / 3
+        popupSwipe.x = Math.max(-maxDrag, Math.min(maxDrag, dx))
+      } else {
+        popupSwipe.x = dx
+      }
       popupSwipe.y = 0
       applyPopupZoom()
       e.preventDefault()
@@ -1255,6 +1287,12 @@ function bindPopupGestures() {
     }
 
     if (axis === 'x') {
+      const itemCount = state.popup.items?.length || 0
+      /* Single-item gallery: never commit next/prev — always bounce back. */
+      if (itemCount <= 1) {
+        void springSwipeBack()
+        return
+      }
       /* Standard: swipe left (dx < 0) → next (+1); swipe right → previous (−1). */
       const commit =
         absDx >= Math.min(72, width * 0.18) || Math.abs(velX) >= 0.4
@@ -1684,104 +1722,6 @@ function toggleMobileCase(groupId, caseId) {
   }
 }
 
-/** Intrinsic size of current popup media — for contain-content vs Close overlap. */
-let popupMediaNatural = { w: 0, h: 0 }
-
-function setPopupMediaUnderClose(under) {
-  const popup = document.getElementById('media-popup')
-  if (!popup) return
-  popup.classList.toggle('is-media-under-close', !!under)
-}
-
-function rectsIntersect(a, b) {
-  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
-}
-
-/**
- * Visible media content box after object-fit / background-size: contain
- * (letterboxed inside the stage; stageRect already includes zoom transform).
- */
-function getContainContentRect(stage, natW, natH) {
-  if (!(natW > 0 && natH > 0) || !(stage.width > 0 && stage.height > 0)) {
-    return null
-  }
-  const mediaAspect = natW / natH
-  const boxAspect = stage.width / stage.height
-  let w
-  let h
-  if (mediaAspect > boxAspect) {
-    w = stage.width
-    h = stage.width / mediaAspect
-  } else {
-    h = stage.height
-    w = stage.height * mediaAspect
-  }
-  const left = stage.left + (stage.width - w) / 2
-  const top = stage.top + (stage.height - h) / 2
-  return { left, top, right: left + w, bottom: top + h, width: w, height: h }
-}
-
-/**
- * Device UI Bg + pink Close only when visible media content intersects Close hit area.
- * Desktop MQ leaves shade/color off regardless of class.
- */
-function syncPopupMediaUnderClose() {
-  const popup = document.getElementById('media-popup')
-  if (!popup || !state.popup.open || !isMobileLayout()) {
-    setPopupMediaUnderClose(false)
-    return
-  }
-  /* Playing video: keep frame clear — no Device UI Bg veil. */
-  if (popup.classList.contains('is-video-playing')) {
-    setPopupMediaUnderClose(false)
-    return
-  }
-  const { w: natW, h: natH } = popupMediaNatural
-  if (!(natW > 0 && natH > 0)) {
-    setPopupMediaUnderClose(false)
-    return
-  }
-  const media = getPopupMedia()
-  /* .popup__close only — overlay also has data-popup-close and is full-bleed */
-  const closeBtn = popup.querySelector('.popup__close')
-  if (!media || !closeBtn) {
-    setPopupMediaUnderClose(false)
-    return
-  }
-  const content = getContainContentRect(media.getBoundingClientRect(), natW, natH)
-  if (!content) {
-    setPopupMediaUnderClose(false)
-    return
-  }
-  setPopupMediaUnderClose(rectsIntersect(content, closeBtn.getBoundingClientRect()))
-}
-
-function scheduleSyncPopupMediaUnderClose() {
-  requestAnimationFrame(() => {
-    requestAnimationFrame(syncPopupMediaUnderClose)
-  })
-}
-
-function probePopupImageNatural(src, token) {
-  if (!src) {
-    popupMediaNatural = { w: 0, h: 0 }
-    setPopupMediaUnderClose(false)
-    return
-  }
-  const img = new Image()
-  img.onload = () => {
-    if (token !== state.popup.mediaToken) return
-    popupMediaNatural = { w: img.naturalWidth, h: img.naturalHeight }
-    scheduleSyncPopupMediaUnderClose()
-  }
-  img.onerror = () => {
-    if (token !== state.popup.mediaToken) return
-    popupMediaNatural = { w: 0, h: 0 }
-    setPopupMediaUnderClose(false)
-  }
-  img.src = src
-}
-
 /** Sync with CSS `@media (max-width: 900px)` — не путать с isMobileLayout (ещё coarse pointer). */
 function isNarrowViewport() {
   return window.matchMedia('(max-width: 900px)').matches
@@ -1800,9 +1740,6 @@ function setPopupVideoPlaying(playing) {
   const popup = document.getElementById('media-popup')
   if (!popup) return
   popup.classList.toggle('is-video-playing', !!playing)
-  /* No Device UI Bg veil over the frame while the clip is running. */
-  if (playing) setPopupMediaUnderClose(false)
-  else scheduleSyncPopupMediaUnderClose()
 }
 
 /**
@@ -1850,8 +1787,6 @@ function paintPopupMedia() {
   media.classList.remove('is-video-letterbox')
   setPopupVideoPlaying(false)
   const token = (state.popup.mediaToken = (state.popup.mediaToken || 0) + 1)
-  popupMediaNatural = { w: 0, h: 0 }
-  setPopupMediaUnderClose(false)
   const item = state.popup.gallery?.[state.popup.index]
   if (item?.type === 'video' && item.src) {
     media.style.backgroundImage = ''
@@ -1877,9 +1812,7 @@ function paintPopupMedia() {
     video.style.backgroundColor = 'transparent'
     const applyVideoAspect = () => {
       if (token !== state.popup.mediaToken) return
-      popupMediaNatural = { w: video.videoWidth, h: video.videoHeight }
       setPopupVideoLetterbox(video.videoWidth, video.videoHeight)
-      scheduleSyncPopupMediaUnderClose()
     }
     video.addEventListener('loadedmetadata', applyVideoAspect)
     if (video.readyState >= 1) applyVideoAspect()
@@ -1895,14 +1828,12 @@ function paintPopupMedia() {
     media.style.backgroundPosition = 'center'
     media.style.backgroundRepeat = 'no-repeat'
     media.style.backgroundColor = 'transparent'
-    probePopupImageNatural(src, token)
   } else {
     media.style.backgroundImage = ''
     media.style.backgroundSize = ''
     media.style.backgroundPosition = ''
     media.style.backgroundRepeat = ''
     media.style.backgroundColor = ''
-    setPopupMediaUnderClose(false)
   }
 }
 
@@ -1946,8 +1877,7 @@ function closePopup() {
   }
   const popup = document.getElementById('media-popup')
   popup.hidden = true
-  popup.classList.remove('is-open', 'is-media-under-close', 'is-video-playing')
-  popupMediaNatural = { w: 0, h: 0 }
+  popup.classList.remove('is-open', 'is-video-playing')
   popup.setAttribute('aria-hidden', 'true')
   document.body.style.overflow = ''
 }
@@ -2544,16 +2474,12 @@ window.addEventListener('resize', () => {
   if (nowMobile !== layoutWasMobile) {
     layoutWasMobile = nowMobile
     syncOpenCards()
+    syncPopupCloseButton()
     if (!nowMobile) clearPopupChromeTimer()
     else if (state.popup.open) bumpPopupChrome()
   }
   updateNavIndicator()
   updateFloater()
-  if (state.popup.open) scheduleSyncPopupMediaUnderClose()
-})
-
-window.addEventListener('orientationchange', () => {
-  if (state.popup.open) scheduleSyncPopupMediaUnderClose()
 })
 
 render()

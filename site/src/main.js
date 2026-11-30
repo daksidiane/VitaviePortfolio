@@ -901,7 +901,10 @@ function bindThumbsDrag(root) {
 
 /* —— Mobile media viewer: zoom / chrome / gestures (Telegram-like) —— */
 const POPUP_CHROME_IDLE_MS = 3000
+const POPUP_SWIPE_EASE = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)'
 const popupZoom = { scale: 1, x: 0, y: 0 }
+/** Finger-follow offset while swiping (not zoom pan). */
+let popupSwipe = { x: 0, y: 0, animating: false }
 let popupChromeTimer = 0
 let popupLastTap = 0
 
@@ -909,17 +912,29 @@ function getPopupMedia() {
   return document.getElementById('popup-media')
 }
 
-function applyPopupZoom() {
+function applyPopupZoom({ transition = false } = {}) {
   const media = getPopupMedia()
   if (!media) return
   const { scale, x, y } = popupZoom
-  media.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`
+  const tx = x + popupSwipe.x
+  const ty = y + popupSwipe.y
+  media.style.transition = transition ? POPUP_SWIPE_EASE : 'none'
+  media.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`
+}
+
+function resetPopupSwipe(transition = false) {
+  popupSwipe.x = 0
+  popupSwipe.y = 0
+  applyPopupZoom({ transition })
 }
 
 function resetPopupZoom() {
   popupZoom.scale = 1
   popupZoom.x = 0
   popupZoom.y = 0
+  popupSwipe.x = 0
+  popupSwipe.y = 0
+  popupSwipe.animating = false
   applyPopupZoom()
   if (state.popup.open) scheduleSyncPopupMediaUnderClose()
 }
@@ -975,8 +990,9 @@ function touchMidpoint(a, b) {
 }
 
 /**
- * Mobile media viewer (Telegram): swipe L/R → next/prev; swipe down → close;
- * pinch zoom + pan when zoomed; double-tap zoom; chrome idle 3s.
+ * Mobile media viewer (Telegram): drag-follow swipe L/R → next/prev;
+ * swipe down → close; pinch zoom + pan when zoomed; double-tap; chrome idle 3s.
+ * Standard: finger left → next; finger right → previous.
  * Desktop мышь не трогаем (кнопки + wheel strip).
  */
 function bindPopupGestures() {
@@ -1012,8 +1028,76 @@ function bindPopupGestures() {
     moved = false
   }
 
+  function waitTransformEnd(media) {
+    return new Promise((resolve) => {
+      if (!media) {
+        resolve()
+        return
+      }
+      let done = false
+      const finish = () => {
+        if (done) return
+        done = true
+        media.removeEventListener('transitionend', onEnd)
+        window.clearTimeout(fallback)
+        resolve()
+      }
+      const onEnd = (ev) => {
+        if (ev.target !== media || ev.propertyName !== 'transform') return
+        finish()
+      }
+      media.addEventListener('transitionend', onEnd)
+      const fallback = window.setTimeout(finish, 360)
+    })
+  }
+
+  /**
+   * Commit horizontal page: slide current off with finger, swap, settle at 0.
+   * dir +1 = next (finger left); dir -1 = previous (finger right).
+   */
+  async function commitHorizontalSwipe(dir) {
+    const media = getPopupMedia()
+    const width = Math.max(1, main.getBoundingClientRect().width || window.innerWidth)
+    popupSwipe.animating = true
+    popupSwipe.x = dir > 0 ? -width : width
+    popupSwipe.y = 0
+    applyPopupZoom({ transition: true })
+    await waitTransformEnd(media)
+    if (!state.popup.open) {
+      popupSwipe.animating = false
+      resetPopupSwipe()
+      return
+    }
+    movePopup(dir)
+    /* movePopup resets swipe offsets; re-enter from opposite edge then ease to rest */
+    popupSwipe.animating = true
+    popupSwipe.x = dir > 0 ? width : -width
+    popupSwipe.y = 0
+    applyPopupZoom({ transition: false })
+    if (media) void media.offsetWidth
+    popupSwipe.x = 0
+    applyPopupZoom({ transition: true })
+    await waitTransformEnd(media)
+    if (media) media.style.transition = 'none'
+    popupSwipe.animating = false
+    bumpPopupChrome()
+  }
+
+  async function springSwipeBack() {
+    const media = getPopupMedia()
+    popupSwipe.animating = true
+    popupSwipe.x = 0
+    popupSwipe.y = 0
+    applyPopupZoom({ transition: true })
+    await waitTransformEnd(media)
+    if (media) media.style.transition = 'none'
+    popupSwipe.animating = false
+    bumpPopupChrome()
+  }
+
   function onPointerDown(e) {
     if (!state.popup.open || !isMobileLayout()) return
+    if (popupSwipe.animating) return
     if (e.pointerType === 'mouse' && e.button !== 0) return
     if (e.target.closest?.('.popup__nav, .popup__close')) return
 
@@ -1029,6 +1113,7 @@ function bindPopupGestures() {
       const pts = [...activePointers.values()]
       mode = 'pinch'
       axis = null
+      resetPopupSwipe()
       pinchStartDist = touchDistance(pts[0], pts[1]) || 1
       pinchStartScale = popupZoom.scale
       pinchStartX = popupZoom.x
@@ -1105,8 +1190,26 @@ function bindPopupGestures() {
       return
     }
 
+    if (mode !== 'swipe') return
+
     if (!axis && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
       axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y'
+    }
+    if (!axis) return
+
+    /* Finger-follow: media translates with dx/dy (messengers). */
+    if (axis === 'x') {
+      popupSwipe.x = dx
+      popupSwipe.y = 0
+      applyPopupZoom()
+      e.preventDefault()
+      return
+    }
+    if (axis === 'y') {
+      popupSwipe.x = 0
+      popupSwipe.y = Math.max(0, dy)
+      applyPopupZoom()
+      e.preventDefault()
     }
   }
 
@@ -1115,8 +1218,10 @@ function bindPopupGestures() {
     const dy = e.clientY - startY
     const absDx = Math.abs(dx)
     const absDy = Math.abs(dy)
+    const width = Math.max(1, main.getBoundingClientRect().width || window.innerWidth)
 
     if (!moved) {
+      resetPopupSwipe()
       const now = performance.now()
       if (now - popupLastTap < 320 && absDx < 24 && absDy < 24) {
         popupLastTap = 0
@@ -1141,18 +1246,30 @@ function bindPopupGestures() {
     }
 
     if (axis === 'x') {
-      const commit = absDx >= 44 || Math.abs(velX) >= 0.35
-      if (commit) movePopup(dx < 0 ? 1 : -1)
-      else bumpPopupChrome()
+      /* Standard: swipe left (dx < 0) → next (+1); swipe right → previous (−1). */
+      const commit =
+        absDx >= Math.min(72, width * 0.18) || Math.abs(velX) >= 0.4
+      if (commit) {
+        const dir = dx < 0 ? 1 : -1
+        void commitHorizontalSwipe(dir)
+      } else {
+        void springSwipeBack()
+      }
       return
     }
     if (axis === 'y' && dy > 0) {
       const commit = dy >= 64 || (dy >= 36 && velY >= 0.3)
-      if (commit) closePopup()
-      else bumpPopupChrome()
+      if (commit) {
+        popupSwipe.x = 0
+        popupSwipe.y = 0
+        applyPopupZoom()
+        closePopup()
+      } else {
+        void springSwipeBack()
+      }
       return
     }
-    bumpPopupChrome()
+    void springSwipeBack()
   }
 
   function onPointerUp(e) {
@@ -1228,12 +1345,14 @@ function bindPopupGestures() {
     true,
   )
 
-  /* prevent browser page-zoom while pinching over media */
+  /* prevent browser page-zoom / scroll while pinching or drag-swiping media */
   main.addEventListener(
     'touchmove',
     (e) => {
       if (!state.popup.open || !isMobileLayout()) return
-      if (e.touches.length > 1 || popupZoom.scale > 1.01) e.preventDefault()
+      if (e.touches.length > 1 || popupZoom.scale > 1.01 || popupSwipe.x || popupSwipe.y) {
+        e.preventDefault()
+      }
     },
     { passive: false },
   )

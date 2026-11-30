@@ -178,6 +178,8 @@
 
 **Follow-up M5 (portrait-only top chrome, 2026-11-30):** Device UI Bg + Close `#AC5A5A` только при `.popup.is-portrait-media` (intrinsic `h > w` у img/video). Landscape/square: shade `display:none`, Close white. JS: probe на paint / next-prev / thumb goto / open. CDP 375: portrait cert-05 → shade block + rgb(172,90,90); landscape cert-01 / email → shade none + white; next/prev toggles. Desktop D6 (MQ off): без изменений.
 
+**Follow-up M5 (drag-follow swipe, 2026-11-30):** mobile popup — медиа следует за пальцем (`popupSwipe` + `translate3d`); на release: threshold/velocity → animate off + next/prev, иначе spring-back. Направление: swipe left → next, right → previous. Pinch/pan-zoomed/chrome/strip без изменений. `ai-shorts` inventory: 4 unique SHA (featured.mp4, 01.mp4, 02.mp4, 03.webp) — не дубли.
+
 ### [M1] Hero / шапка — PASS
 **Эталон:** Landing/Mobile `17:3992` (photo `17:3995`, name `17:3996`, role `17:3997`, intro `17:3998`, lang `17:3999`, resume `17:4000`/`17:4001`, Hero Background `17:3993`)  
 **Сборка:** 375×812, `mobile:true`, scrollY=0  

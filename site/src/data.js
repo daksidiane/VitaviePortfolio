@@ -9,10 +9,7 @@ export const certificates = [
   { src: asset('/assets/certs/cert-05-business-booster.webp') },
   { src: asset('/assets/certs/cert-06-vibe-coding-en.webp') },
   { src: asset('/assets/certs/cert-08-elements-ai.webp') },
-  {
-    src: asset('/assets/certs/cert-09-inco-linkedin.webp'),
-    pdf: asset('/assets/certs/cert-09-inco-linkedin.pdf'),
-  },
+  { src: asset('/assets/certs/cert-09-inco-linkedin.webp') },
   { src: asset('/assets/certs/cert-10-project-manager-diploma.webp') },
 ]
 

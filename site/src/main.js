@@ -34,6 +34,7 @@ const state = {
   navLockUntil: 0,
   /** пока lock: фиксируем 01/02 (иначе mid-scroll сбросит фото-анимацию) */
   navScrolledPin: null,
+  navScrollPinActive: false,
 }
 
 function placeholderCount(n = 4) {
@@ -1984,27 +1985,36 @@ function setPopupVideoPlaying(playing) {
   popup.classList.toggle('is-video-playing', !!playing)
 }
 
+/** Controls + playing class for current popup video (desktop vs mobile). */
+function syncPopupVideoChrome(video = getPopupMedia()?.querySelector('video')) {
+  if (!video) return
+  const mobile = isMobileLayout()
+  const playing = !video.paused && !video.ended
+  setPopupVideoPlaying(playing)
+  video.controls = mobile ? !playing : true
+}
+
 /**
  * Mobile: hide native controls while playing — browser control chrome paints a
  * semi-transparent dark scrim over the frame. Desktop keeps native controls.
  */
 function bindPopupVideoChrome(video) {
   if (!video) return
-  const sync = () => {
-    const mobile = isMobileLayout()
-    const playing = !video.paused && !video.ended
-    setPopupVideoPlaying(playing)
-    if (mobile) {
-      video.controls = !playing
-    } else {
-      video.controls = true
-    }
-  }
+  const sync = () => syncPopupVideoChrome(video)
   video.addEventListener('play', sync)
   video.addEventListener('playing', sync)
   video.addEventListener('pause', sync)
   video.addEventListener('ended', sync)
   sync()
+}
+
+/** После desktop↔mobile: letterbox/controls под текущий layout (без пересоздания video). */
+function syncPopupVideoLayout() {
+  if (!state.popup.open) return
+  const video = getPopupMedia()?.querySelector('video')
+  if (!video) return
+  if (video.videoWidth > 0) setPopupVideoLetterbox(video.videoWidth, video.videoHeight)
+  syncPopupVideoChrome(video)
 }
 
 function tryAutoplayPopupVideo(video) {
@@ -2308,11 +2318,14 @@ function scrollToSection(id) {
 
   const nav = document.getElementById('site-nav')
   const wantScrolled = !isMobileLayout() && (target > 80 || from > 80)
-  /* сразу конечная высота nav 02 — без mid-transition / anchoring-сдвига */
+  /* сразу конечная высота nav 02 — без mid-transition / anchoring-сдвига.
+   * is-nav-instant гасит и transition фото (иначе рассинхрон с height). */
   if (nav) {
     nav.style.transition = 'none'
+    nav.classList.add('is-nav-instant')
     state.navScrolledPin = wantScrolled
-    setNavScrolled(wantScrolled, { animatePhoto: true })
+    state.navScrollPinActive = true
+    setNavScrolled(wantScrolled)
     void nav.offsetHeight
   }
 
@@ -2323,8 +2336,11 @@ function scrollToSection(id) {
    * Target по конечной высоте nav 02 (не mid-transition).
    */
   animateScrollY(target, duration).then(() => {
-    state.navScrolledPin = null
-    if (nav) nav.style.transition = ''
+    clearNavScrollPin()
+    if (nav) {
+      nav.style.transition = ''
+      nav.classList.remove('is-nav-instant')
+    }
     updateNavScrollState()
     updateNavIndicator()
   })
@@ -2390,51 +2406,30 @@ function isMobileLayout() {
   )
 }
 
-/**
- * Desktop 01↔02: высота nav + анимация фото.
- * Leave/enter (то же время, что панель): ↑/↓ на 0.5 высоты, alpha 1↔0, scale 1↔0.4.
- */
-function setNavScrolled(scrolled, { animatePhoto = true } = {}) {
+/** Desktop 01↔02: класс is-scrolled; фото анимируется CSS transition (как height). */
+function setNavScrolled(scrolled) {
   const nav = document.getElementById('site-nav')
   if (!nav) return
-  const was = nav.classList.contains('is-scrolled')
-  if (was === scrolled) return
-
-  const photo = nav.querySelector('.nav__photo-wrap')
-  const canAnimate = Boolean(
-    animatePhoto && photo && !isMobileLayout(),
-  )
-
-  if (canAnimate) {
-    photo.classList.remove('is-leaving', 'is-entering')
-    void photo.offsetWidth
-    const mode = scrolled ? 'is-leaving' : 'is-entering'
-    /* класс анимации до is-scrolled — без вспышки конечного opacity */
-    photo.classList.add(mode)
-    nav.classList.toggle('is-scrolled', scrolled)
-    const clear = (e) => {
-      if (e.target !== photo || !String(e.animationName).startsWith('nav-photo-')) return
-      photo.classList.remove(mode)
-      photo.removeEventListener('animationend', clear)
-    }
-    photo.addEventListener('animationend', clear)
-    return
-  }
-
-  photo?.classList.remove('is-leaving', 'is-entering')
   nav.classList.toggle('is-scrolled', scrolled)
+}
+
+function clearNavScrollPin() {
+  state.navScrollPinActive = false
+  state.navScrolledPin = null
 }
 
 function updateNavScrollState() {
   // 01→02 только desktop: на mobile is-scrolled схлопывал pad 64→0 (рывк фото+имени)
   if (isMobileLayout()) {
-    setNavScrolled(false, { animatePhoto: false })
+    setNavScrolled(false)
     return
   }
-  if (state.navScrolledPin != null && performance.now() < state.navLockUntil) {
+  /* нельзя проверять pin != null: false валидное значение и глушило 01→02 */
+  if (state.navScrollPinActive && performance.now() < state.navLockUntil) {
     setNavScrolled(state.navScrolledPin)
     return
   }
+  if (state.navScrollPinActive) clearNavScrollPin()
   setNavScrolled(window.scrollY > 80)
 }
 
@@ -2701,20 +2696,14 @@ function bindEvents() {
   if (popupEl) bindThumbsDrag(popupEl)
 }
 
-let ticking = false
 window.addEventListener(
   'scroll',
   () => {
-    if (ticking) return
-    ticking = true
-    requestAnimationFrame(() => {
-      updateNavScrollState()
-      updateActiveSectionByScroll()
-      updateParallax()
-      updateFloater()
-      /* Device UI Bg: внутри updateFloater → updateDeviceShade */
-      ticking = false
-    })
+    updateNavScrollState()
+    updateActiveSectionByScroll()
+    updateParallax()
+    updateFloater()
+    /* Device UI Bg: внутри updateFloater → updateDeviceShade */
   },
   { passive: true },
 )
@@ -2741,6 +2730,9 @@ window.addEventListener(
 
     e.preventDefault()
     cancelScrollAnim()
+    /* иначе pin от таба держит nav 02, пока не истечёт navLockUntil */
+    clearNavScrollPin()
+    state.navLockUntil = 0
 
     const dy = wheelDeltaY(e)
     /* если rAF не крутится — брать фактический scrollY (не протухший target) */
@@ -2761,9 +2753,15 @@ window.addEventListener('resize', () => {
     if (!nowMobile) clearPopupChromeTimer()
     else if (state.popup.open) bumpPopupChrome()
   }
+  /*
+   * Letterbox смотрит на isNarrowViewport (900px), не только на isMobileLayout.
+   * Иначе уши/controls обновлялись лишь после next/prev (paintPopupMedia).
+   */
+  if (state.popup.open) syncPopupVideoLayout()
   updateNavIndicator()
   updateFloater()
 })
 
 render()
 updateDeviceShade()
+updateNavScrollState()

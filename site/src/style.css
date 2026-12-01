@@ -30,6 +30,15 @@
   --content-max: 1120px;
   --page-pad: 80px;
   --lang-w: 155px;
+  /* Desktop site downscale (T14): эталон визуал-QA 1280×800; только ≤1; пол 0.75.
+   * Mobile MQ ниже сбрасывает в 1. Popup — sibling .page, свой --popup-scale. */
+  --layout-ref-w: 1280px;
+  --layout-ref-h: 800px;
+  --site-scale-floor: 0.75;
+  --site-scale: max(
+    var(--site-scale-floor),
+    min(1, 100vw / var(--layout-ref-w), 100vh / var(--layout-ref-h))
+  );
 }
 
 *,
@@ -78,6 +87,9 @@ a {
   /* НЕ overflow:clip здесь — иначе обрезаются фото+полка, свисающие из sticky-nav */
   overflow: visible;
   padding-bottom: 64px;
+  /* Desktop: пропорциональный даунскейл, если CSS viewport < эталона. Popup вне .page. */
+  zoom: var(--site-scale);
+}
 }
 
 /* Клип watermark’ов (hero сверху / footer снизу), без обрезки nav-фото */
@@ -389,7 +401,7 @@ a {
   left: 50%;
   top: auto;
   bottom: -137px;
-  transform: translateX(-50%);
+  transform: translateX(-50%) translateY(0) scale(1);
   width: 274px;
   height: 274px;
   border-radius: 50%;
@@ -399,47 +411,23 @@ a {
   box-shadow: none;
   opacity: 1;
   pointer-events: auto;
-  will-change: transform, opacity, bottom, width, height;
+  will-change: transform, opacity;
+  /* тот же clock, что у высоты nav; transition надёжнее keyframes (не зависает startTime) */
+  transition:
+    opacity var(--nav-state-duration) var(--ease-out),
+    transform var(--nav-state-duration) var(--ease-out);
 }
 
-/* конечное состояние 02 (после leave / без анимации) */
 .nav.is-scrolled .nav__photo-wrap {
+  /* 02: ↑0.5h, alpha→0, scale→0.4 */
   opacity: 0;
   transform: translateX(-50%) translateY(-50%) scale(0.4);
   pointer-events: none;
 }
 
-/* уход/появление = длительность панели 01↔02; всё параллельно */
-.nav__photo-wrap.is-leaving {
-  animation: nav-photo-leave var(--nav-state-duration) var(--ease-out) forwards;
-  pointer-events: none;
-}
-
-.nav__photo-wrap.is-entering {
-  animation: nav-photo-enter var(--nav-state-duration) var(--ease-out) forwards;
-  pointer-events: none;
-}
-
-@keyframes nav-photo-leave {
-  0% {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(-50%) translateY(-50%) scale(0.4);
-  }
-}
-
-@keyframes nav-photo-enter {
-  0% {
-    opacity: 0;
-    transform: translateX(-50%) translateY(-50%) scale(0.4);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(1);
-  }
+/* мгновенный 01↔02 вместе с nav.style.transition='none' (клик по табу) */
+.nav.is-nav-instant .nav__photo-wrap {
+  transition: none;
 }
 
 .nav__photo {
@@ -1381,15 +1369,29 @@ button.materials__featured:active {
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.12);
 }
 
-/* —— Popup —— */
+/* —— Popup ——
+ * Desktop Figma Gallery Modal 894×610. Scale fills the CSS viewport
+ * (minus .popup padding), capped at ×2; shrinks below 1 when height/width
+ * is short so the card still fits (no inner scroll). OS display scale
+ * (e.g. 200%) shrinks CSS vw/vh → this formula downscales automatically.
+ */
 .popup {
+  /* length/length → unitless; max ×2; shrink when CSS viewport < Figma card */
+  --popup-base-w: 894px;
+  --popup-base-h: 610px;
+  --popup-pad: 16px;
+  --popup-scale: min(
+    2,
+    (100vw - 2 * var(--popup-pad)) / var(--popup-base-w),
+    (100vh - 2 * var(--popup-pad)) / var(--popup-base-h)
+  );
   position: fixed;
   inset: 0;
   z-index: 100;
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: var(--popup-pad);
 }
 
 .popup.is-open,
@@ -1410,26 +1412,25 @@ button.materials__featured:active {
   z-index: 1;
   display: flex;
   flex-direction: column;
-  width: min(894px, 100%);
-  /* Figma Gallery Modal 894×610 — fixed card, not viewport-stretch */
-  height: 610px;
-  max-height: min(610px, 90vh);
+  width: calc(var(--popup-base-w) * var(--popup-scale));
+  height: calc(var(--popup-base-h) * var(--popup-scale));
+  max-width: 100%;
+  max-height: 100%;
   background: var(--brand-text);
-  border-radius: 16px;
-  padding: 16px 0 0;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-  overflow-x: hidden;
-  /* scroll only when 90vh caps below 610; at 610 content fits exactly */
-  overflow-y: auto;
+  border-radius: calc(16px * var(--popup-scale));
+  padding: calc(16px * var(--popup-scale)) 0 0;
+  box-shadow: 0 calc(4px * var(--popup-scale)) calc(14px * var(--popup-scale))
+    rgba(0, 0, 0, 0.25);
+  overflow: hidden;
 }
 
 /* Desktop Close: plain white X, no circular plate. Mobile: Figma 55px circle asset. */
 .popup__close {
   position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 40px;
-  height: 40px;
+  top: calc(8px * var(--popup-scale));
+  right: calc(8px * var(--popup-scale));
+  width: calc(40px * var(--popup-scale));
+  height: calc(40px * var(--popup-scale));
   padding: 0;
   border: none;
   border-radius: 0;
@@ -1443,8 +1444,8 @@ button.materials__featured:active {
 }
 
 .popup__close-icon {
-  width: 24px;
-  height: 24px;
+  width: calc(24px * var(--popup-scale));
+  height: calc(24px * var(--popup-scale));
   display: block;
   pointer-events: none;
 }
@@ -1461,16 +1462,16 @@ button.materials__featured:active {
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  padding: 0 58px;
+  padding: 0 calc(58px * var(--popup-scale));
 }
 
 .popup__main {
-  width: min(777px, 100%);
-  height: 437px;
-  max-height: min(437px, calc(90vh - 173px));
-  flex-shrink: 1;
+  width: calc(777px * var(--popup-scale));
+  max-width: 100%;
+  height: calc(437px * var(--popup-scale));
+  flex-shrink: 0;
   background: transparent;
-  border-radius: 16px;
+  border-radius: calc(16px * var(--popup-scale));
   overflow: hidden;
 }
 
@@ -1490,8 +1491,8 @@ button.materials__featured:active {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 64px;
-  height: 64px;
+  width: calc(64px * var(--popup-scale));
+  height: calc(64px * var(--popup-scale));
   padding: 0;
   border: none;
   border-radius: 0;
@@ -1503,8 +1504,8 @@ button.materials__featured:active {
 }
 
 .popup__nav img {
-  width: 64px;
-  height: 64px;
+  width: calc(64px * var(--popup-scale));
+  height: calc(64px * var(--popup-scale));
   pointer-events: none;
 }
 
@@ -1522,8 +1523,8 @@ button.materials__featured:active {
 }
 
 .popup__divider {
-  flex: 0 0 8px;
-  margin-top: 8px;
+  flex: 0 0 calc(8px * var(--popup-scale));
+  margin-top: calc(8px * var(--popup-scale));
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0) 0%,
@@ -1532,7 +1533,7 @@ button.materials__featured:active {
     rgb(255, 255, 255) 90.87%,
     rgba(255, 255, 255, 0) 100%
   );
-  background-size: 100% 3px;
+  background-size: 100% calc(3px * var(--popup-scale));
   background-repeat: no-repeat;
   background-position: center;
 }
@@ -1540,13 +1541,14 @@ button.materials__featured:active {
 .popup__strip {
   display: flex;
   align-items: flex-end;
-  gap: 16px;
+  gap: calc(16px * var(--popup-scale));
   overflow-x: auto;
   overflow-y: hidden;
   flex: 0 0 auto;
   /* 16+437+8+8 + pad 10+119+12 = 610; L/R 58 = как .popup__stage (main 777) */
-  padding: 10px 58px 12px;
-  scroll-padding-inline: 58px;
+  padding: calc(10px * var(--popup-scale)) calc(58px * var(--popup-scale))
+    calc(12px * var(--popup-scale));
+  scroll-padding-inline: calc(58px * var(--popup-scale));
   /* wheel/drag — JS soft ease; programmatic center — scrollTo behavior */
   scroll-behavior: auto;
   scrollbar-width: none;
@@ -1577,16 +1579,16 @@ button.materials__featured:active {
 }
 
 .popup__strip--scroll .popup__thumb {
-  /* (100% − 3.5×gap16) / 4.5 — высота как в макете 119; % от content-box с pad 58 */
-  width: calc((100% - 56px) / 4.5);
-  height: 119px;
+  /* (100% − 3.5×gap) / 4.5 — высота как в макете 119×scale */
+  width: calc((100% - 3.5 * 16px * var(--popup-scale)) / 4.5);
+  height: calc(119px * var(--popup-scale));
 }
 
 .popup__thumb {
-  width: 119px;
-  height: 119px;
+  width: calc(119px * var(--popup-scale));
+  height: calc(119px * var(--popup-scale));
   flex-shrink: 0;
-  border-radius: 16px;
+  border-radius: calc(16px * var(--popup-scale));
   background: var(--brand-text);
   border: none;
   cursor: pointer;
@@ -1596,8 +1598,8 @@ button.materials__featured:active {
 
 .popup__thumb.is-active {
   box-shadow:
-    0 0 0 7px var(--white),
-    0 4px 4px rgba(0, 0, 0, 0.25);
+    0 0 0 calc(7px * var(--popup-scale)) var(--white),
+    0 calc(4px * var(--popup-scale)) calc(4px * var(--popup-scale)) rgba(0, 0, 0, 0.25);
 }
 
 .popup__thumb:focus-visible {
@@ -1697,6 +1699,7 @@ button.materials__featured:active {
 @media (max-width: 900px), (hover: none) and (pointer: coarse) {
   :root {
     --page-pad: 16px;
+    --site-scale: 1;
   }
 
   /* Device UI Bg / Floater Bg: только с классом .is-visible */
@@ -1734,9 +1737,7 @@ button.materials__featured:active {
   }
 
   .nav__photo-wrap,
-  .nav.is-scrolled .nav__photo-wrap,
-  .nav__photo-wrap.is-leaving,
-  .nav__photo-wrap.is-entering {
+  .nav.is-scrolled .nav__photo-wrap {
     display: block;
     position: relative;
     left: auto;
@@ -1748,7 +1749,6 @@ button.materials__featured:active {
     opacity: 1;
     pointer-events: auto;
     will-change: auto;
-    animation: none !important;
     transition: none;
     order: -1;
     box-shadow: none;
@@ -2466,12 +2466,14 @@ button.materials__featured:active {
    * Landscape phone: тот же MQ (coarse / no-hover) — не desktop 894×610.
    */
   .popup {
+    --popup-scale: 1;
     padding: 0;
   }
 
   .popup__dialog {
     width: 100%;
     height: 100%;
+    max-width: none;
     max-height: none;
     border-radius: 0;
     padding: 0;

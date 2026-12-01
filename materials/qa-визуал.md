@@ -1,13 +1,18 @@
 # Визуальная приёмка VitaVie → Figma
 
 **Статус:** в работе  
-**Обновлено:** 2026-11-30 (M5 Media viewer mobile — pass; чеклист D1–D7 + M1–M5 закрыт)  
+**Обновлено:** 2026-12-01 (Main 03 `#BCD9E8`; hero `bg_image` composite; ранее: `--brand-text` Main 04; чеклист D/M ждёт re-QA vs Section 1)  
 **Агент:** skill `.cursor/skills/vitavie-visual-qa`  
 **Сборка:** `site/` → http://127.0.0.1:5173/  
-**Эталон:** [VitaVie-portfolio](https://www.figma.com/design/U4CE2QcjArEMLjg9Hu3Idn/VitaVie-portfolio)  
-**Поведение:** `materials/макет-компоненты.md`
+**Эталон:** [VitaVie-portfolio](https://www.figma.com/design/U4CE2QcjArEMLjg9Hu3Idn/VitaVie-portfolio) → **Section 1 / Mode 2** (`44:4614`)  
+**Поведение:** `materials/макет-компоненты.md`  
+**Палитра:** `materials/рескин-section1.md` — brand text = **Main 04 `#3F859E`**, не Main 05; Main 03 / nav back = **`#BCD9E8`** (было `#CBE0EA`)
 
 Правило: **один пункт за раз**. Desktop полностью, потом mobile. Адаптив «на все ширины» — позже.
+
+### Цвета Mode 2 (заметка 2026-12-01)
+
+После Pink→Main рескина текст сайта был слишком тёмный (`#1A2F35` / Main 05). В Figma Section 1 titles / about / cases / contacts / popup / active bar = **Main 04 `#3F859E`**. Карточки = Main 01, soft = Main 02, nav/sidebar = Main 03, TG·LI = Main 00, резюме = Gree 00. Hex в `:root` были верные; перепутана **семантическая** привязка `--brand-text`.
 
 Легенда статуса: `todo` · `in_progress` · `pass` · `fail-blocked`
 
@@ -235,7 +240,7 @@
 **Правки:** `site/src/style.css` (mobile `.about*`); `site/src/main.js` (`updateParallax` skip about on mobile).
 
 **Follow-up About parallax + gradient + reveal + Hero parallax (2026-11-30):**
-1. **Gradient (mobile MQ):** Figma `bg_image_02/mobile/gradient` `31:4378` — `linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 26.74%)`, слой 343×175 @ top+68px от фото → `.about__bg::after`.
+1. **Gradient (mobile MQ):** Figma `bg_image_02/mobile/gradient` `44:4871` (was `31:4378`) — `linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 40%)`, слой 343×175 @ top+68px от фото → `.about__bg::after`.
 2. **About mobile parallax:** baseline = CSS `translateX(-50%)` / `translateY(0)`; offset только `≥0` (section-relative, `(0.45·vh − top)·0.2·0.55`, max 18px) — текст не поднимается выше текущего отношения к фото.
 3. **Hero Background:** `.bg-watermark--hero[data-parallax]` — `translateX(-50%) translateY(y×0.25×0.1)`; footer без parallax.
 4. **Reveal:** `#about` title + `.about` — тот же `.reveal` / IO, что certs/contacts; parallax на дочернем `.about__bg` (не конфликтует с transform родителя).

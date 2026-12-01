@@ -27,7 +27,7 @@ export const linkedinHref = 'https://www.linkedin.com/in/viktoria-danilko-chelly
  * type: image | video; у video — poster для превью thumbs/popup.
  * materials = gallery.length - 1 (если gallery задана); без gallery — 0 (без stub-плит).
  * Кейсы без локальной gallery остаются видимыми (триада + ссылки); пустая зона медиа OK.
- * gifNeeded: true + gifNote — розовый чип: что должно быть на GIF / чего не хватает
+ * gifNeeded: true + gifNote — accent-чип: что должно быть на GIF / чего не хватает
  *   (ссылки-доступ.md: нет гостевого доступа / нестабильная витрина).
  * links.href — только живые URL для гостя; GIF-кандидаты без фейковых `#`.
  */
@@ -37,6 +37,8 @@ export const groups = [
     title: 'Фандрайзинг и коммуникации НКО',
     teaser: 'Контент, который приводит деньги и доноров.',
     body: 'Фонд «В Будущее!»: сборы на Planeta, стратегия рассылок, тексты про животных/проекты, видео для бизнес-партнёров, бот текстов для сборов, зона ответственности фандрайзера.',
+    /* Figma image_cases Property 1=Fundrising_NKO */
+    image: asset('/assets/image_cases/fundraising.webp'),
     cases: [
       {
         id: 'planeta',
@@ -116,6 +118,8 @@ export const groups = [
     title: 'Контент и присутствие бренда в соцсетях',
     teaser: 'Контент, который держит аудиторию и голос бренда.',
     body: 'Посты ACI Germany / Instagram, VK, LinkedIn (в т.ч. FR), визуалы под посты, карточки товара (Flav Art).',
+    /* Figma image_cases Property 1=Content_and_brands */
+    image: asset('/assets/image_cases/social.webp'),
     cases: [
       {
         id: 'aci',
@@ -185,6 +189,8 @@ export const groups = [
     title: 'AI-системы производства контента',
     teaser: 'Не разовые посты, а инструменты, которые ускоряют работу.',
     body: 'Vitavie AI-Ops Suite, Social Media Insight, PostMagic, боты (визуалы LinkedIn, тексты/рассылки, аватары), Visual Crafter, радары Gmail/YouTube/дайджесты → идеи для постов.',
+    /* Figma image_cases Property 1=AI_systems */
+    image: asset('/assets/image_cases/ai.webp'),
     cases: [
       {
         id: 'ai-ops',
@@ -269,6 +275,8 @@ export const groups = [
     title: 'Сайты и цифровая упаковка',
     teaser: 'Поверхности, где живёт бренд.',
     body: 'Ведение for-future.ru, ребрендинг flkn.ru, пробные Tilda, Google Sites CV.',
+    /* Figma image_cases Property 1=Sites */
+    image: asset('/assets/image_cases/sites.webp'),
     cases: [
       {
         id: 'for-future',
@@ -310,6 +318,8 @@ export const groups = [
     title: 'Видео и motion под задачи',
     teaser: 'Движущийся контент как отдельный результат.',
     body: 'Рилс (Google Flow), презентации с озвучкой, короткие AI-ролики, оверлеи на видео.',
+    /* Figma image_cases Property 1=Video_motion */
+    image: asset('/assets/image_cases/video.webp'),
     cases: [
       {
         id: 'reels',

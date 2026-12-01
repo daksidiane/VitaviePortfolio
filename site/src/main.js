@@ -42,6 +42,12 @@ function placeholderCount(n = 4) {
 const LANG_CHECK_SVG =
   '<svg class="lang-switch__check" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M7.1625 13.5L2.8875 9.225L3.95625 8.15625L7.1625 11.3625L14.0438 4.48125L15.1125 5.55L7.1625 13.5Z" fill="currentColor"/></svg>'
 
+/** Mobile accordion chevrons — inline, без <img>/BOM/404 рядом с заголовком кейса */
+const CASE_CHEVRON_COLLAPSE =
+  '<svg class="case-acc__chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15L7 10H17L12 15Z" fill="currentColor"/></svg>'
+const CASE_CHEVRON_EXPAND =
+  '<svg class="case-acc__chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 17V7L15 12L10 17Z" fill="currentColor"/></svg>'
+
 /** Превью для thumbs / popup strip (у video — poster) */
 function galleryThumbSrc(item) {
   if (!item) return null
@@ -106,9 +112,9 @@ function renderNav() {
         </div>
         <p class="nav__name">${copy.name}</p>
         <div class="nav__links" aria-label="Связь">
-          <a class="nav__link nav__link--pink" href="${telegramHref}" data-external="telegram" target="_blank" rel="noopener noreferrer">Telegram</a>
+          <a class="nav__link nav__link--accent" href="${telegramHref}" data-external="telegram" target="_blank" rel="noopener noreferrer">Telegram</a>
           <a class="nav__link nav__link--green" href="${resumeHref}" data-external="resume">Скачать резюме</a>
-          <a class="nav__link nav__link--pink" href="${linkedinHref}" data-external="linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a class="nav__link nav__link--accent" href="${linkedinHref}" data-external="linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </div>
       </div>
       <div class="lang-switch" role="group" aria-label="Язык">
@@ -125,7 +131,7 @@ function renderSocialRow() {
   /* Desktop: текст как D2; mobile: иконки Figma 17:4007 (через CSS). */
   return `
     <div class="btn-row btn-row--social">
-      <a class="btn btn--pink btn--md" href="${telegramHref}" data-external="telegram" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+      <a class="btn btn--accent btn--md" href="${telegramHref}" data-external="telegram" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
         <img class="btn__icon" src="${asset('/assets/icon-telegram.svg')}" alt="" width="16" height="14" />
         <span class="btn__label btn__label--full">Telegram</span>
       </a>
@@ -134,7 +140,7 @@ function renderSocialRow() {
         <span class="btn__label btn__label--full">Скачать резюме</span>
         <span class="btn__label btn__label--short">Резюме</span>
       </a>
-      <a class="btn btn--pink btn--md" href="${linkedinHref}" data-external="linkedin" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+      <a class="btn btn--accent btn--md" href="${linkedinHref}" data-external="linkedin" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
         <img class="btn__icon" src="${asset('/assets/icon-linkedin.svg')}" alt="" width="16" height="15" />
         <span class="btn__label btn__label--full">LinkedIn</span>
       </a>
@@ -142,6 +148,10 @@ function renderSocialRow() {
 }
 
 function renderCollapsedCard(group) {
+  /* desktop only: background-image (img дублировал запрос и был display:none) */
+  const mediaStyle = group.image
+    ? ` style="background-image:url('${group.image}')"`
+    : ''
   return `
     <article
       class="case-card"
@@ -152,7 +162,7 @@ function renderCollapsedCard(group) {
       aria-label="${group.title}"
     >
       <div class="case-card__collapsed">
-        <div class="case-card__media" aria-hidden="true"></div>
+        <div class="case-card__media" aria-hidden="true"${mediaStyle}></div>
         <div class="case-card__body">
           <h3 class="case-card__title">${group.title}</h3>
           <div class="case-card__desc">
@@ -176,8 +186,8 @@ function renderCaseMaterials(group, active, { arrowSm = false } = {}) {
     .slice(1)
     .map((item, i) => {
       const src = galleryThumbSrc(item)
-      const bg = src
-        ? ` style="background-image:url('${src}');background-size:cover;background-position:center"`
+      const img = src
+        ? `<img class="materials__thumb-img" src="${src}" alt="" decoding="async" />`
         : ''
       return `
       <button
@@ -186,20 +196,21 @@ function renderCaseMaterials(group, active, { arrowSm = false } = {}) {
         data-open-popup="${group.id}"
         data-case-id="${active.id}"
         data-popup-index="${i + 1}"
-        aria-label="Материал ${i + 2}"${bg}
-      ></button>`
+        aria-label="Материал ${i + 2}"
+      >${img}</button>`
     })
     .join('')
 
-  const arrowSrc = arrowSm ? asset('/assets/arrow-up-end-sm.svg') : asset('/assets/arrow-up-end.svg')
-  const arrowSize = arrowSm ? 12 : 48
+  /* Inline arrows — UTF-8 BOM in public SVG broke <img> icons after reskin recolor */
+  const arrow = arrowSm
+    ? `<svg class="resource-link__arrow" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3.6 2.88H7.08c.95 0 1.42 0 1.71.29.29.29.29.76.29 1.7v3.5M2.88 9.08l5.73-5.73" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    : `<svg class="resource-link__arrow" width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M14.42 11.56H28.42c3.8 0 5.68 0 6.84 1.16 1.16 1.16 1.18 3.06 1.18 6.82v14.04M11.56 36.44l23-23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
   const gifChip = active.gifNeeded
     ? `<div class="materials__gif-chip" role="status"${active.gifNote ? ` title="${active.gifNote}"` : ''}>Нужен GIF${active.gifNote ? ` — ${active.gifNote}` : ''}</div>`
     : ''
   const links = (active.links || [])
     .filter((link) => link.href && link.href !== '#')
     .map((link) => {
-      const arrow = `<img src="${arrowSrc}" alt="" width="${arrowSize}" height="${arrowSize}" />`
       const label = `<span>${link.label}</span>`
       /* mobile Figma: стрелка слева; desktop: справа */
       const inner = arrowSm ? `${arrow}${label}` : `${label}${arrow}`
@@ -233,8 +244,7 @@ function renderCaseMaterials(group, active, { arrowSm = false } = {}) {
           data-case-id="${active.id}"
           data-popup-index="0"
           aria-label="Открыть материал"
-          style="background-image:url('${featuredItem.src}');background-size:cover;background-position:center"
-        ></button>`
+        ><img class="materials__featured-img" src="${featuredItem.src}" alt="" decoding="async" /></button>`
   }
 
   const thumbsBlock = materialCount
@@ -279,9 +289,7 @@ function renderOpenInnerMobile(group) {
   const items = group.cases
     .map((c) => {
       const expanded = openIds.has(c.id)
-      const chevron = expanded
-        ? asset('/assets/icon-collapse-case.svg')
-        : asset('/assets/icon-expand-case.svg')
+      const chevron = expanded ? CASE_CHEVRON_COLLAPSE : CASE_CHEVRON_EXPAND
       let body = ''
       if (expanded) {
         const { featured, thumbsBlock, links, gifChip } = renderCaseMaterials(group, c, {
@@ -307,7 +315,7 @@ function renderOpenInnerMobile(group) {
             data-case-id="${c.id}"
             aria-expanded="${expanded}"
           >
-            <img class="case-acc__chevron" src="${chevron}" alt="" width="24" height="24" />
+            ${chevron}
             <span class="case-acc__title">${c.title}</span>
           </button>
           ${body}
@@ -456,10 +464,10 @@ function render() {
     <div class="page">
       <div class="page__paint" aria-hidden="true">
         <div class="bg-watermark bg-watermark--hero" data-parallax="0.25">
-          <img src="${asset('/assets/hero-bg.webp')}" alt="" width="1600" height="1600" decoding="async" fetchpriority="low" />
+          <img src="${asset('/assets/hero-bg.webp')}" alt="" width="1024" height="1024" decoding="async" fetchpriority="low" />
         </div>
         <div class="bg-watermark bg-watermark--footer">
-          <img src="${asset('/assets/hero-bg.webp')}" alt="" width="1600" height="1600" loading="lazy" decoding="async" />
+          <img src="${asset('/assets/hero-bg.webp')}" alt="" width="1024" height="1024" decoding="async" fetchpriority="low" />
         </div>
       </div>
 
@@ -2389,11 +2397,11 @@ function updateNavScrollState() {
 
 function updateParallax() {
   const y = window.scrollY
-  /* Hero only (footer has no data-parallax by design). Keep translateX(-50%). */
+  /* Hero only: keep bottom-anchored translateY(-100%), add subtle scroll offset. */
   app.querySelectorAll('.bg-watermark[data-parallax]').forEach((el) => {
     const factor = Number(el.dataset.parallax) || 0.25
     const offset = y * factor * 0.1
-    el.style.transform = `translateX(-50%) translateY(${offset}px)`
+    el.style.transform = `translateY(calc(-100% + ${offset}px))`
   })
   app.querySelectorAll('.about__bg[data-parallax]').forEach((el) => {
     const factor = Number(el.dataset.parallax) || 0.2

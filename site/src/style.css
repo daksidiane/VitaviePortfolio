@@ -1,12 +1,23 @@
-:root {
-  --pink-04: #ac5a5a;
-  --pink-back: #eacbcb;
-  --pink-card: #fff2f2;
-  --pink-soft: #f5e4e4;
-  --pink-link: #f5e3e3;
-  --pink-btn: #ff8c90;
+﻿:root {
+  /* Figma Section 1 / Mode 2 — blue/teal reskin */
+  --main-00: #4fb6d3;
+  --main-01: #f1faff;
+  --main-02: #e3f0f5;
+  --main-03: #bcd9e8;
+  --main-04: #3f859e;
+  --main-05: #1a2f35;
   --green-00: #c2d357;
   --white: #ffffff;
+  /* semantic — роли из Figma Section 1 / Mode 2 (не Pink numbering guess) */
+  --brand-text: var(--main-04); /* titles, body, case text, popup chrome, active bar */
+  --accent: var(--main-00); /* TG·LI pills, gif-chip */
+  --accent-strong: var(--main-04); /* alias brand; keep for callers */
+  --ink-deep: var(--main-05); /* shadows / overlay tint only */
+  --bg-back: var(--main-03); /* nav, open sidebar, mobile «Подробнее» */
+  --bg-card: var(--main-01); /* case cards, active nav item */
+  --bg-soft: var(--main-02); /* triad panels */
+  --bg-link: var(--main-02); /* resource links */
+  --btn-accent: var(--main-00);
   --gray-placeholder: #d9d9d9;
   --font: 'Roboto', sans-serif;
   --nav-h: 220px;
@@ -35,7 +46,7 @@ html {
 body {
   margin: 0;
   font-family: var(--font);
-  color: var(--pink-04);
+  color: var(--brand-text);
   background: var(--white);
   overflow-x: hidden;
 }
@@ -79,38 +90,67 @@ a {
 
 .bg-watermark {
   position: absolute;
-  left: 50%;
-  width: min(1284px, 160vw);
-  aspect-ratio: 1;
-  transform: translateX(-50%);
-  opacity: 0.2;
+  /* Figma Landing/Desktop: x=-2, w=1284 в кадре 1280 → L/R pin */
+  left: -2px;
+  width: calc(100% + 4px);
+  height: auto;
+  /* Figma Hero/Footer Background Section 1: opacity ~0.3 (вода) */
+  opacity: 0.3;
   pointer-events: none;
   z-index: 0;
-  will-change: transform;
 }
 
 .bg-watermark img {
-  width: 138%;
-  height: 138%;
+  width: 100%;
+  height: auto;
   max-width: none;
-  position: absolute;
-  left: -19%;
-  top: -19%;
-  object-fit: cover;
+  display: block;
+  /* пропорции 1:1 из ассета; без object-fit crop */
+  object-fit: contain;
 }
 
 .bg-watermark--hero {
-  top: -390px;
+  /*
+   * Figma Hero Background 44:4617: y=-702, h=1284 → низ на 582px от верха.
+   * Ширина 100%: высота растёт с aspect-ratio; якорь — нижний край (вверх).
+   */
+  top: 582px;
+  transform: translateY(-100%);
+  will-change: transform;
 }
 
 .bg-watermark--footer {
   /*
-   * Figma Footer Background 12:2630: y=3077 в кадре 3720 (h=1284) →
-   * низ выступает на 641px и клипается page__paint.
-   * Без scroll-parallax: иначе у низа страницы translateY(+~47px)
-   * уводит буквы VitaVie ниже кнопок контактов (макет: ~15px под CTA).
+   * Figma Footer Background 44:4618: y=3077 в кадре 3720 →
+   * видно верхние ~643/1284 ≈ 50% кадра; якорь — верх (рост вниз).
+   * bottom:0 + translateY(50%) держит долю видимого при любом width
+   * (top: calc(100%−643px) на широком mobile-MQ оставлял только белый край).
+   * Без scroll-parallax.
    */
-  bottom: -641px;
+  top: auto;
+  bottom: 0;
+  transform: translateY(50%);
+}
+
+/*
+ * Узкий экран: L/R pin и hero-якорь из Landing/Mobile.
+ * Только max-width — не (hover:none)/(pointer:coarse), иначе на 1280×touch
+ * огромный full-bleed кадр показывал лишь белую кромку (footer «пропадал»).
+ */
+@media (max-width: 900px) {
+  .bg-watermark--hero {
+    left: -8px;
+    width: calc(100% + 16px);
+    /* Figma 44:5068: −8/−278 @390² → низ на 112px */
+    top: 112px;
+    transform: translateY(-100%);
+  }
+
+  .bg-watermark--footer {
+    left: -8px;
+    width: calc(100% + 16px);
+    /* 195/390 = 50% — тот же translateY(50%), что и desktop */
+  }
 }
 
 /* —— Navigation —— */
@@ -121,15 +161,15 @@ a {
   display: flex;
   flex-direction: column;
   height: var(--nav-h);
-  background: var(--pink-back);
+  background: var(--bg-back);
   overflow: visible;
-  /* Figma: розовый блок ровно 220px; ниже по бокам белый — круг фото свисает на −137 */
+  /* Figma: шапка Main 03 ровно 220px; ниже по бокам белый — круг фото свисает на −137 */
   transition: box-shadow 0.35s var(--ease-out), height 0.35s var(--ease-out);
 }
 
 .nav.is-scrolled {
   height: 128px;
-  box-shadow: 0 4px 16px rgba(172, 90, 90, 0.18);
+  box-shadow: 0 4px 16px rgba(26, 47, 53, 0.18);
 }
 
 .nav__tabs {
@@ -298,16 +338,16 @@ a {
   border-radius: var(--radius-btn);
   border: none;
   /* Figma state 02: заливка pill-кнопок */
-  background-color: #ff8c90;
+  background-color: var(--btn-accent);
   transition: filter 0.2s, transform 0.15s;
 }
 
-.nav__link--pink {
-  background-color: #ff8c90;
+.nav__link--accent {
+  background-color: var(--btn-accent);
 }
 
 .nav__link--green {
-  background-color: #c2d357;
+  background-color: var(--green-00);
 }
 
 .nav__link:hover,
@@ -327,7 +367,7 @@ a {
 }
 
 .nav__photo-wrap {
-  /* Figma 01: size 274, bottom −137 — половина круга ниже розовой шапки */
+  /* Figma 01: size 274, bottom −137 — половина круга ниже шапки */
   position: absolute;
   left: 50%;
   top: auto;
@@ -337,7 +377,7 @@ a {
   height: 274px;
   border-radius: 50%;
   overflow: hidden;
-  background: var(--pink-back);
+  background: var(--bg-back);
   z-index: 3;
   box-shadow: none;
   transition:
@@ -441,7 +481,7 @@ a {
 }
 
 .section-title {
-  /* Figma section headers: 56px SemiBold #AC5A5A, frame h≈97 */
+  /* Figma section headers: 56px SemiBold Main05, frame h≈97 */
   margin: 32px 0 0;
   width: 100%;
   max-width: var(--content-max);
@@ -556,7 +596,7 @@ a {
 }
 
 .btn:focus-visible {
-  outline: 3px solid var(--pink-04);
+  outline: 3px solid var(--brand-text);
   outline-offset: 3px;
 }
 
@@ -564,8 +604,8 @@ a {
   background: var(--green-00);
 }
 
-.btn--pink {
-  background: var(--pink-btn);
+.btn--accent {
+  background: var(--btn-accent);
 }
 
 .btn--lg {
@@ -586,7 +626,7 @@ a {
 
 .btn--ghost {
   background: var(--white);
-  color: var(--pink-04);
+  color: var(--brand-text);
   border: 1px solid var(--white);
   padding: 16px 32px;
   font-size: 24px;
@@ -594,7 +634,7 @@ a {
 }
 
 .btn--ghost:hover {
-  box-shadow: 0 4px 12px rgba(172, 90, 90, 0.15);
+  box-shadow: 0 4px 12px rgba(26, 47, 53, 0.15);
   filter: none;
 }
 
@@ -668,7 +708,7 @@ a {
 }
 
 .about__text {
-  /* Figma: две колонки + gap 144; 24px Regular #AC5A5A; h=209 */
+  /* Figma: две колонки + gap 144; 24px Regular Main05; h=209 */
   display: grid;
   grid-template-columns: 1fr 1fr;
   column-gap: 144px;
@@ -679,7 +719,7 @@ a {
   font-weight: 400;
   letter-spacing: 0.15px;
   line-height: normal;
-  color: var(--pink-04);
+  color: var(--brand-text);
 }
 
 .about__text p {
@@ -727,7 +767,7 @@ a {
 }
 
 .case-card {
-  /* Figma case_card default: 1120×324, #fff2f2, radius 32, плоская (без тени) */
+  /* Figma case_card default: 1120×324, Main01 card, radius 32, плоская (без тени) */
   position: relative;
   display: grid;
   grid-template-columns: 446px 1fr;
@@ -736,7 +776,7 @@ a {
   height: 324px;
   min-height: 324px;
   padding-right: 16px;
-  background: var(--pink-card);
+  background: var(--bg-card);
   border-radius: var(--radius-card);
   box-shadow: none;
   cursor: pointer;
@@ -780,8 +820,12 @@ a {
   width: 446px;
   height: 324px;
   min-height: 324px;
-  background: var(--gray-placeholder);
+  background-color: var(--gray-placeholder);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   border-radius: var(--radius-card) 0 0 var(--radius-card);
+  overflow: hidden;
 }
 
 .case-card.is-open .case-card__collapsed {
@@ -802,7 +846,7 @@ a {
   font-weight: 600;
   letter-spacing: 0.15px;
   line-height: normal;
-  color: var(--pink-04);
+  color: var(--brand-text);
 }
 
 .case-card__desc {
@@ -811,7 +855,7 @@ a {
   font-weight: 400;
   letter-spacing: 0.15px;
   line-height: normal;
-  color: var(--pink-04);
+  color: var(--brand-text);
   flex: 1;
   overflow: hidden;
 }
@@ -847,7 +891,7 @@ a {
 .case-open__sidebar {
   /* Figma Sidebar Background: на всю высоту; клип под radius карточки */
   position: relative;
-  background: var(--pink-back);
+  background: var(--bg-back);
   border-radius: var(--radius-card) 0 0 var(--radius-card);
   padding: 0;
   align-self: stretch;
@@ -859,7 +903,7 @@ a {
   width: 100%;
   text-align: left;
   padding: 16px;
-  color: var(--pink-04);
+  color: var(--brand-text);
   font-size: 24px;
   line-height: 1.25;
   position: relative;
@@ -878,18 +922,18 @@ a {
 
 /* перегородка на ВЕРХУ следующего пункта — у активного нет линии сверху */
 .case-nav__item + .case-nav__item {
-  box-shadow: inset 0 2px 0 #fff1f1;
+  box-shadow: inset 0 2px 0 var(--bg-card);
 }
 
 .case-nav__item.is-active {
-  background-color: #fff1f1;
+  background-color: var(--bg-card);
   font-weight: 700;
   z-index: 2;
   box-shadow: none; /* перекрывает / убирает перегородку */
 }
 
 .case-nav__item:first-child.is-active {
-  /* плашка до верха сайдбара, маска под скругление — без «куска» pink-back сверху */
+  /* плашка до верха сайдбара, маска под скругление — без «куска» bg-back сверху */
   border-radius: var(--radius-card) 0 0 0;
 }
 
@@ -900,12 +944,12 @@ a {
   top: 0;
   bottom: 0;
   width: 3px;
-  background: var(--pink-04);
+  background: var(--brand-text);
   border-radius: inherit;
 }
 
 .case-nav__item:focus-visible {
-  outline: 2px solid var(--pink-04);
+  outline: 2px solid var(--brand-text);
   outline-offset: -2px;
 }
 
@@ -933,7 +977,7 @@ a {
 }
 
 .triad__card {
-  background: var(--pink-soft);
+  background: var(--bg-soft);
   border-radius: 24px;
   padding: 16px;
   display: flex;
@@ -977,7 +1021,8 @@ a {
   display: block;
   width: 100%;
   height: 392px;
-  background: var(--white);
+  padding: 0;
+  background: var(--bg-soft);
   border-radius: 24px;
   border: none;
   cursor: pointer;
@@ -985,9 +1030,18 @@ a {
   transition: box-shadow 0.2s, transform 0.15s;
 }
 
+.materials__featured-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Tall phone screenshots (social-fund featured) have white mid — keep subject at top */
+  object-position: top center;
+}
+
 .materials__featured:hover,
 .materials__featured:focus-visible {
-  box-shadow: 0 4px 16px rgba(172, 90, 90, 0.2);
+  box-shadow: 0 4px 16px rgba(26, 47, 53, 0.2);
   outline: none;
 }
 
@@ -1074,14 +1128,22 @@ a {
   width: 100%;
   height: 151px;
   min-height: 151px;
-  background: var(--white);
-  background-position: center;
-  background-size: cover;
+  padding: 0;
+  background: var(--bg-soft);
   border-radius: 24px;
   border: none;
   cursor: pointer;
   flex-shrink: 0;
+  overflow: hidden;
   transition: box-shadow 0.2s, transform 0.15s;
+}
+
+.materials__thumb-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
 }
 
 .materials__thumbs--scroll .materials__thumb {
@@ -1091,7 +1153,7 @@ a {
 
 .materials__thumb:hover,
 .materials__thumb:focus-visible {
-  box-shadow: 0 4px 12px rgba(172, 90, 90, 0.2);
+  box-shadow: 0 4px 12px rgba(26, 47, 53, 0.2);
   outline: none;
 }
 
@@ -1109,7 +1171,7 @@ button.materials__featured:active {
   min-height: 56px;
   padding: 12px 16px;
   box-sizing: border-box;
-  background: var(--pink-btn);
+  background: var(--btn-accent);
   color: var(--white);
   border-radius: 24px;
   font-size: 18px;
@@ -1127,7 +1189,7 @@ button.materials__featured:active {
   width: 100%;
   min-height: 87px;
   padding: 16px;
-  background: var(--pink-link);
+  background: var(--bg-link);
   border-radius: 24px;
   font-size: 24px;
   line-height: 1.25;
@@ -1143,7 +1205,7 @@ button.materials__featured:active {
 }
 
 .resource-link:focus-visible {
-  outline: 2px solid var(--pink-04);
+  outline: 2px solid var(--brand-text);
   outline-offset: 2px;
 }
 
@@ -1152,10 +1214,12 @@ button.materials__featured:active {
   min-width: 0;
 }
 
-.resource-link img {
+.resource-link img,
+.resource-link__arrow {
   width: 48px;
   height: 48px;
   flex-shrink: 0;
+  color: var(--brand-text);
 }
 
 .case-open__footer {
@@ -1168,7 +1232,7 @@ button.materials__featured:active {
 .case-open__group-hint {
   flex: 1;
   margin: 0;
-  color: var(--pink-back);
+  color: var(--bg-back);
   font-size: 30px;
   font-weight: 600;
   overflow: hidden;
@@ -1288,7 +1352,7 @@ button.materials__featured:active {
 .popup__overlay {
   position: absolute;
   inset: 0;
-  background: rgba(53, 26, 26, 0.6);
+  background: rgba(26, 47, 53, 0.6); /* Main 05 @ 60% — ex Pink overlay */
   border: none;
   cursor: pointer;
 }
@@ -1302,7 +1366,7 @@ button.materials__featured:active {
   /* Figma Gallery Modal 894×610 — fixed card, not viewport-stretch */
   height: 610px;
   max-height: min(610px, 90vh);
-  background: var(--pink-04);
+  background: var(--brand-text);
   border-radius: 16px;
   padding: 16px 0 0;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
@@ -1338,7 +1402,7 @@ button.materials__featured:active {
 }
 
 .popup__close:focus-visible {
-  outline: 2px solid var(--pink-btn);
+  outline: 2px solid var(--btn-accent);
   outline-offset: 2px;
   border-radius: 50%;
 }
@@ -1475,7 +1539,7 @@ button.materials__featured:active {
   height: 119px;
   flex-shrink: 0;
   border-radius: 16px;
-  background: var(--pink-04);
+  background: var(--brand-text);
   border: none;
   cursor: pointer;
   padding: 0;
@@ -1543,7 +1607,7 @@ button.materials__featured:active {
   background: #fff;
   border-radius: 24px;
   box-shadow: 0 4px 2px rgba(0, 0, 0, 0.25);
-  color: var(--pink-04);
+  color: var(--brand-text);
   box-sizing: border-box;
 }
 
@@ -1566,9 +1630,9 @@ button.materials__featured:active {
 
 .case-floater__collapse {
   flex-shrink: 0;
-  background: var(--pink-back) !important;
-  border: 1px solid var(--pink-back) !important;
-  color: var(--pink-04) !important;
+  background: var(--bg-back) !important;
+  border: 1px solid var(--bg-back) !important;
+  color: var(--brand-text) !important;
   font-size: 12px !important;
   font-weight: 400 !important;
   letter-spacing: 0.075px;
@@ -1592,37 +1656,12 @@ button.materials__featured:active {
     display: block;
   }
 
-  /*
-   * Figma Hero Background 17:3993: −8/−86 @375 → центр, 390², opacity 0.2.
-   * left:50% + translateX(-50%): то же на 375/384 и совместимо с parallax JS
-   * (раньше left:-8 + inline translateX(-50%) уводило watermark на ≈−203).
-   */
-  .bg-watermark--hero {
-    left: 50%;
-    top: -86px;
-    width: 390px;
-    height: 390px;
-    transform: translateX(-50%);
-  }
-
-  /*
-   * Figma Footer Background 17:3994: −8 / 1393 @390² в кадре 1588
-   * → bottom overhang 195px; без desktop −641 / 1284.
-   */
-  .bg-watermark--footer {
-    left: 50%;
-    width: 390px;
-    height: 390px;
-    bottom: -195px;
-    transform: translateX(-50%);
-  }
-
   .page {
     /* Figma Landing/Mobile: ~16px под Social Links до низа кадра */
     padding-bottom: 16px;
   }
 
-  /* Figma Landing/Mobile: нет розовой sticky-шапки — поток: фото → имя → роль */
+  /* Figma Landing/Mobile: нет sticky-шапки — поток: фото → имя → роль */
   .nav,
   .nav.is-scrolled {
     position: relative;
@@ -1667,7 +1706,7 @@ button.materials__featured:active {
     max-width: none;
     margin: 0;
     padding: 0;
-    color: var(--pink-04);
+    color: var(--brand-text);
     font-size: 32px;
     font-weight: 600;
     /*
@@ -1693,7 +1732,7 @@ button.materials__featured:active {
     max-width: none !important;
     height: auto !important;
     margin: 0;
-    color: var(--pink-04);
+    color: var(--brand-text);
     font-size: 16px;
     font-weight: 600;
     line-height: 24px;
@@ -1728,12 +1767,12 @@ button.materials__featured:active {
   }
 
   .lang-switch__btn {
-    color: var(--pink-btn);
-    border-color: var(--pink-btn);
+    color: var(--btn-accent);
+    border-color: var(--btn-accent);
   }
 
   .lang-switch__btn.is-active {
-    background: rgba(255, 140, 144, 0.3);
+    background: rgba(79, 182, 211, 0.3);
   }
 
   /* role ends y238 → intro y246 (= +8); без лишнего pad от desktop 160.
@@ -1827,8 +1866,8 @@ button.materials__featured:active {
   }
 
   /*
-    Figma bg_image_02/mobile/gradient (31:4378): 343×175 over photo.
-    Photo y1732 → gradient y1800 → top +68px; linear white 0 → 0.3 @ 26.74%.
+    Figma bg_image_02/mobile/gradient (44:4871; was 31:4378): 343×175 over photo.
+    Photo y1732 → gradient y1800 → top +68px; linear white 0 → 0.4 @ 40%.
   */
   .about__bg::after {
     content: '';
@@ -1838,15 +1877,18 @@ button.materials__featured:active {
     width: 343px;
     height: 175px;
     transform: translateX(-50%);
+    z-index: 1;
     pointer-events: none;
     background: linear-gradient(
       to bottom,
       rgba(255, 255, 255, 0) 0%,
-      rgba(255, 255, 255, 0.3) 26.74%
+      rgba(255, 255, 255, 0.4) 40%
     );
   }
 
   .about__bg img {
+    position: relative;
+    z-index: 0;
     object-fit: cover;
     object-position: center top;
   }
@@ -1965,7 +2007,7 @@ button.materials__featured:active {
     order: 3;
   }
 
-  /* Figma Case collapsed 17:4013: #fff1f1, r16, p8, gap8, shadow, без media */
+  /* Figma Case collapsed 17:4013: Main01 card, r16, p8, gap8, shadow, без media */
   .cases {
     gap: 8px;
   }
@@ -1978,7 +2020,7 @@ button.materials__featured:active {
     min-height: 0;
     padding: 0;
     overflow: visible;
-    background: #fff1f1;
+    background: var(--bg-card);
     border-radius: 16px;
     box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
   }
@@ -1995,16 +2037,18 @@ button.materials__featured:active {
   }
 
   .case-card:not(.is-open) .case-card__collapsed {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    align-items: start;
+    column-gap: 8px;
+    row-gap: 8px;
     padding: 8px;
     width: 100%;
     box-sizing: border-box;
   }
 
+  /* Figma mobile collapsed 17:4013 — без image_cases / media */
   .case-card:not(.is-open) .case-card__media {
     display: none;
   }
@@ -2013,9 +2057,17 @@ button.materials__featured:active {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    width: 100%;
+    grid-column: 1;
+    grid-row: 1;
+    width: auto;
     padding: 0;
     min-width: 0;
+  }
+
+  .case-card:not(.is-open) .case-card__action {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: end;
   }
 
   .case-card:not(.is-open) .case-card__title {
@@ -2050,9 +2102,9 @@ button.materials__featured:active {
   }
 
   .case-card:not(.is-open) .case-card__action .btn--ghost {
-    background: var(--pink-back);
-    border: 1px solid var(--pink-back);
-    color: var(--pink-04);
+    background: var(--bg-back);
+    border: 1px solid var(--bg-back);
+    color: var(--brand-text);
     font-size: 12px;
     font-weight: 400;
     letter-spacing: 0.075px;
@@ -2062,13 +2114,13 @@ button.materials__featured:active {
     min-height: 0;
   }
 
-  /* Figma Case details 17:4239 / Cases 16:3517: #fdfafa, r16, p8, gap8, shadow */
+  /* Figma Case details 17:4239 / Cases 16:3517: Main01 card, r16, p8, gap8, shadow */
   .case-card.is-open {
     display: flex;
     flex-direction: column;
     padding: 8px;
     gap: 8px;
-    background: #fdfafa;
+    background: var(--bg-card);
     border-radius: 16px;
     box-shadow: 0 4px 2px rgba(0, 0, 0, 0.25);
     overflow: visible;
@@ -2103,7 +2155,7 @@ button.materials__featured:active {
     gap: 8px;
     width: 100%;
     padding: 8px;
-    background: #fff1f1;
+    background: var(--bg-card);
     border: 1px solid #fff;
     border-radius: 12px;
     box-sizing: border-box;
@@ -2119,13 +2171,13 @@ button.materials__featured:active {
     margin: 0;
     background: transparent;
     border: none;
-    color: var(--pink-04);
+    color: var(--brand-text);
     cursor: pointer;
     text-align: left;
   }
 
   .case-acc__header:focus-visible {
-    outline: 2px solid var(--pink-04);
+    outline: 2px solid var(--brand-text);
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -2135,6 +2187,7 @@ button.materials__featured:active {
     width: 24px;
     height: 24px;
     display: block;
+    color: var(--brand-text);
   }
 
   .case-acc__title {
@@ -2167,7 +2220,7 @@ button.materials__featured:active {
     min-height: 0;
     padding: 8px;
     border-radius: 8px;
-    background: #f5e4e4;
+    background: var(--bg-soft);
     font-size: 12px;
     letter-spacing: 0.15px;
     gap: 8px;
@@ -2249,13 +2302,14 @@ button.materials__featured:active {
     padding: 8px;
     gap: 4px;
     border-radius: 12px;
-    background: #f5e3e3;
+    background: var(--bg-link);
     font-size: 12px;
     letter-spacing: 0.075px;
     line-height: normal;
   }
 
-  .case-card.is-open .resource-link img {
+  .case-card.is-open .resource-link img,
+  .case-card.is-open .resource-link__arrow {
     width: 12px;
     height: 12px;
     order: 0;
@@ -2275,7 +2329,7 @@ button.materials__featured:active {
     display: block;
     flex: 1;
     min-width: 0;
-    color: var(--pink-04);
+    color: var(--brand-text);
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.15px;
@@ -2284,9 +2338,9 @@ button.materials__featured:active {
 
   .case-card.is-open .case-open__footer .btn--ghost {
     flex-shrink: 0;
-    background: var(--pink-back);
-    border: 1px solid var(--pink-back);
-    color: var(--pink-04);
+    background: var(--bg-back);
+    border: 1px solid var(--bg-back);
+    color: var(--brand-text);
     font-size: 12px;
     font-weight: 400;
     letter-spacing: 0.075px;
@@ -2352,7 +2406,7 @@ button.materials__featured:active {
 
   /*
    * Media viewer mobile (M5) — Telegram-паттерн по спеке (отдельного Figma нет):
-   * fullscreen Pink04, ✕, жесты, карусель превью снизу. Не desktop 119×calc.
+   * fullscreen Main05, ✕, жесты, карусель превью снизу. Не desktop 119×calc.
    * Landscape phone: тот же MQ (coarse / no-hover) — не desktop 894×610.
    */
   .popup {

@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Виктория Шелли — Контент-маркетолог • AI-автоматизация контента</title>
+    <!-- Google Fonts: Manrope для современной и чистой кириллицы -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Manrope', 'sans-serif'],
+                    },
+                    colors: {
+                        skywater: '#BCD9E8',
+                        icy: '#F1FAFF',
+                        olivelime: '#C2D357',
+                        misty: '#E3F0F5',
+                        deepteal: '#3F859E',
+                        petrol: '#1A2F35',
+                        aqua: '#4FB6D3',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Базовые настройки шрифта и цвета */
+        body {
+            font-family: 'Manrope', sans-serif;
+            color: #1A2F35;
+            background-color: #E3F0F5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Формат листа A4 для отображения на экране */
+        .a4-page {
+            width: 210mm;
+            height: 297mm;
+            min-height: 297mm;
+            max-height: 297mm;
+            background-color: #FFFFFF;
+            margin: 0 auto 24px auto;
+            box-shadow: 0 12px 36px rgba(26, 47, 53, 0.12);
+            position: relative;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        /* Слот клипует «хвост» layout после transform:scale — иначе пустота снизу */
+        .a4-slot {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .a4-fit {
+            width: 100%;
+            transform-origin: top left;
+            box-sizing: border-box;
+        }
+
+        .a4-page-num {
+            text-align: right;
+            font-size: 10px;
+            font-weight: 600;
+            color: #3F859E;
+            line-height: 1;
+            padding: 2mm 10mm 3mm;
+            flex-shrink: 0;
+        }
+
+        /* Адаптивность на узких экранах (просмотр с телефона) */
+        @media screen and (max-width: 220mm) {
+            .a4-wrapper {
+                padding: 12px;
+                overflow-x: auto;
+            }
+            .a4-page {
+                width: 210mm;
+                margin: 0 auto 20px auto;
+            }
+        }
+
+        /* Стили для точного экспорта в PDF через печать браузера */
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        @media print {
+            html, body {
+                width: 210mm;
+                background-color: #FFFFFF !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .a4-wrapper {
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .a4-page {
+                width: 210mm !important;
+                height: 297mm !important;
+                min-height: 297mm !important;
+                max-height: 297mm !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                overflow: hidden !important;
+                page-break-after: always;
+                break-after: page;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .a4-page:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+
+            .a4-slot {
+                height: 297mm !important;
+                overflow: hidden !important;
+            }
+
+            .avoid-break {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            /* волны шапки клипуются локально, не весь header */
+            .header-waves {
+                overflow: hidden;
+            }
+
+        }
+
+        /* Плавный градиент шапки в стиле сайта */
+        .header-gradient {
+            background: linear-gradient(180deg, #BCD9E8 0%, #D9EBF4 65%, #FFFFFF 100%);
+        }
+
+        /* Декоративный маркер списка */
+        .lime-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 9999px;
+            background-color: #C2D357;
+            flex-shrink: 0;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body class="py-6 md:py-10">
+
+    <!-- Плавающая панель управления (скрывается при печати / экспорте в PDF) -->
+    <div class="no-print sticky top-4 z-50 flex flex-wrap items-center justify-center gap-3 px-4 mb-6">
+        <div class="bg-white/95 backdrop-blur-md border border-misty shadow-lg rounded-full px-4 py-2 flex flex-wrap items-center justify-center gap-3">
+            <button
+                onclick="window.print()"
+                class="bg-olivelime hover:brightness-95 active:scale-95 transition text-petrol font-bold text-sm px-5 py-2.5 rounded-full flex items-center gap-2 shadow-sm cursor-pointer"
+                title="Сохранить резюме как PDF"
+            >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                </svg>
+                Сохранить в PDF / Печать
+            </button>
+
+            <label
+                for="photo-upload"
+                class="bg-aqua hover:brightness-95 active:scale-95 transition text-white font-semibold text-sm px-5 py-2.5 rounded-full flex items-center gap-2 shadow-sm cursor-pointer"
+                title="Загрузить локальное фото image_eb8b86.jpg для предпросмотра"
+            >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                Выбрать фото (image_eb8b86.jpg)
+            </label>
+            <input id="photo-upload" type="file" accept="image/*" class="hidden">
+        </div>
+    </div>
+
+    <div class="a4-wrapper">
+        <!-- ==================== СТРАНИЦА 1: ШАПКА, МЕТРИКИ И НАВЫКИ ==================== -->
+        <section class="a4-page rounded-2xl print:rounded-none">
+          <div class="a4-slot">
+          <div class="a4-fit flex flex-col">
+
+            <!-- Шапка в стиле сайта с воздушными водными волнами -->
+            <header class="header-gradient relative pt-7 pb-8 px-10 overflow-visible">
+                <!-- Органические декоративные волны SVG (клип только здесь) -->
+                <div class="header-waves absolute inset-x-0 bottom-0 h-16 pointer-events-none overflow-hidden" aria-hidden="true">
+                    <svg class="absolute bottom-0 left-0 w-full h-16" viewBox="0 0 1440 160" preserveAspectRatio="none">
+                        <path fill="#F1FAFF" fill-opacity="0.7" d="M0,96 C240,150 480,30 720,85 C960,140 1200,40 1440,90 L1440,160 L0,160 Z"></path>
+                        <path fill="none" stroke="#4FB6D3" stroke-opacity="0.28" stroke-width="2.5" d="M0,108 C280,155 520,45 780,98 C1020,145 1240,55 1440,100"></path>
+                        <path fill="#FFFFFF" d="M0,128 C320,168 620,82 960,125 C1180,152 1340,115 1440,122 L1440,160 L0,160 Z"></path>
+                    </svg>
+                </div>
+
+                <div class="relative z-10 flex items-start gap-7">
+                    <!-- Круглый портрет 116x116 -->
+                    <div class="relative shrink-0">
+                        <div class="w-[116px] h-[116px] rounded-full border-4 border-white shadow-md overflow-hidden bg-skywater flex items-center justify-center relative">
+                            <img
+                                id="avatar-img"
+                                src="photos/photo_21@09-11-2026_11-21-56_thumb.jpg"
+                                alt="Виктория Шелли"
+                                class="w-full h-full object-cover"
+                                onerror="handleAvatarError()"
+                            >
+                            <!-- Заглушка, если локальный файл не найден в предпросмотре -->
+                            <div id="avatar-fallback" class="hidden w-full h-full flex-col items-center justify-center bg-gradient-to-br from-skywater to-icy text-deepteal text-center p-2 cursor-pointer" onclick="document.getElementById('photo-upload').click()">
+                                <span class="text-2xl font-extrabold tracking-tight leading-none">ВШ</span>
+                                <span class="text-[9px] font-semibold text-deepteal/80 mt-1 leading-tight">Нажмите,<br>чтобы загрузить</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Основная информация -->
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                            <h1 class="text-[24px] font-extrabold text-petrol tracking-tight leading-tight">
+                                Шелли Виктория Викторовна
+                            </h1>
+                            <span class="inline-flex items-center gap-1.5 bg-misty border border-skywater text-deepteal text-[10.5px] font-bold px-3 py-1 rounded-full">
+                                Полная занятость • Удалённо
+                            </span>
+                        </div>
+
+                        <p class="text-[14px] font-bold text-deepteal mt-0.5 tracking-wide">
+                            Контент-маркетолог
+                        </p>
+
+                        <p class="text-[11px] text-petrol/90 leading-relaxed mt-1.5">
+                            13 лет в образовании, НКО и маркетинге, последние 2 года в контент-маркетинге для онлайн-школ с AI-автоматизацией. Создаю контент-системы полного цикла, в том числе с помощью AI-инструментов. Перевожу сложную экспертизу в вовлекающие форматы: в закрытых учебных группах до 80% участников активны каждую неделю.
+                        </p>
+
+                        <!-- Компактная панель контактов (полный py, без клипа шапкой) -->
+                        <div class="flex flex-wrap items-center gap-1.5 mt-3 mb-1">
+                            <a href="mailto:viktoriachelly@gmail.com" class="inline-flex items-center gap-1.5 bg-white border border-misty hover:border-aqua text-petrol text-[10.5px] font-semibold leading-normal px-2.5 py-1 rounded-full transition">
+                                <svg class="w-3 h-3 text-aqua shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                viktoriachelly@gmail.com <span class="text-deepteal font-normal">(предпочитаемый способ связи)</span>
+                            </a>
+                            <a href="https://t.me/Victoria_Danilko_Chelly" target="_blank" class="inline-flex items-center gap-1.5 bg-white border border-misty hover:border-aqua text-petrol text-[10.5px] font-semibold leading-normal px-2.5 py-1 rounded-full transition">
+                                <svg class="w-3 h-3 text-aqua shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.69-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.35-.49.96-.75 3.78-1.65 6.31-2.74 7.58-3.27 3.61-1.51 4.35-1.77 4.84-1.78.11 0 .35.03.5.16.13.1.17.24.18.34.01.07.01.22 0 .34z"/></svg>
+                                @Victoria_Danilko_Chelly
+                            </a>
+                            <a href="tel:+79202156221" class="inline-flex items-center gap-1.5 bg-white border border-misty hover:border-aqua text-petrol text-[10.5px] font-semibold leading-normal px-2.5 py-1 rounded-full transition">
+                                <svg class="w-3 h-3 text-aqua shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                                +7 (920) 215-62-21
+                            </a>
+                            <span class="inline-flex items-center gap-1 bg-white border border-misty text-deepteal text-[10.5px] font-medium leading-normal px-2.5 py-1 rounded-full">
+                                Богучар • Гражданство и разрешение на работу: Россия, Тунис • Готова к командировкам
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Основной контент Страницы 1 -->
+            <main class="px-10 pt-3 pb-1 flex flex-col justify-start gap-0">
+
+                <!-- Полоса ключевых метрик -->
+                <div class="grid grid-cols-4 gap-3 mb-4 avoid-break">
+                    <div class="bg-icy border border-misty rounded-[14px] p-3 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 right-0 h-1 bg-aqua"></div>
+                        <div class="text-[18px] font-extrabold text-deepteal leading-tight">13 лет 2 мес.</div>
+                        <div class="text-[10px] text-petrol/85 leading-snug mt-0.5">общий опыт работы</div>
+                    </div>
+                    <div class="bg-icy border border-misty rounded-[14px] p-3 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 right-0 h-1 bg-olivelime"></div>
+                        <div class="text-[18px] font-extrabold text-deepteal leading-tight">99%</div>
+                        <div class="text-[10px] text-petrol/85 leading-snug mt-0.5">Retention Rate студентов (Академия Аврора)</div>
+                    </div>
+                    <div class="bg-icy border border-misty rounded-[14px] p-3 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 right-0 h-1 bg-aqua"></div>
+                        <div class="text-[18px] font-extrabold text-deepteal leading-tight">80%</div>
+                        <div class="text-[10px] text-petrol/85 leading-snug mt-0.5">активность в группах и доходимость до ДЗ</div>
+                    </div>
+                    <div class="bg-icy border border-misty rounded-[14px] p-3 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 right-0 h-1 bg-olivelime"></div>
+                        <div class="text-[18px] font-extrabold text-deepteal leading-tight">до 90%</div>
+                        <div class="text-[10px] text-petrol/85 leading-snug mt-0.5">сокращение времени на рутину и аналитику (AI)</div>
+                    </div>
+                </div>
+
+                <!-- ЦЕНТРАЛЬНЫЙ БЛОК СТРАНИЦЫ 1: НАВЫКИ И КОМПЕТЕНЦИИ -->
+                <div class="flex flex-col">
+                    <div class="flex items-center gap-3 mb-3">
+                        <h2 class="text-[15px] font-extrabold text-deepteal uppercase tracking-wider">
+                            Ключевые навыки и компетенции
+                        </h2>
+                        <div class="h-[1.5px] flex-1 bg-misty"></div>
+                    </div>
+
+                    <!-- Карточка 1: AI & No-Code стек (выделенная на всю ширину) -->
+                    <div class="bg-icy border border-skywater/80 rounded-[14px] p-3.5 mb-3 avoid-break">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-aqua"></span>
+                            <h3 class="text-[13px] font-extrabold text-deepteal">AI &amp; No-Code стек</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 mb-2">
+                            <span class="bg-white border border-skywater text-petrol text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full">Google AI Ecosystem (Gemini, NotebookLM, ImageFX)</span>
+                            <span class="bg-white border border-skywater text-petrol text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full">ChatGPT</span>
+                            <span class="bg-white border border-skywater text-petrol text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full">Perplexity</span>
+                            <span class="bg-white border border-skywater text-petrol text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full">Gamma</span>
+                            <span class="bg-white border border-skywater text-petrol text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full">CapCut</span>
+                            <span class="bg-white border border-skywater text-petrol text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full">Make</span>
+                        </div>
+                        <p class="text-[11px] text-petrol/90 leading-relaxed">
+                            Работа через промпт-цепочки. Построение RAG-баз знаний и автоматизация поиска инфоповодов. ИИ-аватары, создание и монтаж видео, озвучка TTS.
+                        </p>
+                    </div>
+
+                    <!-- Сетка 2x2 остальных компетенций -->
+                    <div class="grid grid-cols-2 gap-3 mb-3">
+                        <!-- Карточка 2: Маркетинг -->
+                        <div class="bg-white border border-misty rounded-[14px] p-3.5 avoid-break">
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-deepteal"></span>
+                                <h3 class="text-[12.5px] font-extrabold text-deepteal">Маркетинг</h3>
+                            </div>
+                            <p class="text-[11px] text-petrol/90 leading-relaxed">
+                                Контент-стратегии и воронки (TG, VK, Inst, YouTube, Email), прогревы, сценарии Reels/Shorts, исследования ЦА, выстраивание систем работы с отзывами, медиапланирование.
+                            </p>
+                        </div>
+
+                        <!-- Карточка 3: Мультиканальный контент -->
+                        <div class="bg-white border border-misty rounded-[14px] p-3.5 avoid-break">
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-aqua"></span>
+                                <h3 class="text-[12.5px] font-extrabold text-deepteal">Мультиканальный контент</h3>
+                            </div>
+                            <p class="text-[11px] text-petrol/90 leading-relaxed">
+                                Тексты, email-рассылки, лонгриды, сценарии для Reels/Shorts/TikTok, викторины, карточки и инфографика.
+                            </p>
+                        </div>
+
+                        <!-- Карточка 4: SMM, комьюнити и аналитика (точка строго голубая #4FB6D3) -->
+                        <div class="bg-white border border-misty rounded-[14px] p-3.5 avoid-break">
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-aqua"></span>
+                                <h3 class="text-[12.5px] font-extrabold text-deepteal">SMM, комьюнити и аналитика</h3>
+                            </div>
+                            <p class="text-[11px] text-petrol/90 leading-relaxed">
+                                Ведение до 5 каналов параллельно (2 500+ участников), соблюдение Tone of Voice компании, ТЗ подрядчикам, оценка эффективности (ER, Reach, Completion Rate).
+                            </p>
+                        </div>
+
+                        <!-- Карточка 5: Управление и процессы -->
+                        <div class="bg-white border border-misty rounded-[14px] p-3.5 avoid-break">
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-deepteal"></span>
+                                <h3 class="text-[12.5px] font-extrabold text-deepteal">Управление и процессы</h3>
+                            </div>
+                            <p class="text-[11px] text-petrol/90 leading-relaxed">
+                                Автоматизация ТЗ для дизайнеров и видеомонтажёров, контроль качества по чек-листам, ведение отчётности и аналитика (Яндекс Метрика, метрики соцсетей).
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Компетенции (компактные теги строго из раздела «Навыки» исходника) -->
+                    <div class="bg-icy/70 border border-misty rounded-[14px] p-3 avoid-break">
+                        <div class="text-[10.5px] font-extrabold text-deepteal uppercase tracking-wider mb-1.5">Компетенции</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="bg-white border border-misty text-petrol text-[10px] font-semibold px-2.5 py-0.5 rounded-full">Контент-маркетинг</span>
+                            <span class="bg-white border border-misty text-petrol text-[10px] font-semibold px-2.5 py-0.5 rounded-full">Копирайтинг</span>
+                            <span class="bg-white border border-misty text-petrol text-[10px] font-semibold px-2.5 py-0.5 rounded-full">SMM</span>
+                            <span class="bg-white border border-misty text-petrol text-[10px] font-semibold px-2.5 py-0.5 rounded-full">Email-маркетинг</span>
+                            <span class="bg-white border border-misty text-petrol text-[10px] font-semibold px-2.5 py-0.5 rounded-full">SEO-оптимизация</span>
+                            <span class="bg-white border border-misty text-petrol text-[10px] font-semibold px-2.5 py-0.5 rounded-full">Маркетинговый анализ</span>
+                            <span class="bg-white border border-misty text-petrol text-[10px] font-semibold px-2.5 py-0.5 rounded-full">Маркетинговое планирование</span>
+                            <span class="bg-white border border-misty text-petrol text-[10px] font-semibold px-2.5 py-0.5 rounded-full">Анализ ЦА</span>
+                            <span class="bg-white border border-misty text-petrol text-[10px] font-semibold px-2.5 py-0.5 rounded-full">Анализ конкурентной среды</span>
+                            <span class="bg-white border border-misty text-petrol text-[10px] font-semibold px-2.5 py-0.5 rounded-full">Мониторинг рынка</span>
+                            <span class="bg-white border border-misty text-petrol text-[10px] font-semibold px-2.5 py-0.5 rounded-full">Разработка стратегии развития</span>
+                            <span class="bg-white border border-misty text-petrol text-[10px] font-semibold px-2.5 py-0.5 rounded-full">Разработка и внедрение KPI</span>
+                            <span class="bg-white border border-misty text-petrol text-[10px] font-semibold px-2.5 py-0.5 rounded-full">Unit-экономика</span>
+                            <span class="bg-white border border-misty text-petrol text-[10px] font-semibold px-2.5 py-0.5 rounded-full">Agile Project Management</span>
+                            <span class="bg-white border border-misty text-petrol text-[10px] font-semibold px-2.5 py-0.5 rounded-full">Таблица Ганта</span>
+                            <span class="bg-white border border-misty text-petrol text-[10px] font-semibold px-2.5 py-0.5 rounded-full">Планирование бюджета и ресурсов</span>
+                            <span class="bg-white border border-misty text-petrol text-[10px] font-semibold px-2.5 py-0.5 rounded-full">Управление командой</span>
+                            <span class="bg-white border border-misty text-petrol text-[10px] font-semibold px-2.5 py-0.5 rounded-full">Деловая коммуникация</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Нижний блок Страницы 1: Языки и Специализации -->
+                <div class="grid grid-cols-12 gap-3 mt-3 pt-3 border-t border-misty avoid-break">
+                    <div class="col-span-5 bg-icy border border-misty rounded-[14px] p-3">
+                        <h3 class="text-[11px] font-extrabold text-deepteal uppercase tracking-wider mb-2">Языки</h3>
+                        <div class="space-y-1.5 text-[11px]">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-petrol">Русский</span>
+                                <span class="bg-misty text-deepteal border border-skywater font-semibold px-2.5 py-0.5 rounded-full text-[10px]">Родной</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-petrol">Французский</span>
+                                <span class="bg-misty text-deepteal border border-skywater font-bold px-2.5 py-0.5 rounded-full text-[10px]">C1 — Продвинутый</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-petrol">Английский</span>
+                                <span class="bg-misty text-deepteal border border-skywater font-semibold px-2.5 py-0.5 rounded-full text-[10px]">A1 — Начальный</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-span-7 bg-icy border border-misty rounded-[14px] p-3 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-[11px] font-extrabold text-deepteal uppercase tracking-wider mb-2">Специализации</h3>
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="bg-white border border-skywater text-petrol text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full">SMM-менеджер, контент-менеджер</span>
+                                <span class="bg-white border border-skywater text-petrol text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full">Копирайтер, редактор, корректор</span>
+                                <span class="bg-white border border-skywater text-petrol text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full">Менеджер по маркетингу, интернет-маркетолог</span>
+                            </div>
+                        </div>
+                        <div class="text-[10.5px] text-deepteal mt-2 leading-normal">
+                            Водительские права: категория B
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+            <div class="a4-page-num">Стр. 1 из 2</div>
+          </div>
+          </div>
+        </section>
+
+        <!-- ==================== СТРАНИЦА 2: ОПЫТ РАБОТЫ И ОБРАЗОВАНИЕ ==================== -->
+        <section class="a4-page rounded-2xl print:rounded-none">
+          <div class="a4-slot">
+          <div class="a4-fit flex flex-col">
+            <!-- Лёгкая декоративная полоса сверху для единства стиля -->
+            <div class="h-2.5 w-full bg-gradient-to-r from-skywater via-aqua/50 to-olivelime/70"></div>
+
+            <div class="px-10 pt-4 pb-1 flex flex-col justify-start">
+
+                <!-- РАЗДЕЛ: ОПЫТ РАБОТЫ -->
+                <div>
+                    <div class="flex items-center justify-between gap-3 mb-3">
+                        <div class="flex items-center gap-3 flex-1">
+                            <h2 class="text-[15px] font-extrabold text-deepteal uppercase tracking-wider">
+                                Опыт работы
+                            </h2>
+                            <div class="h-[1.5px] flex-1 bg-misty"></div>
+                        </div>
+                        <span class="bg-icy border border-misty text-deepteal text-[10.5px] font-bold px-3 py-0.5 rounded-full">
+                            13 лет 2 месяца
+                        </span>
+                    </div>
+
+                    <!-- Вертикальный таймлайн -->
+                    <div class="relative pl-5 space-y-3 border-l-2 border-skywater">
+
+                        <!-- Опыт 1 -->
+                        <article class="relative avoid-break">
+                            <span class="absolute -left-[25px] top-1.5 w-3 h-3 rounded-full bg-aqua border-2 border-white shadow-xs"></span>
+                            <div class="flex flex-wrap items-baseline justify-between gap-2">
+                                <h3 class="text-[12.5px] font-extrabold text-petrol">
+                                    Частная практика / самозанятая
+                                    <span class="font-semibold text-deepteal"> — AI-автоматизация контента (no-code)</span>
+                                </h3>
+                                <span class="text-[10px] font-bold text-deepteal bg-icy px-2.5 py-0.5 rounded-full border border-misty">
+                                    Ноябрь 2022 — настоящее время (3 года 11 месяцев)
+                                </span>
+                            </div>
+                            <ul class="mt-1 space-y-0.5 text-[10.5px] text-petrol/90 leading-snug">
+                                <li class="flex items-start gap-2">
+                                    <span class="lime-dot"></span>
+                                    <span>Разработала и внедрила 3 автономных No-Code AI-сервиса: аналитики метрик с отработкой возражений (сокращение времени анализа на <strong class="text-deepteal">90%</strong>, рост ROI на <strong class="text-deepteal">40%</strong>), автогенератора постов с автопостингом в VK (экономия <strong class="text-deepteal">80%</strong> времени) и радара мониторинга трендов и инфоповодов (сокращение рутины на <strong class="text-deepteal">90%</strong>).</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="lime-dot"></span>
+                                    <span>Спроектировала систему ИИ-ассистентов и кастомных ботов: планирование спринтов, формирование готовых ТЗ из сырых брифов (<strong class="text-deepteal">ускорение в 3 раза</strong>), автогенерация промптов под фотоаватары и RAG-базы знаний.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="lime-dot"></span>
+                                    <span>Выстроила сквозной пайплайн производства мультимедиа (текст + визуал + AI-озвучка + видео), полностью исключив рутинный ручной поиск и ручную верстку.</span>
+                                </li>
+                            </ul>
+                        </article>
+
+                        <!-- Опыт 2 -->
+                        <article class="relative avoid-break">
+                            <span class="absolute -left-[25px] top-1.5 w-3 h-3 rounded-full bg-aqua border-2 border-white shadow-xs"></span>
+                            <div class="flex flex-wrap items-baseline justify-between gap-2">
+                                <h3 class="text-[12.5px] font-extrabold text-petrol">
+                                    Академия Классической Мудрости
+                                    <span class="text-[10.5px] font-medium text-aqua ml-1">beacons.ai/classicwisdomacademy</span>
+                                </h3>
+                                <span class="text-[10px] font-bold text-deepteal bg-icy px-2.5 py-0.5 rounded-full border border-misty">
+                                    Июнь 2024 — Май 2026 (2 года)
+                                </span>
+                            </div>
+                            <div class="text-[11px] font-bold text-deepteal mt-0.5">Контент-маркетолог // Куратор учебных групп</div>
+                            <ul class="mt-1 space-y-0.5 text-[10.5px] text-petrol/90 leading-snug">
+                                <li class="flex items-start gap-2">
+                                    <span class="lime-dot"></span>
+                                    <span>Сопровождала параллельно 5 учебных каналов (средний охват — <strong class="text-deepteal">1 500 участников</strong>): наладила контент-конвейер (регулярный выпуск до 10 постов в неделю: тексты, визуалы, сценарии Reels/Shorts), сократив затраты времени с 6 рабочих дней до трёх.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="lime-dot"></span>
+                                    <span>Автоматизировала подготовку учебных конспектов, инструкций и FAQ с помощью ИИ-инструментов GOOGLE, повысив доходимость до выполнения домашних заданий до <strong class="text-deepteal">80%</strong> по оценке учебной платформы.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="lime-dot"></span>
+                                    <span>Провела 4 маркетинговых исследования аудитории (для ребрендинга сайта и оффлайн-мероприятий), подготовила 2 медиаплана и расчёт бюджетной эффективности рекламных кампаний.</span>
+                                </li>
+                            </ul>
+                        </article>
+
+                        <!-- Опыт 3 -->
+                        <article class="relative avoid-break">
+                            <span class="absolute -left-[25px] top-1.5 w-3 h-3 rounded-full bg-aqua border-2 border-white shadow-xs"></span>
+                            <div class="flex flex-wrap items-baseline justify-between gap-2">
+                                <h3 class="text-[12.5px] font-extrabold text-petrol">
+                                    Фонд поддержки литературного и культурного наследия
+                                    <span class="text-[10.5px] font-medium text-aqua ml-1">Москва, flkn.ru</span>
+                                </h3>
+                                <span class="text-[10px] font-bold text-deepteal bg-icy px-2.5 py-0.5 rounded-full border border-misty">
+                                    Июль 2024 — Апрель 2026 (1 год 10 месяцев)
+                                </span>
+                            </div>
+                            <div class="text-[11px] font-bold text-deepteal mt-0.5">Контент-маркетолог (частичная занятость)</div>
+                            <ul class="mt-1 space-y-0.5 text-[10.5px] text-petrol/90 leading-snug">
+                                <li class="flex items-start gap-2">
+                                    <span class="lime-dot"></span>
+                                    <span>Разработала текстовую упаковку и визуалы для краудфандинговой кампании на Planeta.ru: привлекла <strong class="text-deepteal">260 000 рублей</strong> на проект в Бурятии.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="lime-dot"></span>
+                                    <span>Подготовила комплект проектной документации и публицистических материалов для Заявки в Фонд Президентских Грантов с высшей балльной оценкой экспертов по логике и убедительности.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="lime-dot"></span>
+                                    <span>Формировала смысловые концепции и ТЗ для разработчиков и дизайнеров нового сайта Фонда на основе проведённого исследования ЦА; автоматизировала создание ТЗ для техкоманды с использованием ИИ-инструментов, сократив время на согласование и оформление с 2 дней до <strong class="text-deepteal">2 часов</strong>.</span>
+                                </li>
+                            </ul>
+                        </article>
+
+                        <!-- Опыт 4 -->
+                        <article class="relative avoid-break">
+                            <span class="absolute -left-[25px] top-1.5 w-3 h-3 rounded-full bg-aqua border-2 border-white shadow-xs"></span>
+                            <div class="flex flex-wrap items-baseline justify-between gap-2">
+                                <h3 class="text-[12.5px] font-extrabold text-petrol">
+                                    Академия Аврора
+                                    <span class="text-[10.5px] font-medium text-aqua ml-1">Москва, avroragroup.academy/ru/index/</span>
+                                </h3>
+                                <span class="text-[10px] font-bold text-deepteal bg-icy px-2.5 py-0.5 rounded-full border border-misty">
+                                    Апрель 2024 — Июнь 2025 (1 год 3 месяца)
+                                </span>
+                            </div>
+                            <div class="text-[11px] font-bold text-deepteal mt-0.5">Контент-маркетолог // Куратор учебных групп</div>
+                            <ul class="mt-1 space-y-0.5 text-[10.5px] text-petrol/90 leading-snug">
+                                <li class="flex items-start gap-2">
+                                    <span class="lime-dot"></span>
+                                    <span>Управляла 4 каналами (аудитория <strong class="text-deepteal">2 500 человек</strong>), обеспечивая выпуск до 20 публикаций и 3 учебных презентаций в неделю.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="lime-dot"></span>
+                                    <span>Обеспечила еженедельную активность <strong class="text-deepteal">80%</strong> участников закрытых учебных групп (реакции, комментарии, выполненные задания) и удержание студентов на программах (Retention Rate) <strong class="text-deepteal">99%</strong> за счёт поддерживающего контента и оперативной обратной связи.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="lime-dot"></span>
+                                    <span>Сопровождала учебные потоки в Telegram и CRM: разборы тем, сбор обратной связи, проведение интерактивов. Разработала цепочки вовлекающих и сервисных рассылок (SendPulse / Telegram) с <strong class="text-deepteal">Open Rate до 25%</strong>, а также стратегию коммуникации соцсетей для взаимодействия с международными организациями.</span>
+                                </li>
+                            </ul>
+                        </article>
+                    </div>
+
+                    <!-- Опыт 5-7: Компактный блок раннего опыта -->
+                    <div class="mt-3 bg-icy border border-misty rounded-[14px] p-3 avoid-break">
+                        <div class="text-[10.5px] font-extrabold text-deepteal uppercase tracking-wider mb-1.5">
+                            Ранний опыт (2013 — 2024)
+                        </div>
+                        <div class="space-y-1 text-[10.3px] text-petrol/90 leading-snug">
+                            <div class="flex items-start gap-2">
+                                <span class="lime-dot"></span>
+                                <span><strong class="text-petrol">Торговая компания SODAB, Тунис</strong> • <em class="text-deepteal font-semibold">Маркетолог</em> (Июнь 2021 — Февраль 2024, 2 года 9 месяцев): контентная стратегия промо-акций и офлайн-мероприятий, адаптация гипотез под локальный рынок; исследования поведения клиентов (анализ чеков, опросы).</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="lime-dot"></span>
+                                <span><strong class="text-petrol">Ассоциация «ATFFPP», Тунис</strong> • <em class="text-deepteal font-semibold">Продюсер, организатор программ</em> (Октябрь 2015 — Май 2021, 5 лет 8 месяцев): PR и контент-стратегия 3 национальных фестивалей и ярмарок (<strong class="text-deepteal">50 000+</strong> участников ежегодно), оперативные сторис-репортажи, координация инфопартнёров, студенческие проектные конкурсы.</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="lime-dot"></span>
+                                <span><strong class="text-petrol">Техникум Текстильной Промышленности, Тунис</strong> (<span class="text-aqua">isetkh.rnu.tn/</span>) • <em class="text-deepteal font-semibold">Преподаватель</em> (Август 2013 — Сентябрь 2015, 2 года 2 месяца): разработала 7 учебных программ (обучено <strong class="text-deepteal">350+</strong> студентов, средний балл оценки <strong class="text-deepteal">4.8/5</strong>).</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- РАЗДЕЛ: ОБРАЗОВАНИЕ И ПОВЫШЕНИЕ КВАЛИФИКАЦИИ (все бейджи годов — ГОЛУБЫЕ) -->
+                <div class="mt-3.5 avoid-break">
+                    <div class="flex items-center gap-3 mb-2">
+                        <h2 class="text-[14.5px] font-extrabold text-deepteal uppercase tracking-wider">
+                            Образование и повышение квалификации
+                        </h2>
+                        <div class="h-[1.5px] flex-1 bg-misty"></div>
+                    </div>
+
+                    <div class="grid grid-cols-12 gap-2.5">
+                        <!-- Основное / Высшее -->
+                        <div class="col-span-5 bg-white border border-misty rounded-xl p-2.5 space-y-1.5">
+                            <div class="text-[10px] font-extrabold text-deepteal uppercase tracking-wider">Основное / Высшее</div>
+                            <div class="flex items-start gap-2 text-[10.2px] leading-snug">
+                                <span class="bg-misty text-deepteal border border-skywater text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">2026</span>
+                                <div><strong class="text-petrol">Университет «Зерокодер»</strong> — Онлайн курсы по нейросетям и no-code: Нейросети PRO, Prompt Engineer / AI Architect</div>
+                            </div>
+                            <div class="flex items-start gap-2 text-[10.2px] leading-snug">
+                                <span class="bg-misty text-deepteal border border-skywater text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">2024</span>
+                                <div><strong class="text-petrol">Школа Проджектов</strong> — Проджект менеджер, Проджект менеджер в онлайн школе</div>
+                            </div>
+                            <div class="flex items-start gap-2 text-[10.2px] leading-snug">
+                                <span class="bg-misty text-deepteal border border-skywater text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">2015</span>
+                                <div><strong class="text-petrol">НПО по поддержке предпринимательства (Тунис)</strong> — Управление, учёт и маркетинг частных предприятий (Управляющая)</div>
+                            </div>
+                        </div>
+
+                        <!-- Повышение квалификации, курсы -->
+                        <div class="col-span-7 bg-white border border-misty rounded-xl p-2.5 space-y-1.5">
+                            <div class="text-[10px] font-extrabold text-deepteal uppercase tracking-wider">Повышение квалификации, курсы</div>
+                            <div class="flex items-start gap-2 text-[10.2px] leading-snug">
+                                <span class="bg-misty text-deepteal border border-skywater text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">2026</span>
+                                <div><strong class="text-petrol">Нейросети PRO</strong> — Университет «Zerocoder» (Prompt Engineer / AI Architect)</div>
+                            </div>
+                            <div class="flex items-start gap-2 text-[10.2px] leading-snug">
+                                <span class="bg-misty text-deepteal border border-skywater text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">2026</span>
+                                <div><strong class="text-petrol">Вайб Маркетинг</strong> — Университет «Zerocoder» (AI маркетинговые стратегии)</div>
+                            </div>
+                            <div class="flex items-start gap-2 text-[10.2px] leading-snug">
+                                <span class="bg-misty text-deepteal border border-skywater text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">2026</span>
+                                <div><strong class="text-petrol">AI - экосистема GOOGLE</strong> — Университет «ZEROCODER» (Prompt Engineer / AI Architect)</div>
+                            </div>
+                            <div class="flex items-start gap-2 text-[10.2px] leading-snug">
+                                <span class="bg-misty text-deepteal border border-skywater text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">2025</span>
+                                <div><strong class="text-petrol">Копирайтинг: продающие тексты для соцсетей</strong> — Частные уроки Анны Волчок (Копирайтер - редактор)</div>
+                            </div>
+                            <div class="flex items-start gap-2 text-[10.2px] leading-snug">
+                                <span class="bg-misty text-deepteal border border-skywater text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">2024</span>
+                                <div><strong class="text-petrol">Систематизация управления бизнесом</strong> — Business Booster (Управляющий)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+            <div class="a4-page-num">Стр. 2 из 2</div>
+          </div>
+          </div>
+        </section>
+    </div>
+
+    <!-- Скрипт для подгрузки локального фото и обработки заглушки -->
+    <script>
+        /**
+         * Заполняет каждую A4-страницу: scale вверх и вниз.
+         * Итерация нужна, потому что смена width меняет высоту из‑за переноса строк.
+         * Layout-хвост после transform срезает .a4-slot { overflow:hidden }.
+         */
+        function fitA4Pages() {
+            const PAGE_MM = 297;
+            const mm = (v) => v * 96 / 25.4;
+            const target = mm(PAGE_MM) - 1;
+
+            document.querySelectorAll('.a4-page').forEach((page) => {
+                const fit = page.querySelector('.a4-fit');
+                const slot = page.querySelector('.a4-slot');
+                if (!fit) return;
+
+                fit.style.zoom = '1';
+                fit.style.transform = 'none';
+                fit.style.width = '100%';
+                fit.style.paddingBottom = '0';
+
+                // снять клип на время замера, иначе rect = высота слота, а не контента
+                const prev = {
+                    pageH: page.style.height,
+                    pageMax: page.style.maxHeight,
+                    pageOverflow: page.style.overflow,
+                    slotOverflow: slot ? slot.style.overflow : '',
+                    slotH: slot ? slot.style.height : '',
+                };
+                page.style.height = 'auto';
+                page.style.maxHeight = 'none';
+                page.style.overflow = 'visible';
+                if (slot) {
+                    slot.style.overflow = 'visible';
+                    slot.style.height = 'auto';
+                }
+
+                let lo = 0.7;
+                let hi = 1.05;
+                let best = 1;
+                for (let i = 0; i < 14; i++) {
+                    const mid = (lo + hi) / 2;
+                    fit.style.zoom = String(mid);
+                    const h = fit.getBoundingClientRect().height;
+                    if (h <= target) {
+                        best = mid;
+                        lo = mid;
+                    } else {
+                        hi = mid;
+                    }
+                }
+                fit.style.zoom = String(best);
+
+                page.style.height = prev.pageH;
+                page.style.maxHeight = prev.pageMax;
+                page.style.overflow = prev.pageOverflow;
+                if (slot) {
+                    slot.style.overflow = prev.slotOverflow;
+                    slot.style.height = prev.slotH;
+                }
+
+                page.dataset.fitScale = String(best.toFixed(4));
+            });
+        }
+
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(fitA4Pages);
+        } else {
+            window.addEventListener('load', fitA4Pages);
+        }
+        window.addEventListener('resize', fitA4Pages);
+
+        /**
+         * Показывает аккуратную заглушку с инициалами, если файл image_eb8b86.jpg
+         * недоступен в текущем окружении предпросмотра.
+         */
+        function handleAvatarError() {
+            const img = document.getElementById('avatar-img');
+            const fallback = document.getElementById('avatar-fallback');
+            if (img && fallback) {
+                img.classList.add('hidden');
+                fallback.classList.remove('hidden');
+                fallback.classList.add('flex');
+            }
+        }
+
+        /**
+         * Обработка выбора локального файла фотографии через кнопку в панели управления.
+         */
+        document.getElementById('photo-upload').addEventListener('change', function (event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = document.getElementById('avatar-img');
+                const fallback = document.getElementById('avatar-fallback');
+                if (img && fallback) {
+                    img.src = e.target.result;
+                    img.classList.remove('hidden');
+                    fallback.classList.add('hidden');
+                    fallback.classList.remove('flex');
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    </script>
+</body>
+</html>

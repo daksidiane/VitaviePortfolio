@@ -16,8 +16,8 @@ export const certificates = [
   { src: asset('/assets/certs/cert-10-project-manager-diploma.webp') },
 ]
 
-/** Резюме: не подключаем до PDF (файл .doc в assets есть, но не в CTA) */
-export const resumeHref = '#'
+/** Резюме PDF (этап 5) */
+export const resumeHref = asset('/assets/ViktoriaChelly_cv.pdf')
 
 export const telegramHref = 'https://t.me/Victoria_Danilko_Chelly'
 export const linkedinHref = 'https://www.linkedin.com/in/viktoria-danilko-chelly/'
@@ -27,9 +27,7 @@ export const linkedinHref = 'https://www.linkedin.com/in/viktoria-danilko-chelly
  * type: image | video; у video — poster для превью thumbs/popup.
  * materials = gallery.length - 1 (если gallery задана); без gallery — 0 (без stub-плит).
  * Кейсы без локальной gallery остаются видимыми (триада + ссылки); пустая зона медиа OK.
- * gifNeeded: true + gifNote — accent-чип: что должно быть на GIF / чего не хватает
- *   (ссылки-доступ.md: нет гостевого доступа / нестабильная витрина).
- * links.href — только живые URL для гостя; GIF-кандидаты без фейковых `#`.
+ * links.href — живые URL для гостя (без `#`-заглушек).
  */
 export const groups = [
   {
@@ -48,10 +46,12 @@ export const groups = [
         result: 'Сборы на проекты фонда через публичные кампании.',
         materials: 0,
         featured: 'image',
-        /* Planeta ×2 — GIF-кандидаты (307 / нет стабильной витрины) */
-        gifNeeded: true,
-        gifNote: 'Витрина кампаний Planeta.ru (Здоровый город / 233378)',
-        links: [],
+        links: [
+          {
+            label: 'Статья: сборы на крауд-платформах',
+            href: 'https://prodobro.ru/projects/pozabotimsya-o-bezdomnih-jivotnih',
+          },
+        ],
       },
       {
         id: 'social-fund',
@@ -85,10 +85,12 @@ export const groups = [
           /* featured.webp был photo_22 (док. фото) — снят 2026-11-30 */
           { type: 'image', src: asset('/assets/cases/email/01.webp') },
         ],
-        /* Google Doc стратегия — GIF-кандидат (нет /pub) */
-        gifNeeded: true,
-        gifNote: 'Google Doc: стратегия email-рассылок',
-        links: [],
+        links: [
+          {
+            label: 'Аналитическая записка (образец)',
+            href: 'https://docs.google.com/document/d/1v3EXUfTUNErnBk_Ps8FV_Fo42y4xAxcu/edit?usp=sharing',
+          },
+        ],
       },
       {
         id: 'b2b',
@@ -106,9 +108,6 @@ export const groups = [
           },
           { type: 'image', src: asset('/assets/cases/b2b/01.webp') },
         ],
-        /* Google Doc таймлайн — GIF-кандидат; баннер/тезисы — в gallery */
-        gifNeeded: true,
-        gifNote: 'Google Doc: таймлайн B2B-видео',
         links: [],
       },
     ],
@@ -239,14 +238,16 @@ export const groups = [
         id: 'objection',
         title: 'ИИ-помощник при возражениях',
         problem: 'Ответы на возражения готовятся вручную.',
-        done: 'Веб-приложение (доступ гостю закрыт — GIF).',
+        done: 'Публичное веб-приложение (RU/FR/EN, BYOK).',
         result: 'Черновики ответов для продаж и коммуникаций.',
         materials: 0,
         featured: 'image',
-        /* manus — GIF-кандидат (403) */
-        gifNeeded: true,
-        gifNote: 'Демо manus: ИИ-помощник при возражениях',
-        links: [],
+        links: [
+          {
+            label: 'Демо objection-ai',
+            href: 'https://vitaviebeja-star.github.io/objection-ai/',
+          },
+        ],
       },
       {
         id: 'avatar-video',
@@ -286,7 +287,13 @@ export const groups = [
         result: 'Живой сайт фонда.',
         materials: 0,
         featured: 'image',
-        links: [{ label: 'for-future.ru/yellow', href: 'https://for-future.ru/yellow' }],
+        links: [
+          { label: 'for-future.ru/yellow', href: 'https://for-future.ru/yellow' },
+          {
+            label: 'Анонс: Кофе во благо',
+            href: 'https://sites.google.com/view/coffevoblago/full-page-embed',
+          },
+        ],
       },
       {
         id: 'flkn',
@@ -375,11 +382,11 @@ export const copy = {
   name: 'Виктория Шелли',
   hero: 'Веду контент, рассылки и учебные группы для образовательных проектов и НКО, удерживаю активность участников и сокращаю время на подготовку материалов и ТЗ через ИИ.',
   aboutLeft:
-    '17 лет работаю в образовании, маркетинге и НКО. Веду каналы, рассылки и учебные группы, удерживаю активность участников и сокращаю время на тексты и ТЗ с помощью ИИ.',
+    '13 лет работаю в образовании, маркетинге и НКО. Веду каналы, рассылки и учебные группы, удерживаю активность участников и сокращаю время на тексты и ТЗ с помощью ИИ.',
   aboutRight:
     'Буду рада пообщаться в Telegram и обсудить, как разгрузить команду с контентом и рассылками!',
-  phone: '+123 45 67 8910',
-  email: 'vitavie@gmail.com',
+  phone: '+7 (920) 2156221',
+  email: 'viktoriachelly@gmail.com',
   nav: [
     { id: 'about', label: 'Обо мне' },
     { id: 'cases', label: 'Кейсы' },

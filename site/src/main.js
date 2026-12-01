@@ -113,7 +113,7 @@ function renderNav() {
         <p class="nav__name">${copy.name}</p>
         <div class="nav__links" aria-label="Связь">
           <a class="nav__link nav__link--accent" href="${telegramHref}" data-external="telegram" target="_blank" rel="noopener noreferrer">Telegram</a>
-          <a class="nav__link nav__link--green" href="${resumeHref}" data-external="resume">Скачать резюме</a>
+          <a class="nav__link nav__link--green" href="${resumeHref}" data-external="resume" download="ViktoriaChelly_cv.pdf">Скачать резюме</a>
           <a class="nav__link nav__link--accent" href="${linkedinHref}" data-external="linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </div>
       </div>
@@ -135,7 +135,7 @@ function renderSocialRow() {
         <img class="btn__icon" src="${asset('/assets/icon-telegram.svg')}" alt="" width="16" height="14" />
         <span class="btn__label btn__label--full">Telegram</span>
       </a>
-      <a class="btn btn--green btn--md" href="${resumeHref}" data-external="resume">
+      <a class="btn btn--green btn--md" href="${resumeHref}" data-external="resume" download="ViktoriaChelly_cv.pdf">
         <img class="btn__icon" src="${asset('/assets/icon-resume.svg')}" alt="" width="16" height="15" />
         <span class="btn__label btn__label--full">Скачать резюме</span>
         <span class="btn__label btn__label--short">Резюме</span>
@@ -479,7 +479,7 @@ function render() {
 
       <main class="main">
         <p class="hero-lead">${copy.hero}</p>
-        <a class="btn btn--green btn--lg" href="${resumeHref}" data-external="resume">Скачать резюме</a>
+        <a class="btn btn--green btn--lg" href="${resumeHref}" data-external="resume" download="ViktoriaChelly_cv.pdf">Скачать резюме</a>
 
         <h2 class="section-title reveal" id="about">Обо мне</h2>
         <section class="about reveal" data-section="about">
@@ -488,7 +488,7 @@ function render() {
           </div>
           <div class="about__content">
             <div class="about__text">
-              <p>${copy.aboutLeft.replace(/^17 лет/, '<strong>17 лет</strong>')}</p>
+              <p>${copy.aboutLeft.replace(/^13 лет/, '<strong>13 лет</strong>')}</p>
               <p class="about__right">${copy.aboutRight}</p>
             </div>
             ${renderSocialRow()}
@@ -516,7 +516,7 @@ function render() {
         <h2 class="section-title reveal" id="contacts">Контакты</h2>
         <section class="contacts-block reveal" data-section="contacts">
           <p class="contacts-block__info">
-            ${copy.phone}<br />
+            <a href="tel:+79202156221">${copy.phone}</a><br />
             <a href="mailto:${copy.email}">${copy.email}</a>
           </p>
           ${renderSocialRow()}
@@ -2552,12 +2552,11 @@ function bindEvents() {
       return
     }
 
-    /* Telegram / LinkedIn — реальные URL; резюме — заглушка до PDF */
+    /* Telegram / LinkedIn / resume PDF — native href; прочие data-external глотаем */
     const external = e.target.closest('[data-external]')
     if (external) {
       const kind = external.getAttribute('data-external')
-      if (kind === 'telegram' || kind === 'linkedin') {
-        /* native navigate via href — не блокируем */
+      if (kind === 'telegram' || kind === 'linkedin' || kind === 'resume') {
         return
       }
       e.preventDefault()

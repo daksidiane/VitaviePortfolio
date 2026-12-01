@@ -21,6 +21,7 @@
   --gray-placeholder: #d9d9d9;
   --font: 'Roboto', sans-serif;
   --nav-h: 220px;
+  --nav-state-duration: 0.35s; /* 01↔02: высота панели и уход фото синхронно */
   --radius-card: 32px;
   --radius-btn: 132px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -178,7 +179,9 @@ a {
   background: var(--bg-back);
   overflow: visible;
   /* Figma: шапка Main 03 ровно 220px; ниже по бокам белый — круг фото свисает на −137 */
-  transition: box-shadow 0.35s var(--ease-out), height 0.35s var(--ease-out);
+  transition:
+    box-shadow var(--nav-state-duration) var(--ease-out),
+    height var(--nav-state-duration) var(--ease-out);
 }
 
 .nav.is-scrolled {
@@ -394,18 +397,49 @@ a {
   background: var(--bg-back);
   z-index: 3;
   box-shadow: none;
-  transition:
-    width 0.4s var(--ease-out),
-    height 0.4s var(--ease-out),
-    bottom 0.4s var(--ease-out);
+  opacity: 1;
+  pointer-events: auto;
+  will-change: transform, opacity, bottom, width, height;
 }
 
+/* конечное состояние 02 (после leave / без анимации) */
 .nav.is-scrolled .nav__photo-wrap {
-  /* Figma 02: size 110, bottom −55 — сидит на нижнем крае шапки */
-  width: 110px;
-  height: 110px;
-  top: auto;
-  bottom: -55px;
+  opacity: 0;
+  transform: translateX(-50%) translateY(-50%) scale(0.4);
+  pointer-events: none;
+}
+
+/* уход/появление = длительность панели 01↔02; всё параллельно */
+.nav__photo-wrap.is-leaving {
+  animation: nav-photo-leave var(--nav-state-duration) var(--ease-out) forwards;
+  pointer-events: none;
+}
+
+.nav__photo-wrap.is-entering {
+  animation: nav-photo-enter var(--nav-state-duration) var(--ease-out) forwards;
+  pointer-events: none;
+}
+
+@keyframes nav-photo-leave {
+  0% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-50%) scale(0.4);
+  }
+}
+
+@keyframes nav-photo-enter {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-50%) scale(0.4);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
 }
 
 .nav__photo {
@@ -1700,7 +1734,10 @@ button.materials__featured:active {
   }
 
   .nav__photo-wrap,
-  .nav.is-scrolled .nav__photo-wrap {
+  .nav.is-scrolled .nav__photo-wrap,
+  .nav__photo-wrap.is-leaving,
+  .nav__photo-wrap.is-entering {
+    display: block;
     position: relative;
     left: auto;
     top: auto;
@@ -1708,6 +1745,11 @@ button.materials__featured:active {
     transform: none;
     width: 110px;
     height: 110px;
+    opacity: 1;
+    pointer-events: auto;
+    will-change: auto;
+    animation: none !important;
+    transition: none;
     order: -1;
     box-shadow: none;
   }

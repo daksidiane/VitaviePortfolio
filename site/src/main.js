@@ -32,6 +32,8 @@ const state = {
   activeNav: 'about',
   /** до этого времени скролл не двигает menu_select — клик по табу успевает «долететь» */
   navLockUntil: 0,
+  /** пока lock: фиксируем 01/02 (иначе mid-scroll сбросит фото-анимацию) */
+  navScrolledPin: null,
 }
 
 function placeholderCount(n = 4) {
@@ -2305,17 +2307,15 @@ function scrollToSection(id) {
   updateNavIndicator()
 
   const nav = document.getElementById('site-nav')
+  const wantScrolled = !isMobileLayout() && (target > 80 || from > 80)
   /* сразу конечная высота nav 02 — без mid-transition / anchoring-сдвига */
   if (nav) {
     nav.style.transition = 'none'
-    nav.classList.toggle(
-      'is-scrolled',
-      !isMobileLayout() && (target > 80 || from > 80),
-    )
+    state.navScrolledPin = wantScrolled
+    setNavScrolled(wantScrolled, { animatePhoto: true })
     void nav.offsetHeight
   }
 
-  updateNavScrollState()
   updateNavIndicator()
 
   /*
@@ -2323,7 +2323,9 @@ function scrollToSection(id) {
    * Target по конечной высоте nav 02 (не mid-transition).
    */
   animateScrollY(target, duration).then(() => {
+    state.navScrolledPin = null
     if (nav) nav.style.transition = ''
+    updateNavScrollState()
     updateNavIndicator()
   })
 }
@@ -2388,11 +2390,52 @@ function isMobileLayout() {
   )
 }
 
-function updateNavScrollState() {
+/**
+ * Desktop 01↔02: высота nav + анимация фото.
+ * Leave/enter (то же время, что панель): ↑/↓ на 0.5 высоты, alpha 1↔0, scale 1↔0.4.
+ */
+function setNavScrolled(scrolled, { animatePhoto = true } = {}) {
   const nav = document.getElementById('site-nav')
   if (!nav) return
+  const was = nav.classList.contains('is-scrolled')
+  if (was === scrolled) return
+
+  const photo = nav.querySelector('.nav__photo-wrap')
+  const canAnimate = Boolean(
+    animatePhoto && photo && !isMobileLayout(),
+  )
+
+  if (canAnimate) {
+    photo.classList.remove('is-leaving', 'is-entering')
+    void photo.offsetWidth
+    const mode = scrolled ? 'is-leaving' : 'is-entering'
+    /* класс анимации до is-scrolled — без вспышки конечного opacity */
+    photo.classList.add(mode)
+    nav.classList.toggle('is-scrolled', scrolled)
+    const clear = (e) => {
+      if (e.target !== photo || !String(e.animationName).startsWith('nav-photo-')) return
+      photo.classList.remove(mode)
+      photo.removeEventListener('animationend', clear)
+    }
+    photo.addEventListener('animationend', clear)
+    return
+  }
+
+  photo?.classList.remove('is-leaving', 'is-entering')
+  nav.classList.toggle('is-scrolled', scrolled)
+}
+
+function updateNavScrollState() {
   // 01→02 только desktop: на mobile is-scrolled схлопывал pad 64→0 (рывк фото+имени)
-  nav.classList.toggle('is-scrolled', !isMobileLayout() && window.scrollY > 80)
+  if (isMobileLayout()) {
+    setNavScrolled(false, { animatePhoto: false })
+    return
+  }
+  if (state.navScrolledPin != null && performance.now() < state.navLockUntil) {
+    setNavScrolled(state.navScrolledPin)
+    return
+  }
+  setNavScrolled(window.scrollY > 80)
 }
 
 function updateParallax() {

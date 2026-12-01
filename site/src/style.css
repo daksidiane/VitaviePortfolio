@@ -153,6 +153,20 @@ a {
   }
 }
 
+/*
+ * Phone landscape: width often >900 → desktop top:582 уводил низ ниже кадра.
+ * Тот же якорь, что desktop/mobile: L/R pin, низ на экране, рост вверх (1:1).
+ * Низ под фото (pad 64 + 110). max-height — 1280×touch остаётся на top:582.
+ */
+@media (orientation: landscape) and (max-height: 520px) {
+  .bg-watermark--hero {
+    left: -8px;
+    width: calc(100% + 16px);
+    top: 174px;
+    transform: translateY(-100%);
+  }
+}
+
 /* —— Navigation —— */
 .nav {
   position: sticky;

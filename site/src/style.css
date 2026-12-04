@@ -30,9 +30,8 @@
   --content-max: 1120px;
   --page-pad: 80px;
   --lang-w: 155px;
-  /* Desktop site downscale (T14): эталон 1280×800; пол 0.75.
-   * Значение пишет JS (outerWidth/Height) — не vw/vh, иначе Chrome Ctrl± гасится.
-   * Mobile MQ → 1. Popup вне .page, свой --popup-scale. */
+  /* Desktop: усадка только .main (T14). Nav без zoom. Пишет JS. Mobile → 1.
+   * Popup вне .page — свой --popup-scale. */
   --layout-ref-w: 1280;
   --layout-ref-h: 800;
   --site-scale-floor: 0.75;
@@ -85,8 +84,6 @@ a {
   /* НЕ overflow:clip здесь — иначе обрезаются фото+полка, свисающие из sticky-nav */
   overflow: visible;
   padding-bottom: 64px;
-  /* Desktop: пропорциональный даунскейл окна (не page-zoom). Popup вне .page. */
-  zoom: var(--site-scale);
 }
 
 /* Клип watermark’ов (hero сверху / footer снизу), без обрезки nav-фото */
@@ -494,6 +491,21 @@ a {
   outline-offset: 2px;
 }
 
+/*
+ * HD/UHD@200%: усадка только блока main (nav целиком без transform — иначе ломается sticky).
+ * margin-bottom поджимает JS после transform.
+ */
+.page__scale--main {
+  position: relative;
+  z-index: 1;
+  transform: scale(var(--site-scale));
+  transform-origin: top center;
+  width: calc(100% / var(--site-scale));
+  max-width: none;
+  margin-left: calc(50% - 50% / var(--site-scale));
+  will-change: transform;
+}
+
 /* —— Main —— */
 .main {
   position: relative;
@@ -502,8 +514,11 @@ a {
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  /* место под фото, свисающее из навбара 220px (bottom −137 + ~половина круга) */
-  padding: 160px var(--page-pad) 0;
+  /*
+   * Фото в nav без scale; padding внутри .page__scale--main тоже сжимается.
+   * Делим на --site-scale → визуально снова ~160px под свисающее фото.
+   */
+  padding: calc(160px / var(--site-scale)) var(--page-pad) 0;
   width: 100%;
 }
 
@@ -1715,6 +1730,12 @@ button.materials__featured:active {
   }
 
   /* Figma Landing/Mobile: нет sticky-шапки — поток: фото → имя → роль */
+  .page__scale--main {
+    transform: none;
+    width: 100%;
+    margin-left: 0;
+  }
+
   .nav,
   .nav.is-scrolled {
     position: relative;

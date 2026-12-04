@@ -480,51 +480,53 @@ function render() {
 
       ${renderNav()}
 
-      <main class="main">
-        <p class="hero-lead">${copy.hero}</p>
-        <a class="btn btn--green btn--lg" href="${resumeHref}" data-external="resume" download="ViktoriaChelly_cv.pdf">Скачать резюме</a>
+      <div class="page__scale page__scale--main">
+        <main class="main">
+          <p class="hero-lead">${copy.hero}</p>
+          <a class="btn btn--green btn--lg" href="${resumeHref}" data-external="resume" download="ViktoriaChelly_cv.pdf">Скачать резюме</a>
 
-        <h2 class="section-title reveal" id="about">Обо мне</h2>
-        <section class="about reveal" data-section="about">
-          <div class="about__bg" data-parallax="0.2">
-            <img src="${asset('/assets/about-bg.webp')}" alt="Виктория Шелли" width="1154" height="1154" loading="lazy" decoding="async" />
-          </div>
-          <div class="about__content">
-            <div class="about__text">
-              <p>${copy.aboutLeft.replace(/^13 лет/, '<strong>13 лет</strong>')}</p>
-              <p class="about__right">${copy.aboutRight}</p>
+          <h2 class="section-title reveal" id="about">Обо мне</h2>
+          <section class="about reveal" data-section="about">
+            <div class="about__bg" data-parallax="0.2">
+              <img src="${asset('/assets/about-bg.webp')}" alt="Виктория Шелли" width="1154" height="1154" loading="lazy" decoding="async" />
             </div>
+            <div class="about__content">
+              <div class="about__text">
+                <p>${copy.aboutLeft.replace(/^13 лет/, '<strong>13 лет</strong>')}</p>
+                <p class="about__right">${copy.aboutRight}</p>
+              </div>
+              ${renderSocialRow()}
+            </div>
+          </section>
+
+          <h2 class="section-title reveal" id="cases">Кейсы</h2>
+          <section class="cases reveal" data-section="cases" aria-label="Группы кейсов">
+            ${groups.map(renderCollapsedCard).join('')}
+          </section>
+
+          <h2 class="section-title reveal" id="certificates">Сертификаты</h2>
+          <section
+            class="certs reveal"
+            data-section="certificates"
+            id="certs-carousel"
+            data-certs-scroll
+            data-certs-copies="3"
+          >
+            <div class="certs__track">
+              ${certsClone}${certsLive}${certsClone}
+            </div>
+          </section>
+
+          <h2 class="section-title reveal" id="contacts">Контакты</h2>
+          <section class="contacts-block reveal" data-section="contacts">
+            <p class="contacts-block__info">
+              <a href="tel:+79202156221">${copy.phone}</a><br />
+              <a href="mailto:${copy.email}">${copy.email}</a>
+            </p>
             ${renderSocialRow()}
-          </div>
-        </section>
-
-        <h2 class="section-title reveal" id="cases">Кейсы</h2>
-        <section class="cases reveal" data-section="cases" aria-label="Группы кейсов">
-          ${groups.map(renderCollapsedCard).join('')}
-        </section>
-
-        <h2 class="section-title reveal" id="certificates">Сертификаты</h2>
-        <section
-          class="certs reveal"
-          data-section="certificates"
-          id="certs-carousel"
-          data-certs-scroll
-          data-certs-copies="3"
-        >
-          <div class="certs__track">
-            ${certsClone}${certsLive}${certsClone}
-          </div>
-        </section>
-
-        <h2 class="section-title reveal" id="contacts">Контакты</h2>
-        <section class="contacts-block reveal" data-section="contacts">
-          <p class="contacts-block__info">
-            <a href="tel:+79202156221">${copy.phone}</a><br />
-            <a href="mailto:${copy.email}">${copy.email}</a>
-          </p>
-          ${renderSocialRow()}
-        </section>
-      </main>
+          </section>
+        </main>
+      </div>
     </div>
     ${renderPopup()}
   `
@@ -2767,13 +2769,15 @@ function layoutViewportSize() {
 }
 
 /**
- * T14 site-scale от размера окна, не от «zoomed» inner vw/vh.
- * Иначе Ctrl± меняет CSS viewport → наш zoom на .page гасит нативный page-zoom.
+ * T14: .page__scale--main → 0.75 при DPR≥1.5; весь .nav без transform (sticky).
+ * transform:scale оставляет layout-высоту — margin-bottom на wrapper.
  */
 function syncSiteScale() {
   const root = document.documentElement
+  const scaleMain = document.querySelector('.page__scale--main')
   if (isMobileLayout()) {
     root.style.setProperty('--site-scale', '1')
+    if (scaleMain) scaleMain.style.marginBottom = ''
     return
   }
   const cs = getComputedStyle(root)
@@ -2781,8 +2785,23 @@ function syncSiteScale() {
   const refH = parseFloat(cs.getPropertyValue('--layout-ref-h')) || 800
   const floor = parseFloat(cs.getPropertyValue('--site-scale-floor')) || 0.75
   const { w, h } = layoutViewportSize()
-  const scale = Math.max(floor, Math.min(1, w / refW, h / refH))
+  const dpr = window.devicePixelRatio || 1
+  let scale
+  if (dpr >= 1.5) {
+    scale = floor
+  } else {
+    scale = Math.max(floor, Math.min(1, w / refW, h / refH))
+  }
   root.style.setProperty('--site-scale', String(scale))
+  if (!scaleMain) return
+  if (scale >= 0.999) {
+    scaleMain.style.marginBottom = ''
+    return
+  }
+  requestAnimationFrame(() => {
+    const layoutH = scaleMain.offsetHeight
+    scaleMain.style.marginBottom = `${-((1 - scale) * layoutH)}px`
+  })
 }
 
 let layoutWasMobile = isMobileLayout()

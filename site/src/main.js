@@ -897,6 +897,7 @@ function bindThumbsDrag(root) {
       track.addEventListener(
         'wheel',
         (e) => {
+          if (e.ctrlKey || e.metaKey) return
           if (!trackCanScrollX(track)) return
           e.preventDefault()
           soft.addDelta(wheelDeltaX(e))
@@ -1541,6 +1542,7 @@ function bindPopupWheel() {
     'wheel',
     (e) => {
       if (!state.popup.open) return
+      if (e.ctrlKey || e.metaKey) return
       e.preventDefault()
       if (!trackCanScrollX(strip)) return
       soft.addDelta(wheelDeltaX(e))
@@ -1833,6 +1835,7 @@ function bindCertsCarousel() {
   root.addEventListener(
     'wheel',
     (e) => {
+      if (e.ctrlKey || e.metaKey) return
       e.preventDefault()
       pause()
       addDelta(wheelDeltaX(e))
@@ -2718,6 +2721,8 @@ window.addEventListener(
   (e) => {
     if (state.popup.open) return
     if (e.defaultPrevented) return
+    /* Ctrl/Cmd+wheel и pinch→ctrlwheel — нативный page-zoom; не перехватывать */
+    if (e.ctrlKey || e.metaKey) return
     const t = e.target
     if (t?.closest?.('[data-certs-scroll], [data-thumbs-scroll]')) return
 
@@ -2743,6 +2748,43 @@ window.addEventListener(
   { passive: false, capture: true },
 )
 
+/**
+ * CSS-размер окна без Chrome page-zoom (Ctrl±).
+ * Page-zoom сжимает innerWidth; outerWidth почти не меняется → zoom ≈ outer/inner.
+ * Если outer «битый» (iframe / embedded), fallback на inner как есть.
+ */
+function layoutViewportSize() {
+  const iw = window.innerWidth
+  const ih = window.innerHeight
+  const ow = window.outerWidth
+  let z = 1
+  if (ow >= 200 && iw > 0) {
+    const zoomW = ow / iw
+    /* page zoom обычно 0.85…3; outer<<inner — мусорные outer в embedded UI */
+    if (zoomW >= 0.85 && zoomW <= 3) z = zoomW
+  }
+  return { w: iw * z, h: ih * z }
+}
+
+/**
+ * T14 site-scale от размера окна, не от «zoomed» inner vw/vh.
+ * Иначе Ctrl± меняет CSS viewport → наш zoom на .page гасит нативный page-zoom.
+ */
+function syncSiteScale() {
+  const root = document.documentElement
+  if (isMobileLayout()) {
+    root.style.setProperty('--site-scale', '1')
+    return
+  }
+  const cs = getComputedStyle(root)
+  const refW = parseFloat(cs.getPropertyValue('--layout-ref-w')) || 1280
+  const refH = parseFloat(cs.getPropertyValue('--layout-ref-h')) || 800
+  const floor = parseFloat(cs.getPropertyValue('--site-scale-floor')) || 0.75
+  const { w, h } = layoutViewportSize()
+  const scale = Math.max(floor, Math.min(1, w / refW, h / refH))
+  root.style.setProperty('--site-scale', String(scale))
+}
+
 let layoutWasMobile = isMobileLayout()
 window.addEventListener('resize', () => {
   const nowMobile = isMobileLayout()
@@ -2758,10 +2800,12 @@ window.addEventListener('resize', () => {
    * Иначе уши/controls обновлялись лишь после next/prev (paintPopupMedia).
    */
   if (state.popup.open) syncPopupVideoLayout()
+  syncSiteScale()
   updateNavIndicator()
   updateFloater()
 })
 
 render()
+syncSiteScale()
 updateDeviceShade()
 updateNavScrollState()

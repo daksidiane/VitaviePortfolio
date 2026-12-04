@@ -30,15 +30,13 @@
   --content-max: 1120px;
   --page-pad: 80px;
   --lang-w: 155px;
-  /* Desktop site downscale (T14): эталон визуал-QA 1280×800; только ≤1; пол 0.75.
-   * Mobile MQ ниже сбрасывает в 1. Popup — sibling .page, свой --popup-scale. */
-  --layout-ref-w: 1280px;
-  --layout-ref-h: 800px;
+  /* Desktop site downscale (T14): эталон 1280×800; пол 0.75.
+   * Значение пишет JS (outerWidth/Height) — не vw/vh, иначе Chrome Ctrl± гасится.
+   * Mobile MQ → 1. Popup вне .page, свой --popup-scale. */
+  --layout-ref-w: 1280;
+  --layout-ref-h: 800;
   --site-scale-floor: 0.75;
-  --site-scale: max(
-    var(--site-scale-floor),
-    min(1, 100vw / var(--layout-ref-w), 100vh / var(--layout-ref-h))
-  );
+  --site-scale: 1;
 }
 
 *,
@@ -87,9 +85,8 @@ a {
   /* НЕ overflow:clip здесь — иначе обрезаются фото+полка, свисающие из sticky-nav */
   overflow: visible;
   padding-bottom: 64px;
-  /* Desktop: пропорциональный даунскейл, если CSS viewport < эталона. Popup вне .page. */
+  /* Desktop: пропорциональный даунскейл окна (не page-zoom). Popup вне .page. */
   zoom: var(--site-scale);
-}
 }
 
 /* Клип watermark’ов (hero сверху / footer снизу), без обрезки nav-фото */
@@ -180,7 +177,10 @@ a {
   }
 }
 
-/* —— Navigation —— */
+/* —— Navigation ——
+ * Desktop: frosted strip (white α≈0.65 + blur), тёмный текст — реф. glass header.
+ * Mobile MQ ниже: снова поток без sticky/стекла.
+ */
 .nav {
   position: sticky;
   top: 0;
@@ -188,9 +188,11 @@ a {
   display: flex;
   flex-direction: column;
   height: var(--nav-h);
-  background: var(--bg-back);
+  background: rgba(255, 255, 255, 0.65);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   overflow: visible;
-  /* Figma: шапка Main 03 ровно 220px; ниже по бокам белый — круг фото свисает на −137 */
+  /* высота 220px; круг фото свисает на −137 */
   transition:
     box-shadow var(--nav-state-duration) var(--ease-out),
     height var(--nav-state-duration) var(--ease-out);
@@ -198,7 +200,7 @@ a {
 
 .nav.is-scrolled {
   height: 128px;
-  box-shadow: 0 4px 16px rgba(26, 47, 53, 0.18);
+  box-shadow: 0 4px 20px rgba(26, 47, 53, 0.1);
 }
 
 .nav__tabs {
@@ -217,7 +219,7 @@ a {
   justify-content: center;
   height: 48px;
   padding: 0 16px 14px;
-  color: var(--white);
+  color: var(--brand-text);
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.1px;
@@ -226,19 +228,19 @@ a {
 }
 
 .nav__tab:focus-visible {
-  outline: 2px solid var(--white);
+  outline: 2px solid var(--brand-text);
   outline-offset: -4px;
 }
 
 .nav__indicator {
-  /* Figma 3:1406: короткая белая «таблетка» поверх тонкой (~2px) линии — выше линии, чтобы читалась */
+  /* короткая «таблетка» поверх тонкой линии — цвет текста на стекле */
   position: absolute;
   left: 0;
   bottom: 0;
   z-index: 6;
   height: 5px;
   width: 71px;
-  background: #ffffff;
+  background: var(--brand-text);
   border-radius: 4px 4px 0 0;
   transform: translateX(0);
   will-change: transform;
@@ -251,18 +253,18 @@ a {
 }
 
 .nav__line {
-  /* Figma image_menu-line: контейнер 8px, сама линия ~2px, не перекрывает indicator */
+  /* контейнер 8px, линия ~2px, не перекрывает indicator */
   position: relative;
   z-index: 4;
   height: 8px;
   margin-top: -8px;
   background-image: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.95) 9%,
-    #fff 50%,
-    rgba(255, 255, 255, 0.95) 91%,
-    rgba(255, 255, 255, 0) 100%
+    rgba(63, 133, 158, 0) 0%,
+    rgba(63, 133, 158, 0.35) 9%,
+    rgba(63, 133, 158, 0.55) 50%,
+    rgba(63, 133, 158, 0.35) 91%,
+    rgba(63, 133, 158, 0) 100%
   );
   background-size: 100% 2px;
   background-repeat: no-repeat;
@@ -285,7 +287,7 @@ a {
 .nav__role,
 .nav__name {
   margin: 0;
-  color: var(--white);
+  color: var(--brand-text);
   font-size: clamp(20px, 2.5vw, 32px);
   font-weight: 600;
   letter-spacing: 0.15px;
@@ -406,7 +408,7 @@ a {
   height: 274px;
   border-radius: 50%;
   overflow: hidden;
-  background: var(--bg-back);
+  background: var(--main-01);
   z-index: 3;
   box-shadow: none;
   opacity: 1;
@@ -459,10 +461,10 @@ a {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: var(--white);
+  color: var(--brand-text);
   font-size: 14px;
   font-weight: 500;
-  border: 1px solid var(--white);
+  border: 1px solid rgba(63, 133, 158, 0.45);
   padding: 0 12px;
   transition: background 0.2s;
 }
@@ -477,7 +479,7 @@ a {
 }
 
 .lang-switch__btn.is-active {
-  background: rgba(255, 255, 255, 0.4);
+  background: rgba(63, 133, 158, 0.12);
 }
 
 .lang-switch__check {
@@ -488,7 +490,7 @@ a {
 }
 
 .lang-switch__btn:focus-visible {
-  outline: 2px solid var(--white);
+  outline: 2px solid var(--brand-text);
   outline-offset: 2px;
 }
 
@@ -1718,6 +1720,8 @@ button.materials__featured:active {
     position: relative;
     height: auto;
     background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     box-shadow: none;
   }
 

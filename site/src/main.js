@@ -17,7 +17,15 @@ import '@fontsource/roboto/cyrillic-ext-600.css'
 import '@fontsource/roboto/cyrillic-ext-700.css'
 import './style.css'
 import { asset } from './asset.js'
-import { groups, copy, certificates, resumeHref, telegramHref, linkedinHref } from './data.js'
+import {
+  groups,
+  copy,
+  certificates,
+  resumeHref,
+  linkedinHref,
+  maxHref,
+  telegramHref,
+} from './data.js'
 
 const CERT_COUNT = certificates.length
 
@@ -115,7 +123,7 @@ function renderNav() {
         </div>
         <p class="nav__name">${copy.name}</p>
         <div class="nav__links" aria-label="Связь">
-          <a class="nav__link nav__link--accent" href="${telegramHref}" data-external="telegram" target="_blank" rel="noopener noreferrer">Telegram</a>
+          <a class="nav__link nav__link--accent" href="${maxHref}" data-external="max" target="_blank" rel="noopener noreferrer"><span class="nav__link-label">Max</span><span class="nav__link-match" aria-hidden="true">LinkedIn</span></a>
           <a class="nav__link nav__link--green" href="${resumeHref}" data-external="resume" download="ViktoriaChelly_cv.pdf">Скачать резюме</a>
           <a class="nav__link nav__link--accent" href="${linkedinHref}" data-external="linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </div>
@@ -130,19 +138,27 @@ function renderNav() {
     </header>`
 }
 
-function renderSocialRow() {
+function renderSocialRow({ middle = 'resume' } = {}) {
   /* Desktop: текст как D2; mobile: иконки Figma 17:4007 (через CSS). */
-  return `
-    <div class="btn-row btn-row--social">
-      <a class="btn btn--accent btn--md" href="${telegramHref}" data-external="telegram" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+  const middleBtn =
+    middle === 'telegram'
+      ? `<a class="btn btn--accent btn--md" href="${telegramHref}" data-external="telegram" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
         <img class="btn__icon" src="${asset('/assets/icon-telegram.svg')}" alt="" width="16" height="14" />
         <span class="btn__label btn__label--full">Telegram</span>
-      </a>
-      <a class="btn btn--green btn--md" href="${resumeHref}" data-external="resume" download="ViktoriaChelly_cv.pdf">
+      </a>`
+      : `<a class="btn btn--green btn--md" href="${resumeHref}" data-external="resume" download="ViktoriaChelly_cv.pdf">
         <img class="btn__icon" src="${asset('/assets/icon-resume.svg')}" alt="" width="16" height="15" />
         <span class="btn__label btn__label--full">Скачать резюме</span>
         <span class="btn__label btn__label--short">Резюме</span>
+      </a>`
+  return `
+    <div class="btn-row btn-row--social">
+      <a class="btn btn--accent btn--md" href="${maxHref}" data-external="max" target="_blank" rel="noopener noreferrer" aria-label="Max">
+        <img class="btn__icon" src="${asset('/assets/icon-max.svg')}" alt="" width="16" height="16" />
+        <span class="btn__label btn__label--full">Max</span>
+        <span class="btn__match" aria-hidden="true">LinkedIn</span>
       </a>
+      ${middleBtn}
       <a class="btn btn--accent btn--md" href="${linkedinHref}" data-external="linkedin" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
         <img class="btn__icon" src="${asset('/assets/icon-linkedin.svg')}" alt="" width="16" height="15" />
         <span class="btn__label btn__label--full">LinkedIn</span>
@@ -258,21 +274,22 @@ function renderCaseMaterials(group, active, { arrowSm = false } = {}) {
 }
 
 function renderTriad(active) {
-  return `
-    <div class="triad">
+  const items = [
+    ['Проблема', active.problem],
+    ['сделано', active.done],
+    ['результат', active.result],
+  ].filter(([, text]) => String(text || '').trim())
+  if (!items.length) return ''
+  const cards = items
+    .map(
+      ([label, text]) => `
       <div class="triad__card">
-        <p class="triad__label">Проблема</p>
-        <p class="triad__text">${active.problem}</p>
-      </div>
-      <div class="triad__card">
-        <p class="triad__label">сделано</p>
-        <p class="triad__text">${active.done}</p>
-      </div>
-      <div class="triad__card">
-        <p class="triad__label">результат</p>
-        <p class="triad__text">${active.result}</p>
-      </div>
-    </div>`
+        <p class="triad__label">${label}</p>
+        <p class="triad__text">${text}</p>
+      </div>`,
+    )
+    .join('')
+  return `<div class="triad" data-cols="${items.length}">${cards}</div>`
 }
 
 function renderGroupFooter(group) {
@@ -360,7 +377,7 @@ function renderOpenInnerDesktop(group) {
       <h4 class="case-open__title">${active.title}</h4>
       ${renderTriad(active)}
       <div class="materials">
-        <p class="materials__label">материалы</p>
+        <p class="materials__label">Материалы</p>
         ${featured}
         ${thumbsBlock}
         ${gifChip}
@@ -480,6 +497,7 @@ function render() {
 
       ${renderNav()}
 
+      <div class="page__scale-slot">
       <div class="page__scale page__scale--main">
         <main class="main">
           <p class="hero-lead">${copy.hero}</p>
@@ -523,9 +541,10 @@ function render() {
               <a href="tel:+79202156221">${copy.phone}</a><br />
               <a href="mailto:${copy.email}">${copy.email}</a>
             </p>
-            ${renderSocialRow()}
+            ${renderSocialRow({ middle: 'telegram' })}
           </section>
         </main>
+      </div>
       </div>
     </div>
     ${renderPopup()}
@@ -2423,10 +2442,43 @@ function clearNavScrollPin() {
   state.navScrolledPin = null
 }
 
+/** Три кнопки шапки остаются в одну строку: если ряд не влезает, все три мельче. */
+function fitNavLinks() {
+  const header = document.querySelector('.nav__header')
+  const links = document.querySelector('.nav__links')
+  if (!header || !links) return
+  if (getComputedStyle(links).display === 'none') {
+    links.style.removeProperty('--nav-link-size')
+    return
+  }
+  const max = 16
+  const min = 11
+  const apply = (size) => links.style.setProperty('--nav-link-size', `${size}px`)
+  const cramped = () =>
+    [...links.querySelectorAll('.nav__link')].some((link) => link.scrollWidth > link.clientWidth + 1)
+  apply(max)
+  if (!cramped()) return
+  let lo = min
+  let hi = max
+  let best = min
+  for (let i = 0; i < 8; i += 1) {
+    const mid = (lo + hi) / 2
+    apply(mid)
+    if (!cramped()) {
+      best = mid
+      lo = mid
+    } else {
+      hi = mid
+    }
+  }
+  apply(Math.round(best * 10) / 10)
+}
+
 function updateNavScrollState() {
   // 01→02 только desktop: на mobile is-scrolled схлопывал pad 64→0 (рывк фото+имени)
   if (isMobileLayout()) {
     setNavScrolled(false)
+    fitNavLinks()
     return
   }
   /* нельзя проверять pin != null: false валидное значение и глушило 01→02 */
@@ -2436,6 +2488,7 @@ function updateNavScrollState() {
   }
   if (state.navScrollPinActive) clearNavScrollPin()
   setNavScrolled(window.scrollY > 80)
+  fitNavLinks()
 }
 
 function updateParallax() {
@@ -2595,11 +2648,11 @@ function bindEvents() {
       return
     }
 
-    /* Telegram / LinkedIn / resume PDF — native href; прочие data-external глотаем */
+    /* Max / LinkedIn / resume PDF — native href; прочие data-external глотаем */
     const external = e.target.closest('[data-external]')
     if (external) {
       const kind = external.getAttribute('data-external')
-      if (kind === 'telegram' || kind === 'linkedin' || kind === 'resume') {
+      if (kind === 'max' || kind === 'telegram' || kind === 'linkedin' || kind === 'resume') {
         return
       }
       e.preventDefault()
@@ -2678,6 +2731,13 @@ function bindEvents() {
   app.addEventListener('keydown', (e) => {
     const card = e.target.closest?.('.case-card')
     if (card && (e.key === 'Enter' || e.key === ' ')) {
+      const caseNav = e.target.closest('[data-case-nav]')
+      if (caseNav) {
+        e.preventDefault()
+        selectCase(caseNav.dataset.caseNav, caseNav.dataset.caseId)
+        return
+      }
+      if (e.target.closest('button, a')) return
       e.preventDefault()
       if (card.classList.contains('is-open')) return
       openGroup(card.dataset.group)
@@ -2770,14 +2830,20 @@ function layoutViewportSize() {
 
 /**
  * T14: .page__scale--main → 0.75 при DPR≥1.5; весь .nav без transform (sticky).
- * transform:scale оставляет layout-высоту — margin-bottom на wrapper.
+ * transform:scale оставляет layout-высоту — слот режется по видимой высоте.
  */
 function syncSiteScale() {
   const root = document.documentElement
+  const slot = document.querySelector('.page__scale-slot')
   const scaleMain = document.querySelector('.page__scale--main')
+  const release = () => {
+    if (!slot) return
+    slot.style.height = ''
+    slot.style.overflow = ''
+  }
   if (isMobileLayout()) {
     root.style.setProperty('--site-scale', '1')
-    if (scaleMain) scaleMain.style.marginBottom = ''
+    release()
     return
   }
   const cs = getComputedStyle(root)
@@ -2793,15 +2859,25 @@ function syncSiteScale() {
     scale = Math.max(floor, Math.min(1, w / refW, h / refH))
   }
   root.style.setProperty('--site-scale', String(scale))
-  if (!scaleMain) return
+  if (!scaleMain || !slot) return
   if (scale >= 0.999) {
-    scaleMain.style.marginBottom = ''
+    release()
     return
   }
   requestAnimationFrame(() => {
     const layoutH = scaleMain.offsetHeight
-    scaleMain.style.marginBottom = `${-((1 - scale) * layoutH)}px`
+    if (!layoutH) return
+    const next = `${Math.round(layoutH * scale)}px`
+    if (slot.style.height !== next) slot.style.height = next
+    if (slot.style.overflow !== 'hidden') slot.style.overflow = 'hidden'
   })
+}
+
+function bindScaleObserver() {
+  const scaleMain = document.querySelector('.page__scale--main')
+  if (!scaleMain || typeof ResizeObserver === 'undefined') return
+  const observer = new ResizeObserver(() => syncSiteScale())
+  observer.observe(scaleMain)
 }
 
 let layoutWasMobile = isMobileLayout()
@@ -2822,9 +2898,13 @@ window.addEventListener('resize', () => {
   syncSiteScale()
   updateNavIndicator()
   updateFloater()
+  fitNavLinks()
 })
 
 render()
+bindScaleObserver()
 syncSiteScale()
+if (document.fonts?.ready) document.fonts.ready.then(() => syncSiteScale())
+window.addEventListener('load', () => syncSiteScale())
 updateDeviceShade()
 updateNavScrollState()

@@ -347,6 +347,10 @@ a {
 
 .nav.is-scrolled .nav__links {
   display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
 }
 
 .nav.is-scrolled .lang-switch {
@@ -358,11 +362,15 @@ a {
   align-items: center;
   justify-content: center;
   color: var(--white);
-  font-size: 16px;
+  /* 16px, пока ряд влезает; fitNavLinks уменьшает все три вместе */
+  font-size: var(--nav-link-size, 16px);
   font-weight: 400;
   letter-spacing: 0.11px;
   line-height: 1.2;
-  padding: 8px 16px;
+  white-space: nowrap;
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: calc(var(--nav-link-size, 16px) * 0.5) var(--nav-link-size, 16px);
   border-radius: var(--radius-btn);
   border: none;
   /* Figma state 02: заливка pill-кнопок */
@@ -376,6 +384,22 @@ a {
 
 .nav__link--green {
   background-color: var(--green-00);
+}
+
+/* «Max» короче «LinkedIn»: та же ширина, зелёная кнопка — середина ряда. */
+.nav__link[data-external='max'] {
+  display: inline-grid;
+  justify-items: center;
+  align-items: center;
+}
+
+.nav__link[data-external='max'] > * {
+  grid-area: 1 / 1;
+}
+
+.nav__link-match {
+  visibility: hidden;
+  white-space: nowrap;
 }
 
 .nav__link:hover,
@@ -493,8 +517,13 @@ a {
 
 /*
  * HD/UHD@200%: усадка только блока main (nav целиком без transform — иначе ломается sticky).
- * margin-bottom поджимает JS после transform.
+ * transform не уменьшает layout-высоту: слот получает видимую высоту из JS и прячет хвост.
  */
+.page__scale-slot {
+  position: relative;
+  z-index: 1;
+}
+
 .page__scale--main {
   position: relative;
   z-index: 1;
@@ -533,6 +562,11 @@ a {
   line-height: 1.2;
 }
 
+/* main gap 16px + этот отступ: текст вводного блока не прилипает к кнопке */
+.main > .btn--lg {
+  margin-top: 24px;
+}
+
 .section-title {
   /* Figma section headers: 56px SemiBold Main05, frame h≈97 */
   margin: 32px 0 0;
@@ -548,12 +582,12 @@ a {
 }
 
 #about.section-title {
-  /* Figma About section header: h=97, text с y=32 */
+  /* Figma About section header: h=97, text с y=32. Без заливки — иначе белая полоса поверх фона. */
   margin: 16px 0 0;
   padding: 32px 0 0;
   min-height: 97px;
   box-sizing: border-box;
-  background: var(--white);
+  background: transparent;
 }
 
 #cases.section-title {
@@ -710,6 +744,25 @@ a {
   display: none;
 }
 
+/*
+  «Max» короче «LinkedIn». Невидимая копия подписи задаёт ту же ширину,
+  и средняя кнопка ряда встаёт по центру страницы.
+*/
+.btn-row--social .btn[data-external='max'] {
+  display: inline-grid;
+  justify-items: center;
+  align-items: center;
+}
+
+.btn-row--social .btn[data-external='max'] > * {
+  grid-area: 1 / 1;
+}
+
+.btn-row--social .btn__match {
+  visibility: hidden;
+  white-space: nowrap;
+}
+
 /* —— About —— */
 .about {
   display: grid;
@@ -754,19 +807,26 @@ a {
   z-index: 1;
   display: flex;
   flex-direction: column;
-  /* Figma: текст h=209 сразу над links (y=249.5), без gap; колонка центрируется в 347 */
-  gap: 0;
-  justify-content: center;
+  /*
+    Текст 232px вместо макетных 209. Кнопки стоят у нижнего края поля 347
+    с отступом 22px: опускание около 18px, меньше трети высоты кнопки (57.5).
+    Зазор до текста — 28px, абзацы уходят вверх.
+  */
+  gap: 28px;
+  justify-content: flex-end;
+  box-sizing: border-box;
   height: 347px;
+  padding-bottom: 22px;
 }
 
 .about__text {
-  /* Figma: две колонки + gap 144; 24px Regular Main05; h=209 */
+  /* Figma: две колонки + gap 144; 24px Regular Main05; h=209 — высота растёт с текстом */
   display: grid;
   grid-template-columns: 1fr 1fr;
   column-gap: 144px;
   align-items: center;
-  height: 209px;
+  height: auto;
+  min-height: 209px;
   margin: 0;
   font-size: 24px;
   font-weight: 400;
@@ -826,7 +886,7 @@ a {
   grid-template-columns: 446px 1fr;
   gap: 48px;
   align-items: stretch;
-  height: 324px;
+  height: auto;
   min-height: 324px;
   padding-right: 16px;
   background: var(--bg-card);
@@ -871,8 +931,9 @@ a {
 
 .case-card__media {
   width: 446px;
-  height: 324px;
+  height: auto;
   min-height: 324px;
+  align-self: stretch;
   background-color: var(--gray-placeholder);
   background-size: cover;
   background-position: center;
@@ -1022,11 +1083,22 @@ a {
 }
 
 .triad {
-  /* Figma Summary Cards: 717×264, gap 8, равные колонки */
+  /* Figma Summary Cards: 717×264, gap 8, равные колонки.
+     Ниже 264 не сжимается. Выше — только если текст после −1px всё ещё не влезает. */
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  height: 264px;
+  height: auto;
+  min-height: 264px;
+  align-items: stretch;
+}
+
+.triad[data-cols='1'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.triad[data-cols='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .triad__card {
@@ -1038,7 +1110,8 @@ a {
   gap: 8px;
   font-size: 24px;
   line-height: normal;
-  height: 264px;
+  height: auto;
+  min-height: 264px;
   min-width: 0;
   box-sizing: border-box;
   overflow: hidden;
@@ -1046,6 +1119,7 @@ a {
 
 .triad__label {
   margin: 0;
+  font-weight: 700;
   text-transform: lowercase;
 }
 
@@ -1055,6 +1129,7 @@ a {
 
 .triad__text {
   margin: 0;
+  font-size: 23px;
 }
 
 .materials {
@@ -1067,7 +1142,6 @@ a {
 .materials__label {
   margin: 0;
   font-size: 24px;
-  text-transform: lowercase;
 }
 
 .materials__featured {
@@ -1730,6 +1804,11 @@ button.materials__featured:active {
   }
 
   /* Figma Landing/Mobile: нет sticky-шапки — поток: фото → имя → роль */
+  .page__scale-slot {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
   .page__scale--main {
     transform: none;
     width: 100%;
@@ -1898,7 +1977,7 @@ button.materials__featured:active {
     margin: 0;
     padding: 16px 0 8px;
     min-height: 0;
-    background: var(--white);
+    background: transparent;
   }
 
   #cases.section-title {
@@ -1984,6 +2063,7 @@ button.materials__featured:active {
     min-width: 0;
     box-sizing: border-box;
     padding-top: 80px;
+    padding-bottom: 0;
     gap: 0;
     justify-content: flex-start;
     align-items: center;
@@ -1997,6 +2077,7 @@ button.materials__featured:active {
     column-gap: 0;
     gap: 0;
     height: auto;
+    min-height: 0;
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -2062,9 +2143,15 @@ button.materials__featured:active {
     display: inline;
   }
 
+  .btn-row--social .btn[data-external='max'] .btn__label,
   .btn-row--social .btn[data-external='telegram'] .btn__label,
-  .btn-row--social .btn[data-external='linkedin'] .btn__label {
+  .btn-row--social .btn[data-external='linkedin'] .btn__label,
+  .btn-row--social .btn__match {
     display: none;
+  }
+
+  .btn-row--social .btn[data-external='max'] {
+    display: inline-flex;
   }
 
   /*
@@ -2293,6 +2380,7 @@ button.materials__featured:active {
     flex-direction: column;
     grid-template-columns: none;
     height: auto;
+    min-height: 0;
     gap: 8px;
   }
 
@@ -2305,6 +2393,10 @@ button.materials__featured:active {
     font-size: 12px;
     letter-spacing: 0.15px;
     gap: 8px;
+  }
+
+  .case-card.is-open .triad__text {
+    font-size: 11px;
   }
 
   .case-card.is-open .materials {
@@ -2383,7 +2475,7 @@ button.materials__featured:active {
     padding: 8px;
     gap: 4px;
     border-radius: 12px;
-    background: var(--bg-link);
+    background: var(--white);
     font-size: 12px;
     letter-spacing: 0.075px;
     line-height: normal;

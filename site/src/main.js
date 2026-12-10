@@ -119,7 +119,7 @@ function renderNav() {
           <span class="nav__role-02">${copy.role} • ${copy.name}</span>
         </p>
         <div class="nav__photo-wrap">
-          <img class="nav__photo" src="${asset('/assets/profile.webp')}" alt="Виктория Шелли" width="274" height="274" decoding="async" fetchpriority="high" />
+          <img class="nav__photo" src="${asset('/assets/profile.webp')}" alt="Виктория Шелли" width="616" height="632" decoding="async" fetchpriority="high" />
         </div>
         <p class="nav__name">${copy.name}</p>
         <div class="nav__links" aria-label="Связь">
@@ -475,6 +475,29 @@ function renderCertItems({ clone = false } = {}) {
     .join('')
 }
 
+function renderHeroMetrics() {
+  return `<ul class="hero-metrics">
+    ${copy.metrics
+      .map((item) => {
+        const art = `<img class="hero-metrics__art hero-metrics__art--${item.id}" src="${asset(item.art)}" alt="" />`
+        const note = item.note ? `<p class="hero-metrics__note">${item.note}</p>` : ''
+        const head =
+          item.id === 'efficiency' || item.id === 'experience'
+            ? `<p class="hero-metrics__value">${item.value}</p>`
+            : `<div class="hero-metrics__figure"><p class="hero-metrics__value">${item.value}</p>${art}</div>`
+        const foot =
+          item.id === 'experience' || item.id === 'efficiency'
+            ? `<p class="hero-metrics__label">${item.label}</p>${art}`
+            : `<p class="hero-metrics__label">${item.label}</p>${note}`
+        return `<li class="hero-metrics__card hero-metrics__card--${item.id}">
+          ${head}
+          ${foot}
+        </li>`
+      })
+      .join('')}
+  </ul>`
+}
+
 function render() {
   const certsLive = renderCertItems()
   const certsClone = renderCertItems({ clone: true })
@@ -500,6 +523,7 @@ function render() {
       <div class="page__scale page__scale--main">
         <main class="main">
           <p class="hero-lead">${copy.hero}</p>
+          ${renderHeroMetrics()}
           <a class="btn btn--green btn--lg" href="${resumeHref}" data-external="resume" download="ViktoriaChelly_cv.pdf">Скачать резюме</a>
 
           <h2 class="section-title reveal" id="about">Обо мне</h2>

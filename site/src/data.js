@@ -59,12 +59,17 @@ export const groups = [
         problem: 'Экспертные темы требовали адаптации для широкой аудитории.',
         done: 'Писала статьи и посты, создавала инфографику.',
         result: 'Экспертные знания доступны неспециалистам.',
-        materials: 2,
+        materials: 7,
         featured: 'image',
         gallery: [
           { type: 'image', src: asset('/assets/cases/linkedin/featured.webp') },
           { type: 'image', src: asset('/assets/cases/linkedin/02.webp') },
           { type: 'image', src: asset('/assets/cases/linkedin/03.webp') },
+          { type: 'image', src: asset('/assets/cases/social-fund/featured.webp') },
+          { type: 'image', src: asset('/assets/cases/social-fund/01.webp') },
+          { type: 'image', src: asset('/assets/cases/social-fund/02.webp') },
+          { type: 'image', src: asset('/assets/cases/social-fund/03.webp') },
+          { type: 'image', src: asset('/assets/cases/social-fund/04.webp') },
         ],
         links: [
           { label: 'Instagram wisdomway.de', href: 'https://www.instagram.com/wisdomway.de' },
@@ -72,6 +77,8 @@ export const groups = [
             label: 'Статья LinkedIn',
             href: 'https://www.linkedin.com/pulse/lautomatisation-plut%C3%B4t-que-les-prompts-complexes-lia-%C3%A0-viktoria-g1rje',
           },
+          { label: 'Отчёт for-future.ru', href: 'https://for-future.ru/report-26' },
+          { label: 'Пост VK', href: 'https://vk.ru/wall-83276920_1366' },
         ],
       },
       {
@@ -264,26 +271,6 @@ export const groups = [
     image: asset('/assets/image_cases/fundraising.webp'),
     cases: [
       {
-        id: 'social-fund',
-        title: 'Контент соцсетей НКО',
-        problem: 'Доноры нуждались в информации о работе НКО.',
-        done: 'Публиковала отчёты и истории, проводила опросы и конкурсы.',
-        result: 'Доноры могут следить за деятельностью НКО и её проектами.',
-        materials: 4,
-        featured: 'image',
-        gallery: [
-          { type: 'image', src: asset('/assets/cases/social-fund/featured.webp') },
-          { type: 'image', src: asset('/assets/cases/social-fund/01.webp') },
-          { type: 'image', src: asset('/assets/cases/social-fund/02.webp') },
-          { type: 'image', src: asset('/assets/cases/social-fund/03.webp') },
-          { type: 'image', src: asset('/assets/cases/social-fund/04.webp') },
-        ],
-        links: [
-          { label: 'Отчёт for-future.ru', href: 'https://for-future.ru/report-26' },
-          { label: 'Пост VK', href: 'https://vk.ru/wall-83276920_1366' },
-        ],
-      },
-      {
         id: 'email',
         title: 'Стратегия email-рассылок',
         problem: 'У НКО не было единого плана работы с донорами по email.',
@@ -424,10 +411,37 @@ export const copy = {
   role: 'Контент менеджер',
   name: 'Виктория Шелли',
   hero: 'Разрабатываю контент-стратегии, создаю информационные и образовательные материалы с учётом особенностей аудитории.',
+  metrics: [
+    {
+      id: 'experience',
+      value: '13+ лет',
+      label: 'Общий опыт работы',
+      art: '/assets/metrics/timeline.png',
+    },
+    {
+      id: 'community',
+      value: '2 500 чел.',
+      label: 'Аудитория сопровождаемых каналов',
+      art: '/assets/metrics/people.png',
+    },
+    {
+      id: 'efficiency',
+      value: 'В 2 раза',
+      label: 'Сокращены затраты времени на производство контента',
+      art: '/assets/metrics/speed.png',
+    },
+    {
+      id: 'fundraising',
+      value: '44+ млн ₽',
+      label: 'Привлечённое финансирование',
+      note: 'Автор и разработчик грантовых заявок',
+      art: '/assets/metrics/graphic.png',
+    },
+  ],
   aboutLeft:
     '13 лет в образовании и НКО. Разрабатываю и реализую маркетинговые стратегии, пишу грантовые заявки. Веду соцсети, рассылки и учебные группы, поддерживаю вовлечённость участников, автоматизирую рабочие процессы с помощью ИИ.',
   aboutRight:
-    'Напишите мне в Telegram или Max - уверена, что могу быть полезна вашей команде!',
+    'Напишите мне - уверена, что могу быть полезна вашей команде!',
   phone: '+7 (920) 215 62 21',
   email: 'viktoriachelly@gmail.com',
   nav: [

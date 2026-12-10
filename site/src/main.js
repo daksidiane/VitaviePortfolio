@@ -185,8 +185,7 @@ function renderCollapsedCard(group) {
         <div class="case-card__body">
           <h3 class="case-card__title">${group.title}</h3>
           <div class="case-card__desc">
-            <p class="case-card__teaser">${group.teaser}</p>
-            <p class="case-card__body-text">${group.body}</p>
+            <p class="case-card__teaser">${group.body}</p>
           </div>
         </div>
         <div class="case-card__action">

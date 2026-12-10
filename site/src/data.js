@@ -322,6 +322,22 @@ export const groups = [
         ],
       },
       {
+        id: 'grant-applications',
+        title: 'Подготовка грантовых заявок',
+        problem: 'Собственных средств организаций не хватало для реализации проектов.',
+        done: 'Разрабатывала концепции, бюджеты и заявки на финансирование.',
+        result: 'Более 44 млн ₽ финансирования проектов.',
+        materials: 0,
+        featured: 'image',
+        gallery: [{ type: 'image', src: asset('/assets/cases/grant-applications/featured.webp') }],
+        links: [
+          {
+            label: 'Портфолио грантовых проектов',
+            href: 'https://viktahub.github.io/grant-portfolio/',
+          },
+        ],
+      },
+      {
         id: 'grant-digest',
         title: 'Дайджест конкурсов и грантов',
         problem: 'НКО и бизнес поздно узнавали о грантах и конкурсах.',
@@ -330,12 +346,7 @@ export const groups = [
         materials: 0,
         featured: 'image',
         gallery: [{ type: 'image', src: asset('/assets/cases/grant-digest/featured.webp') }],
-        links: [
-          {
-            label: 'Инструмент',
-            href: 'https://viktahub.github.io/grant-portfolio/',
-          },
-        ],
+        links: [],
       },
       {
         id: 'crowdfunding',

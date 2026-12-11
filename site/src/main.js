@@ -536,7 +536,7 @@ function render() {
             </div>
             <div class="about__content">
               <div class="about__text">
-                <p>${copy.aboutLeft.replace(/^13 лет/, '<strong>13 лет</strong>')}</p>
+                <p>${copy.aboutLeft.replace(/^13 лет в образовании и НКО\./, '<strong>13 лет в образовании и НКО.</strong>')}</p>
                 <p class="about__right">${copy.aboutRight}</p>
               </div>
               ${renderSocialRow()}

@@ -145,18 +145,42 @@ a {
  * огромный full-bleed кадр показывал лишь белую кромку (footer «пропадал»).
  */
 @media (max-width: 900px) {
+  :root {
+    /* Полоса интерфейса телефона. 0 на десктопе и в браузере без выреза. */
+    --wave-bleed-top: env(safe-area-inset-top, 0px);
+    --wave-bleed-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /*
+   * overflow-x: hidden на body делает overflow-y: auto и срезает выступ.
+   * clip оставляет вертикальный выступ видимым — волна заходит в сейфзону.
+   */
+  body {
+    overflow-x: clip;
+  }
+
+  .page__paint {
+    top: calc(-1 * var(--wave-bleed-top));
+    bottom: calc(-1 * var(--wave-bleed-bottom));
+  }
+
   .bg-watermark--hero {
     left: -8px;
     width: calc(100% + 16px);
-    /* Figma 44:5068: −8/−278 @390² → низ на 112px */
-    top: 112px;
+    /*
+     * Низ по-прежнему на 112px от верха страницы.
+     * Смещение paint вверх компенсируется здесь, рисунок не едет.
+     * Клип выше нуля открывает уже нарисованную часть кадра.
+     */
+    top: calc(112px + var(--wave-bleed-top));
     transform: translateY(-100%);
   }
 
   .bg-watermark--footer {
     left: -8px;
     width: calc(100% + 16px);
-    /* 195/390 = 50% — тот же translateY(50%), что и desktop */
+    /* Якорь остаётся на низе страницы; ниже открывается уже сдвинутая половина. */
+    bottom: var(--wave-bleed-bottom);
   }
 }
 
@@ -169,7 +193,7 @@ a {
   .bg-watermark--hero {
     left: -8px;
     width: calc(100% + 16px);
-    top: 174px;
+    top: calc(174px + var(--wave-bleed-top, 0px));
     transform: translateY(-100%);
   }
 }
@@ -2529,7 +2553,8 @@ button.materials__featured:active {
 
   /*
     Figma bg_image_02/mobile/gradient (44:4871; was 31:4378): 343×175 over photo.
-    Photo y1732 → gradient y1800 → top +68px; linear white 0 → 0.4 @ 40%.
+    Photo y1732 → gradient y1800 → top +68px; linear white 0 → 0.52 @ 40%.
+    0.52: прежние 0.4 на 20% менее прозрачны (прозрачность 0.6 → 0.48), верхний край остаётся 0.
   */
   .about__bg::after {
     content: '';
@@ -2544,7 +2569,7 @@ button.materials__featured:active {
     background: linear-gradient(
       to bottom,
       rgba(255, 255, 255, 0) 0%,
-      rgba(255, 255, 255, 0.4) 40%
+      rgba(255, 255, 255, 0.52) 40%
     );
   }
 
@@ -2599,11 +2624,18 @@ button.materials__featured:active {
     box-sizing: border-box;
   }
 
-  /* Figma 17:4006: empty line between bio and invitation */
+  /* На строку (15px) выше, чем сдвиг в полвысоты блока (22px). */
+  .about__text > p:not(.about__right) {
+    margin-top: 7px;
+  }
+
+  /* Figma 17:4006: empty line between bio and invitation.
+     34px держат «Напишите мне» и кнопки на прежней высоте,
+     пока абзац выше на одну строку. */
   .about__text .about__right {
     text-align: center;
     font-weight: 600;
-    margin-top: 12px;
+    margin-top: 34px;
   }
 
   .about .btn-row,

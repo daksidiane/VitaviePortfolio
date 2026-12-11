@@ -514,6 +514,9 @@ function render() {
       </div>
 
       <div class="device-shade device-shade--top" aria-hidden="true"></div>
+      <div class="device-social" hidden aria-hidden="true">
+        ${renderSocialRow({ middle: 'telegram' })}
+      </div>
       <div class="device-shade device-shade--bottom" aria-hidden="true"></div>
       <div class="case-floater" id="case-floater" aria-hidden="true" hidden></div>
 
@@ -2593,7 +2596,15 @@ function updateFloater() {
 function updateDeviceShade() {
   const top = document.querySelector('.device-shade--top')
   const bottom = document.querySelector('.device-shade--bottom')
-  if (!top && !bottom) return
+  const social = document.querySelector('.device-social')
+  if (!top && !bottom && !social) return
+
+  const setSocial = (on) => {
+    if (!social) return
+    social.classList.toggle('is-visible', on)
+    social.hidden = !on
+    social.setAttribute('aria-hidden', String(!on))
+  }
 
   const mobile = window.matchMedia('(max-width: 900px)').matches
   if (!mobile) {
@@ -2601,6 +2612,7 @@ function updateDeviceShade() {
     bottom?.classList.remove('is-visible')
     top?.setAttribute('aria-hidden', 'true')
     bottom?.setAttribute('aria-hidden', 'true')
+    setSocial(false)
     return
   }
 
@@ -2608,6 +2620,7 @@ function updateDeviceShade() {
   const langGone = lang ? lang.getBoundingClientRect().bottom <= 0 : window.scrollY > 80
   top?.classList.toggle('is-visible', langGone)
   top?.setAttribute('aria-hidden', String(!langGone))
+  setSocial(langGone)
 
   const floaterOn = document.getElementById('case-floater')?.classList.contains('is-visible')
   bottom?.classList.toggle('is-visible', !!floaterOn)

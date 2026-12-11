@@ -2114,6 +2114,49 @@ button.materials__featured:active {
     display: block;
   }
 
+  .device-shade--top.is-visible {
+    height: calc(75px + env(safe-area-inset-top, 0px));
+  }
+
+  /* Ряд Max / Telegram / LinkedIn поверх шторки, ниже края сейфзоны. */
+  .device-social {
+    position: fixed;
+    z-index: 56;
+    left: 0;
+    right: 0;
+    top: 0;
+    box-sizing: border-box;
+    justify-content: center;
+    pointer-events: none;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+  }
+
+  .device-social.is-visible {
+    display: flex;
+  }
+
+  .device-social .btn-row {
+    pointer-events: auto;
+    width: 100%;
+    max-width: 343px;
+    margin: 0;
+    padding: 0;
+    gap: 16px;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .device-social .btn--md {
+    font-size: 16px;
+    padding: 8px 16px;
+    gap: 6px;
+    min-height: 0;
+    min-width: 0;
+  }
+
   .page {
     /* Figma Landing/Mobile: ~16px под Social Links до низа кадра */
     padding-bottom: 16px;

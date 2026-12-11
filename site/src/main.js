@@ -272,6 +272,54 @@ function renderCaseMaterials(group, active, { arrowSm = false } = {}) {
   return { featured, thumbs, thumbsBlock, thumbsScroll, links, gifChip }
 }
 
+const RU_VOWELS = new Set('аеёиоуыэюя')
+const RU_STICKY = new Set('йьъ')
+
+/** Перенос по слогам: одна гласная на слог, й/ь/ъ не отрываются, одну букву не оставляем. */
+function hyphenateRuWord(word) {
+  if (word.length < 4) return word
+  const lower = word.toLowerCase()
+  const vowels = []
+  for (let i = 0; i < lower.length; i++) {
+    if (RU_VOWELS.has(lower[i])) vowels.push(i)
+  }
+  if (vowels.length < 2) return word
+
+  const breaks = []
+  for (let v = 0; v < vowels.length - 1; v++) {
+    const right = vowels[v + 1]
+    let splitAt = right
+    if (right - vowels[v] > 1) {
+      splitAt = right - 1
+      if (RU_STICKY.has(lower[splitAt])) splitAt = right
+    }
+    if (splitAt < 2 || splitAt > word.length - 2) continue
+    if (RU_STICKY.has(lower[splitAt])) continue
+    breaks.push(splitAt)
+  }
+
+  const points = []
+  for (let i = 0; i < breaks.length; i++) {
+    const prev = points.length ? points[points.length - 1] : 0
+    const next = i + 1 < breaks.length ? breaks[i + 1] : word.length
+    if (breaks[i] - prev < 2 || next - breaks[i] < 2) continue
+    points.push(breaks[i])
+  }
+  if (!points.length) return word
+
+  let out = ''
+  let from = 0
+  for (const at of points) {
+    out += word.slice(from, at) + '\u00AD'
+    from = at
+  }
+  return out + word.slice(from)
+}
+
+function hyphenateRu(text) {
+  return String(text).replace(/[А-Яа-яЁё]+/g, hyphenateRuWord)
+}
+
 function renderTriad(active) {
   const items = [
     ['Проблема', active.problem],
@@ -284,7 +332,7 @@ function renderTriad(active) {
       ([label, text]) => `
       <div class="triad__card">
         <p class="triad__label">${label}</p>
-        <p class="triad__text">${text}</p>
+        <p class="triad__text">${hyphenateRu(text)}</p>
       </div>`,
     )
     .join('')
@@ -573,6 +621,7 @@ function render() {
         </main>
       </div>
       </div>
+      <div class="browser-chrome-cover browser-chrome-cover--bottom" aria-hidden="true"></div>
     </div>
     ${renderPopup()}
   `

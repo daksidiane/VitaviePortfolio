@@ -8,6 +8,9 @@
   --main-05: #1a2f35;
   --green-00: #c2d357;
   --white: #ffffff;
+  /* Кромка hero-bg.webp (бледная полоса у белого края). Фото лежит с opacity 0.3,
+     поэтому пластина — этот цвет, а не вода из середины кадра. */
+  --wave-edge: #e6fafd;
   /* semantic — роли из Figma Section 1 / Mode 2 (не Pink numbering guess) */
   --brand-text: var(--main-04); /* titles, body, case text, popup chrome, active bar */
   --accent: var(--main-00); /* TG·LI pills, gif-chip */
@@ -101,8 +104,8 @@ a {
   left: -2px;
   width: calc(100% + 4px);
   height: auto;
-  /* Figma Hero/Footer Background Section 1: opacity ~0.3 (вода) */
-  opacity: 0.3;
+  /* Без пластины: фото лежит на белом. Голубой --wave-edge только в «ушах»
+     за краем рисунка (мобильные крышки браузера), не под всей волной. */
   pointer-events: none;
   z-index: 0;
 }
@@ -112,6 +115,8 @@ a {
   height: auto;
   max-width: none;
   display: block;
+  /* Figma Hero/Footer Background Section 1: opacity ~0.3 (вода) */
+  opacity: 0.3;
   /* пропорции 1:1 из ассета; без object-fit crop */
   object-fit: contain;
 }
@@ -1475,6 +1480,13 @@ a {
 .triad__text {
   margin: 0;
   font-size: 23px;
+  /* Колонка уже длинного слова: иначе overflow:hidden карточки съедает правые 16px.
+     Слоги расставлены мягкими переносами; короткий дефис остаётся на верхней строке. */
+  min-width: 0;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+  hyphenate-character: "-";
+  -webkit-hyphenate-character: "-";
 }
 
 .materials {
@@ -2189,10 +2201,11 @@ button.materials__featured:active {
   }
 
   /*
-   * Telegram (iOS и Android) рисует вебвью ниже своей панели и не клипует
-   * прокрутку: контент просвечивает под кнопками браузера. position:fixed
-   * туда не достаёт, липкий фон — достаёт. В Safari и Chrome блок выше
-   * экрана и не виден.
+   * «Ухо» над верхней границей верхней волны: только полоса под панелью
+   * браузера, не под самим рисунком. Низ крышки совпадает с верхом страницы,
+   * где обрезана иллюстрация. В Safari и Chrome блок выше экрана и не виден.
+   * Telegram рисует вебвью ниже панели и не клипует прокрутку; position:fixed
+   * туда не достаёт, липкий фон — достаёт.
    */
   .browser-chrome-cover {
     position: sticky;
@@ -2201,7 +2214,23 @@ button.materials__featured:active {
     margin-top: -200px;
     z-index: 45;
     pointer-events: none;
-    background: #fff;
+    background: var(--wave-edge);
+  }
+
+  /*
+   * «Ухо» под нижней границей нижней волны. Блок прозрачный и стоит на низе
+   * страницы; цвет — тень вниз, за обрез рисунка. Тень не входит в прокрутку
+   * и не сдвигает волну футера.
+   */
+  .browser-chrome-cover--bottom {
+    position: absolute;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    margin: 0;
+    background: transparent;
+    box-shadow: 0 200px 0 0 var(--wave-edge);
   }
 
   /* Figma Landing/Mobile: нет sticky-шапки — поток: фото → имя → роль */

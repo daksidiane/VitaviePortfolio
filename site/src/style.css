@@ -2184,6 +2184,24 @@ button.materials__featured:active {
   .page {
     /* Figma Landing/Mobile: ~16px под Social Links до низа кадра */
     padding-bottom: 16px;
+    /* Не даёт отрицательному margin крышки схлопнуться и сдвинуть страницу. */
+    display: flow-root;
+  }
+
+  /*
+   * Telegram (iOS и Android) рисует вебвью ниже своей панели и не клипует
+   * прокрутку: контент просвечивает под кнопками браузера. position:fixed
+   * туда не достаёт, липкий фон — достаёт. В Safari и Chrome блок выше
+   * экрана и не виден.
+   */
+  .browser-chrome-cover {
+    position: sticky;
+    top: -200px;
+    height: 200px;
+    margin-top: -200px;
+    z-index: 45;
+    pointer-events: none;
+    background: #fff;
   }
 
   /* Figma Landing/Mobile: нет sticky-шапки — поток: фото → имя → роль */

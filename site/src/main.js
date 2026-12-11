@@ -504,6 +504,7 @@ function render() {
 
   app.innerHTML = `
     <div class="page">
+      <div class="browser-chrome-cover" aria-hidden="true"></div>
       <div class="page__paint" aria-hidden="true">
         <div class="bg-watermark bg-watermark--hero" data-parallax="0.25">
           <img src="${asset('/assets/hero-bg.webp')}" alt="" width="1024" height="1024" decoding="async" fetchpriority="low" />

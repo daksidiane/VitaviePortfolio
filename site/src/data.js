@@ -47,9 +47,9 @@ export const groups = [
         materials: 2,
         featured: 'image',
         gallery: [
-          { type: 'image', src: asset('/assets/cases/channels/featured.webp') },
           { type: 'image', src: asset('/assets/cases/channels/01.webp') },
           { type: 'image', src: asset('/assets/cases/channels/02.webp') },
+          { type: 'image', src: asset('/assets/cases/channels/featured.webp') },
         ],
         links: [],
       },

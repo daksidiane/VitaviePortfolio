@@ -550,10 +550,12 @@ function render() {
       <div class="browser-chrome-cover" aria-hidden="true"></div>
       <div class="page__paint" aria-hidden="true">
         <div class="bg-watermark bg-watermark--hero" data-parallax="0.25">
-          <img src="${asset('/assets/hero-bg.webp')}" alt="" width="1024" height="1024" decoding="async" fetchpriority="low" />
+          <img class="bg-watermark__img bg-watermark__img--light" src="${asset('/assets/hero-bg.webp')}" alt="" width="1024" height="1024" decoding="async" fetchpriority="low" />
+          <img class="bg-watermark__img bg-watermark__img--dark" src="${asset('/assets/hero-bg-dark.webp')}" alt="" width="1024" height="1024" decoding="async" fetchpriority="low" />
         </div>
         <div class="bg-watermark bg-watermark--footer">
-          <img src="${asset('/assets/hero-bg.webp')}" alt="" width="1024" height="1024" decoding="async" fetchpriority="low" />
+          <img class="bg-watermark__img bg-watermark__img--light" src="${asset('/assets/hero-bg.webp')}" alt="" width="1024" height="1024" decoding="async" fetchpriority="low" />
+          <img class="bg-watermark__img bg-watermark__img--dark" src="${asset('/assets/hero-bg-dark.webp')}" alt="" width="1024" height="1024" decoding="async" fetchpriority="low" />
         </div>
       </div>
 
@@ -576,7 +578,8 @@ function render() {
           <h2 class="section-title reveal" id="about">Обо мне</h2>
           <section class="about reveal" data-section="about">
             <div class="about__bg" data-parallax="0.2">
-              <img src="${asset('/assets/about-bg.webp')}" alt="Виктория Шелли" width="1154" height="1154" loading="lazy" decoding="async" />
+              <img class="about__photo about__photo--light" src="${asset('/assets/about-bg.webp')}" alt="Виктория Шелли" width="1154" height="1154" loading="lazy" decoding="async" />
+              <img class="about__photo about__photo--dark" src="${asset('/assets/about-bg-dark.webp')}" alt="" width="243" height="243" loading="lazy" decoding="async" />
             </div>
             <div class="about__content">
               <div class="about__text">
@@ -1983,15 +1986,9 @@ function openGroup(groupId) {
   if (!group) return
 
   state.openGroups.add(groupId)
-
-  const remembered = state.rememberedCases[groupId]
-  if (remembered && remembered.size) {
-    const first = [...remembered][0]
-    state.activeCase[groupId] = first
-  } else {
-    state.activeCase[groupId] = group.cases[0]?.id
-    state.rememberedCases[groupId] = new Set([group.cases[0]?.id].filter(Boolean))
-  }
+  const ids = group.cases.map((c) => c.id)
+  state.rememberedCases[groupId] = new Set(ids)
+  state.activeCase[groupId] = ids[0]
 
   syncOpenCards()
 }

@@ -127,6 +127,13 @@ a {
   display: none;
 }
 
+/* Dark theme is mobile-only. Desktop browsers must stay in light theme even if OS is dark. */
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  :root {
+    color-scheme: light;
+  }
+}
+
 .bg-watermark--hero {
   /*
    * Figma Hero Background 44:4617: y=-702, h=1284 → низ на 582px от верха.
@@ -3422,18 +3429,213 @@ button.materials__featured:active {
  * Без (hover:none)/(pointer:coarse): на широком touch-десктопе светлая вода
  * скрывалась, а десктоп трогать нельзя.
  */
-@media (max-width: 900px) and (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: dark) and (hover: none) and (pointer: coarse), (prefers-color-scheme: dark) and (max-width: 900px) and (pointer: coarse) {
   :root {
-    --wave-edge: #07131c;
+    color-scheme: dark;
+    --wave-edge: #04131E;
+    --brand-text: #D7F0FF;
+    --accent: #7FD3EA;
+    --accent-strong: #D7F0FF;
+    --bg-back: #133A4B;
+    --bg-card: #0A2230;
+    --bg-soft: #123241;
+    --bg-link: #123241;
+    --btn-accent: #4FB6D3;
+  }
+
+  html {
+    background: #04131E;
   }
 
   body {
-    background: #07131c;
+    background: #04131E;
+    color: var(--brand-text);
+  }
+
+  /* Top/bottom device shades (messengers row / floater area) ? dark glass instead of white */
+  .device-shade--top {
+    background: linear-gradient(
+      180deg,
+      #04131E 0%,
+      #04131E 60.35%,
+      rgba(4, 19, 30, 0) 100%
+    ) !important;
+  }
+
+  .device-shade--bottom {
+    background: linear-gradient(
+      0deg,
+      #04131E 0%,
+      #04131E 60.35%,
+      rgba(4, 19, 30, 0) 100%
+    ) !important;
   }
 
   .nav__name,
-  .nav.is-scrolled .nav__name {
-    color: #fff;
+  .nav.is-scrolled .nav__name,
+  .nav__role,
+  .hero-lead,
+  .section-title,
+  .about__text,
+  .about__text .about__right,
+  .case-card__title,
+  .case-card__desc,
+  .case-open__title,
+  .triad__card,
+  .case-summary__text,
+  .materials__label,
+  .certs__item,
+  .contacts-block__info,
+  .contacts-block__info a,
+  .case-acc__title,
+  .case-acc__desc,
+  .case-acc__header,
+  .case-acc__count,
+  .case-acc__chevron,
+  .case-card__action .btn--ghost {
+    color: #D7F0FF;
+  }
+
+  .hero-metrics__card {
+    background: #0B2432;
+    color: #D7F0FF;
+  }
+
+  .hero-metrics__card--experience,
+  .hero-metrics__card--fundraising,
+  .hero-metrics__card--efficiency {
+    background: #0B2432;
+  }
+
+  .btn--accent,
+  .nav__link--accent {
+    background-color: #4FB6D3;
+    background-image: linear-gradient(101deg, #64cbe8 6%, #4fb6d3 57%, #349dbb 96%);
+    box-shadow:
+      inset 0 0 2px 2px #4FB6D3,
+      inset -2px -4px 2px 0 #ffffff1f,
+      inset 2px 4px 2px 0 #ffffff33,
+      0 4px 4px #00000040;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+  }
+
+  .btn--accent:hover,
+  .btn--accent:focus-visible,
+  .nav__link--accent:hover,
+  .nav__link--accent:focus-visible {
+    box-shadow:
+      inset 0 0 2px 2px #4FB6D3,
+      inset -2px -4px 2px 0 #ffffff1f,
+      inset 2px 4px 2px 0 #ffffff33,
+      0 4px 4px #00000040;
+  }
+
+  .btn--green,
+  .btn--lg.btn--green,
+  .btn--green:hover,
+  .btn--green:focus-visible,
+  .btn--lg.btn--green:hover,
+  .btn--lg.btn--green:focus-visible,
+  .nav__link--green,
+  .nav__link--green:hover,
+  .nav__link--green:focus-visible {
+    background-color: #7d8c3e;
+    background-image: linear-gradient(101deg, #8f9f48 6%, #7d8c3e 57%, #6a7834 96%);
+    filter: none;
+    box-shadow:
+      inset 0 0 2px 2px #7d8c3e,
+      inset -2px -4px 2px 0 #ffffff14,
+      inset 2px 4px 2px 0 #ffffff22,
+      0 4px 4px #00000040;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+  }
+
+  .btn--green:active,
+  .btn--green.is-pressed,
+  .btn--lg.btn--green:active,
+  .btn--lg.btn--green.is-pressed,
+  .nav__link--green:active,
+  .nav__link--green.is-pressed {
+    filter: brightness(0.95);
+    box-shadow:
+      inset 0 0 2px 2px #7d8c3e,
+      inset -2px -4px 2px 0 #ffffff14,
+      inset 2px 4px 2px 0 #ffffff22;
+  }
+
+  .case-card:not(.is-open),
+  .case-card.is-open,
+  .case-acc {
+    background: #0A2230;
+    color: #D7F0FF;
+  }
+
+  .case-card:not(.is-open) .case-card__action .btn--ghost,
+  .case-floater__collapse {
+    background: #163C4D !important;
+    border-color: #163C4D !important;
+    color: #D7F0FF !important;
+    -webkit-text-fill-color: #D7F0FF !important;
+  }
+
+  .case-floater {
+    background: #0A2230;
+    color: #D7F0FF;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  }
+
+  .case-floater__title {
+    color: #D7F0FF;
+  }
+
+  .case-card__action .btn--ghost,
+  .case-card:not(.is-open) .case-card__action .btn--ghost {
+    background: #163C4D !important;
+    border-color: #163C4D !important;
+    color: #D7F0FF !important;
+    -webkit-text-fill-color: #D7F0FF !important;
+  }
+
+  .device-social .btn--accent,
+  .device-social .btn--green {
+    /* keep same gradients but ensure text stays white on iOS */
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+  }
+
+  .contacts-block__info a {
+    color: #D7F0FF;
+  }
+
+  .case-open__sidebar {
+    background: #123241;
+  }
+
+  .case-nav__item {
+    color: #D7F0FF;
+  }
+
+  .case-nav__item + .case-nav__item {
+    box-shadow: inset 0 2px 0 #0A2230;
+  }
+
+  .case-nav__item.is-active {
+    background-color: #0A2230;
+    color: #D7F0FF;
+  }
+
+  .case-nav__item.is-active::before {
+    background: #7FD3EA;
+  }
+
+  .triad__card,
+  .case-summary__text,
+  .materials__featured,
+  .materials__thumb {
+    background: #123241;
+    color: #D7F0FF;
   }
 
   .bg-watermark img.bg-watermark__img--light,
@@ -3443,6 +3645,7 @@ button.materials__featured:active {
 
   .bg-watermark img.bg-watermark__img--dark {
     display: block;
+    /* Water image itself is exported with alpha 0.6; keep CSS opacity at 1 to avoid double-dimming. */
     opacity: 1;
   }
 
@@ -3454,32 +3657,11 @@ button.materials__featured:active {
     display: none;
   }
 
-  .btn--green,
-  .btn--lg.btn--green,
-  .btn--green:hover,
-  .btn--green:focus-visible,
-  .btn--lg.btn--green:hover,
-  .btn--lg.btn--green:focus-visible {
-    background-color: #7d8c3e;
-    background-image: linear-gradient(101deg, #8f9f48 6%, #7d8c3e 57%, #6a7834 96%);
-    filter: none;
-    box-shadow:
-      inset 0 0 2px 2px #7d8c3e,
-      inset -2px -4px 2px 0 #ffffff14,
-      inset 2px 4px 2px 0 #ffffff22,
-      0 4px 4px #00000040;
+  .nav__photo-wrap {
+    background: #0A2230;
   }
 
-  .btn--green:active,
-  .btn--green.is-pressed,
-  .btn--lg.btn--green:active,
-  .btn--lg.btn--green.is-pressed {
-    filter: brightness(0.95);
-    box-shadow:
-      inset 0 0 2px 2px #7d8c3e,
-      inset -2px -4px 2px 0 #ffffff14,
-      inset 2px 4px 2px 0 #ffffff22;
-  }
+  /* Mobile popup/media viewer keeps its own dark treatment; no desktop changes needed. */
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -3473,13 +3473,9 @@ button.materials__featured:active {
 
   .nav__name,
   .nav.is-scrolled .nav__name,
-  .nav__role,
-  .hero-lead,
-  .section-title,
   .about__text,
   .about__text .about__right,
   .case-card__title,
-  .case-card__desc,
   .case-open__title,
   .triad__card,
   .case-summary__text,
@@ -3494,6 +3490,17 @@ button.materials__featured:active {
   .case-acc__chevron,
   .case-card__action .btn--ghost {
     color: #D7F0FF;
+  }
+
+  /* Как Ru/Fr (.lang-switch__btn → --btn-accent / #4FB6D3). */
+  .nav__role,
+  .hero-lead,
+  .section-title,
+  .case-card__desc,
+  .case-card:not(.is-open) .case-card__desc,
+  .hero-metrics__label,
+  .hero-metrics__note {
+    color: var(--btn-accent);
   }
 
   /*
@@ -3519,11 +3526,6 @@ button.materials__featured:active {
 
   .hero-metrics__value {
     color: #ffffff;
-  }
-
-  .hero-metrics__label,
-  .hero-metrics__note {
-    color: #D7F0FF;
   }
 
   .hero-metrics__note {

@@ -3496,15 +3496,35 @@ button.materials__featured:active {
     color: #D7F0FF;
   }
 
-  .hero-metrics__card {
+  /*
+   * Плашки метрик: мобильный MQ рисует светлые градиенты через :nth-child —
+   * они специфичнее одиночного .hero-metrics__card. Принудительно тёмный фон
+   * и светло-голубой текст (как раньше на Android).
+   */
+  .hero-metrics__card,
+  .hero-metrics__card:nth-child(1),
+  .hero-metrics__card:nth-child(2),
+  .hero-metrics__card:nth-child(3),
+  .hero-metrics__card:nth-child(4),
+  .hero-metrics__card--experience,
+  .hero-metrics__card--community,
+  .hero-metrics__card--efficiency,
+  .hero-metrics__card--fundraising {
+    --metric-shade: #0B2432;
+    --metric-note: #163C4D;
     background: #0B2432;
+    background-image: none;
     color: #D7F0FF;
   }
 
-  .hero-metrics__card--experience,
-  .hero-metrics__card--fundraising,
-  .hero-metrics__card--efficiency {
-    background: #0B2432;
+  .hero-metrics__value,
+  .hero-metrics__label,
+  .hero-metrics__note {
+    color: #D7F0FF;
+  }
+
+  .hero-metrics__note {
+    background: #163C4D;
   }
 
   .btn--accent,
@@ -3635,6 +3655,19 @@ button.materials__featured:active {
   .materials__featured,
   .materials__thumb {
     background: #123241;
+    color: #D7F0FF;
+  }
+
+  /* Мобильный open-case ставит background: var(--white) — перекрываем. */
+  .resource-link,
+  .case-card.is-open .resource-link {
+    background: #04131E;
+    border: 1px solid #ffffff;
+    color: #D7F0FF;
+  }
+
+  .resource-link__arrow,
+  .case-card.is-open .resource-link__arrow {
     color: #D7F0FF;
   }
 

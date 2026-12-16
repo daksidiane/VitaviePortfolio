@@ -53,7 +53,7 @@ export const groups = [
         links: [
           { label: 'Статьи: Instagram wisdomway.de', href: 'https://www.instagram.com/wisdomway.de' },
           { label: 'Канал НКО в Telegram', href: 'https://t.me/ya_kotoshef/478' },
-          { label: 'Канал НКО на «Дзен»', href: 'https://dzen.ru/we_work_for_future' },
+          { label: 'Канал НКО на Dzen.ru', href: 'https://dzen.ru/we_work_for_future' },
           {
             label: 'Статья LinkedIn',
             href: 'https://www.linkedin.com/pulse/je-cherche-un-marketeur-capable-de-me-faire-gagner-danilko-chelly-ifaef/',
@@ -178,7 +178,7 @@ export const groups = [
           },
         ],
         links: [
-          { label: 'Видео на Дзене', href: DZEN_VIDEO },
+          { label: 'Видео НКО на Dzen.ru', href: DZEN_VIDEO },
           { label: 'Видео на YouTube', href: YOUTUBE_VIDEO },
         ],
       },
@@ -197,7 +197,7 @@ export const groups = [
         gallery: [{ type: 'image', src: asset('/assets/cases/ai-ops/screen.webp') }],
         links: [
           {
-            label: 'Vitavie AI Suite',
+            label: 'Демо: Vitavie AI Suite',
             href: 'https://sites.google.com/view/vitavieaisuite?usp=sharing',
           },
         ],
@@ -208,7 +208,7 @@ export const groups = [
         summary: 'Веб-приложение: аналитика источников и контент-стратегия соцсетей.',
         links: [
           {
-            label: 'Демо приложения',
+            label: 'Демо: SMM AI-Аналитик',
             href: 'https://social-media-insight-ai-313102575548.europe-west2.run.app/',
           },
         ],
@@ -217,7 +217,7 @@ export const groups = [
         id: 'postmagic',
         title: 'Автопостинг в VK',
         summary: 'Приложение готовит посты и публикует их в VK по расписанию.',
-        links: [{ label: 'postmagic-ai.lovable.app', href: 'https://postmagic-ai.lovable.app/' }],
+        links: [{ label: 'Генератор постов и автопостинг ВК', href: 'https://postmagic-ai.lovable.app/' }],
       },
       {
         id: 'objection',
@@ -225,7 +225,7 @@ export const groups = [
         summary: 'Приложение разбирает отзывы и предлагает ответы на возражения.',
         links: [
           {
-            label: 'Демо ai objection handler',
+            label: 'Демо: Работа с возражениями',
             href: 'https://vitaviebeja-star.github.io/objection-ai/',
           },
         ],
@@ -379,7 +379,7 @@ export const groups = [
         gap: 'Не хватает: аналитические записки о маркетинге (академия… друзей), журнал, йога-студия.',
         links: [
           {
-            label: 'аналитические записки о рассылках',
+            label: 'Аналитика: рассылки',
             href: 'https://docs.google.com/document/d/1v3EXUfTUNErnBk_Ps8FV_Fo42y4xAxcu/edit?usp=sharing',
           },
         ],

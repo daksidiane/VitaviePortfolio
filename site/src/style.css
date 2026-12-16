@@ -3517,7 +3517,10 @@ button.materials__featured:active {
     color: #D7F0FF;
   }
 
-  .hero-metrics__value,
+  .hero-metrics__value {
+    color: #ffffff;
+  }
+
   .hero-metrics__label,
   .hero-metrics__note {
     color: #D7F0FF;
@@ -3658,11 +3661,11 @@ button.materials__featured:active {
     color: #D7F0FF;
   }
 
-  /* Мобильный open-case ставит background: var(--white) — перекрываем. */
+  /* Без заливки: только обводка на полтона темнее белого. */
   .resource-link,
   .case-card.is-open .resource-link {
-    background: #04131E;
-    border: 1px solid #ffffff;
+    background: transparent;
+    border: 1px solid #c8c8c8;
     color: #D7F0FF;
   }
 

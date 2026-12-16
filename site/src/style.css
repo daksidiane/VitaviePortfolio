@@ -1489,6 +1489,31 @@ a {
   -webkit-hyphenate-character: "-";
 }
 
+.case-summary__text {
+  margin: 0;
+  background: var(--bg-soft);
+  border-radius: 24px;
+  padding: 16px 20px;
+  font-size: 23px;
+  line-height: 1.35;
+  min-width: 0;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+  hyphenate-character: "-";
+  -webkit-hyphenate-character: "-";
+}
+
+.case-gap {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #ffd6d6;
+  color: #c41212;
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.35;
+}
+
 .materials {
   display: flex;
   flex-direction: column;
@@ -1583,7 +1608,7 @@ a {
   height: 151px;
 }
 
-/* >5 медиа: видно ~4.5 карточки + soft drag/wheel (как popup__strip--scroll) */
+/* ≥5 превью: видно ~4.5 карточки + soft drag/wheel (как popup__strip--scroll) */
 .materials__thumbs--scroll {
   display: flex;
   grid-template-columns: none;
@@ -2978,6 +3003,21 @@ button.materials__featured:active {
 
   .case-card.is-open .triad__text {
     font-size: 11px;
+  }
+
+  .case-card.is-open .case-summary__text {
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    letter-spacing: 0.15px;
+    line-height: 1.35;
+  }
+
+  .case-card.is-open .case-gap {
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    letter-spacing: 0.1px;
   }
 
   .case-card.is-open .materials {

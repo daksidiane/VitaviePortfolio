@@ -199,7 +199,7 @@ function renderCollapsedCard(group) {
 function renderCaseMaterials(group, active, { arrowSm = false } = {}) {
   const gallery = caseGallery(active)
   const materialCount = Math.max(0, gallery.length - 1)
-  const thumbsScroll = materialCount > 5
+  const thumbsScroll = materialCount >= 5
   const thumbs = gallery
     .slice(1)
     .map((item, i) => {
@@ -320,23 +320,16 @@ function hyphenateRu(text) {
   return String(text).replace(/[А-Яа-яЁё]+/g, hyphenateRuWord)
 }
 
-function renderTriad(active) {
-  const items = [
-    ['Проблема', active.problem],
-    ['сделано', active.done],
-    ['результат', active.result],
-  ].filter(([, text]) => String(text || '').trim())
-  if (!items.length) return ''
-  const cards = items
-    .map(
-      ([label, text]) => `
-      <div class="triad__card">
-        <p class="triad__label">${label}</p>
-        <p class="triad__text">${hyphenateRu(text)}</p>
-      </div>`,
-    )
-    .join('')
-  return `<div class="triad" data-cols="${items.length}">${cards}</div>`
+function renderSummary(active) {
+  const text = String(active.summary || '').trim()
+  if (!text) return ''
+  return `<div class="case-summary"><p class="case-summary__text">${hyphenateRu(text)}</p></div>`
+}
+
+function renderCaseGap(active) {
+  const text = String(active.gap || '').trim()
+  if (!text) return ''
+  return `<p class="case-gap">${hyphenateRu(text)}</p>`
 }
 
 function renderGroupFooter(group) {
@@ -364,7 +357,8 @@ function renderOpenInnerMobile(group) {
         })
         body = `
           <div class="case-acc__body">
-            ${renderTriad(c)}
+            ${renderSummary(c)}
+            ${renderCaseGap(c)}
             <div class="materials">
               ${featured}
               ${thumbsBlock}
@@ -422,7 +416,8 @@ function renderOpenInnerDesktop(group) {
     </div>
     <div class="case-open__content">
       <h4 class="case-open__title">${active.title}</h4>
-      ${renderTriad(active)}
+      ${renderSummary(active)}
+      ${renderCaseGap(active)}
       <div class="materials">
         <p class="materials__label">Материалы</p>
         ${featured}

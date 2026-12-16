@@ -1,4 +1,4 @@
-/** Тексты этапа 8 — по materials/конспект-заказчика.md */
+/** Тексты этапа 8 — materials/конспект-заказчика-2.md */
 
 import { asset } from './asset.js'
 
@@ -22,30 +22,48 @@ export const linkedinHref = 'https://www.linkedin.com/in/viktoria-danilko-chelly
 /** Max — отдельный контакт, не подменяет телефон +7 (920) */
 export const maxHref = 'https://max.ru/u/f9LHodD0cOJc3pmnCV8Ph3SkyBorT56XPy5UJY63F3p-bl9V48NVm6-hlUk'
 
+const DZEN_VIDEO = 'https://dzen.ru/video/watch/6b08274804559e3fa7f18c85?share_to=link'
+const YOUTUBE_VIDEO = 'https://youtu.be/0l-SrJ7KYbc'
+
 /**
  * gallery[0] = featured; остальное = thumbs.
  * type: image | video; у video — poster для превью thumbs/popup.
- * materials = gallery.length - 1 (если gallery задана); без gallery — 0 (без stub-плит).
- * Кейсы без локальной gallery остаются видимыми (триада + ссылки); пустая зона медиа OK.
+ * summary — одна карточка вместо тройки, до 100 символов.
+ * gap — красное напоминание заказчику о недостающих материалах.
  * links.href — живые URL для гостя (без `#`-заглушек).
- * Пустые problem / done / result не рисуются.
  */
 export const groups = [
   {
     id: 'social',
     title: 'Контент и присутствие в соцсетях',
     body: 'Создание контента и развитие коммуникации с аудиторией.',
-    /* Figma image_cases Property 1=Content_and_brands */
     image: asset('/assets/image_cases/social.webp'),
     cases: [
       {
-        id: 'channels',
-        title: 'Ведение каналов и соцсетей',
-        problem: 'Подготовка контента для 5 каналов занимала 6 рабочих дней.',
-        done: 'Систематизировала подготовку контента и ведение групп.',
-        result: 'Подготовка контента для 5 каналов за 3 дня вместо 6.',
-        materials: 2,
-        featured: 'image',
+        id: 'copywriting',
+        title: 'Копирайтинг',
+        summary: 'Статьи и посты: экспертные темы простым языком для соцсетей и рассылок.',
+        gallery: [
+          { type: 'image', src: asset('/assets/cases/social-fund/featured.webp') },
+          { type: 'image', src: asset('/assets/cases/social-fund/01.webp') },
+          { type: 'image', src: asset('/assets/cases/social-fund/02.webp') },
+          { type: 'image', src: asset('/assets/cases/social-fund/03.webp') },
+          { type: 'image', src: asset('/assets/cases/social-fund/04.webp') },
+        ],
+        links: [
+          { label: 'Статьи: Instagram wisdomway.de', href: 'https://www.instagram.com/wisdomway.de' },
+          { label: 'Канал НКО в Telegram', href: 'https://t.me/ya_kotoshef/478' },
+          { label: 'Канал НКО на «Дзен»', href: 'https://dzen.ru/we_work_for_future' },
+          {
+            label: 'Статья LinkedIn',
+            href: 'https://www.linkedin.com/pulse/je-cherche-un-marketeur-capable-de-me-faire-gagner-danilko-chelly-ifaef/',
+          },
+        ],
+      },
+      {
+        id: 'study-groups',
+        title: 'Ведение учебных групп',
+        summary: 'Расписание, задания и ответы: учебная группа ведётся регулярно.',
         gallery: [
           { type: 'image', src: asset('/assets/cases/channels/01.webp') },
           { type: 'image', src: asset('/assets/cases/channels/02.webp') },
@@ -54,107 +72,75 @@ export const groups = [
         links: [],
       },
       {
-        id: 'copywriting',
-        title: 'Копирайтинг',
-        problem: 'Экспертные темы требовали адаптации для широкой аудитории.',
-        done: 'Писала статьи и посты, создавала инфографику.',
-        result: 'Экспертные знания доступны неспециалистам.',
-        materials: 7,
-        featured: 'image',
+        id: 'product-visuals',
+        title: 'Рекламные визуалы продукта',
+        summary: 'Рекламные макеты продукта для разных площадок.',
         gallery: [
+          { type: 'image', src: asset('/assets/cases/flav/01.webp') },
+          { type: 'image', src: asset('/assets/cases/flav/02.webp') },
+        ],
+        links: [],
+      },
+      {
+        id: 'publication-visuals',
+        title: 'Визуалы для публикаций',
+        summary: 'Иллюстрации и обложки для постов, статей и соцсетей.',
+        gallery: [
+          { type: 'image', src: asset('/assets/cases/publication-visuals/01.webp') },
+          { type: 'image', src: asset('/assets/cases/publication-visuals/02.webp') },
+          { type: 'image', src: asset('/assets/cases/publication-visuals/03.webp') },
+          { type: 'image', src: asset('/assets/cases/publication-visuals/04.webp') },
+          { type: 'image', src: asset('/assets/cases/publication-visuals/05.webp') },
+          { type: 'image', src: asset('/assets/cases/publication-visuals/06.webp') },
+          { type: 'image', src: asset('/assets/cases/publication-visuals/07.webp') },
+          { type: 'image', src: asset('/assets/cases/publication-visuals/08.webp') },
+          { type: 'image', src: asset('/assets/cases/publication-visuals/09.webp') },
+          { type: 'image', src: asset('/assets/cases/publication-visuals/10.webp') },
           { type: 'image', src: asset('/assets/cases/linkedin/featured.webp') },
           { type: 'image', src: asset('/assets/cases/linkedin/02.webp') },
           { type: 'image', src: asset('/assets/cases/linkedin/03.webp') },
-          { type: 'image', src: asset('/assets/cases/social-fund/featured.webp') },
-          { type: 'image', src: asset('/assets/cases/social-fund/01.webp') },
-          { type: 'image', src: asset('/assets/cases/social-fund/02.webp') },
-          { type: 'image', src: asset('/assets/cases/social-fund/03.webp') },
-          { type: 'image', src: asset('/assets/cases/social-fund/04.webp') },
-        ],
-        links: [
-          { label: 'Instagram wisdomway.de', href: 'https://www.instagram.com/wisdomway.de' },
-          {
-            label: 'Статья LinkedIn',
-            href: 'https://www.linkedin.com/pulse/lautomatisation-plut%C3%B4t-que-les-prompts-complexes-lia-%C3%A0-viktoria-g1rje',
-          },
-          { label: 'Отчёт for-future.ru', href: 'https://for-future.ru/report-26' },
-          { label: 'Пост VK', href: 'https://vk.ru/wall-83276920_1366' },
-        ],
-      },
-      {
-        id: 'flav',
-        title: 'Flav Art — визуалы продукта',
-        problem: 'Без рекламных материалов возможности продвижения продукции были ограничены.',
-        done: 'Разработала рекламные материалы для разных площадок.',
-        result: 'У бренда есть визуальный контент для продвижения продукции.',
-        materials: 4,
-        featured: 'video',
-        gallery: [
-          {
-            type: 'video',
-            src: asset('/assets/cases/flav/featured.mp4'),
-            poster: asset('/assets/cases/flav/featured-poster.webp'),
-          },
-          { type: 'image', src: asset('/assets/cases/flav/01.webp') },
-          { type: 'image', src: asset('/assets/cases/flav/02.webp') },
-          {
-            type: 'video',
-            src: asset('/assets/cases/flav/03.mp4'),
-            poster: asset('/assets/cases/flav/03-poster.webp'),
-          },
-          {
-            type: 'video',
-            src: asset('/assets/cases/flav/04.mp4'),
-            poster: asset('/assets/cases/flav/04-poster.webp'),
-          },
         ],
         links: [],
       },
       {
-        id: 'avatar-video',
-        title: 'Бот-примерка одежды',
-        problem: 'При генерации новых образов было сложно сохранять внешность аватара.',
-        done: 'Разработала бота для смены одежды на фотографии.',
-        result: 'Аватар сохраняет внешность и детали одежды в разных образах.',
-        materials: 6,
-        featured: 'image',
-        gallery: [
-          { type: 'image', src: asset('/assets/cases/avatar-video/featured.webp') },
-          { type: 'image', src: asset('/assets/cases/avatar-video/01.webp') },
-          { type: 'image', src: asset('/assets/cases/avatar-video/02.webp') },
-          { type: 'image', src: asset('/assets/cases/avatar-video/03.webp') },
-          { type: 'image', src: asset('/assets/cases/avatar-video/04.webp') },
-          { type: 'image', src: asset('/assets/cases/avatar-video/05.webp') },
-          { type: 'image', src: asset('/assets/cases/avatar-video/06.webp') },
-        ],
-        links: [],
-      },
-      {
-        id: 'reels',
-        title: 'Рилс на Google Flow',
-        problem: 'Производство видео зависело от доступности спикера.',
-        done: 'Создала видеоролик с AI-аватаром в Google Flow.',
-        result: 'Видео для рекламы и презентаций без съёмки спикера.',
-        materials: 0,
-        featured: 'video',
+        id: 'avatars',
+        title: 'Аватары для видео и соцсетей',
+        summary: 'AI-аватары для роликов и соцсетей без съёмки спикера.',
         gallery: [
           {
             type: 'video',
-            src: asset('/assets/cases/reels/featured.mp4'),
-            poster: asset('/assets/cases/reels/featured-poster.webp'),
+            src: asset('/assets/cases/avatars/essaie.mp4'),
+            poster: asset('/assets/cases/avatars/essaie-poster.webp'),
           },
+          { type: 'image', src: asset('/assets/cases/avatars/01.webp') },
+          { type: 'image', src: asset('/assets/cases/avatars/02.webp') },
+          { type: 'image', src: asset('/assets/cases/avatars/03.webp') },
+          { type: 'image', src: asset('/assets/cases/avatars/04.webp') },
+          { type: 'image', src: asset('/assets/cases/avatars/05.webp') },
+          { type: 'image', src: asset('/assets/cases/avatars/06.webp') },
         ],
         links: [],
       },
       {
-        id: 'ai-shorts',
-        title: 'Короткие AI-ролики',
-        problem: 'Анимация усложняла самостоятельное производство контента.',
-        done: 'Создала серию анимированных роликов с помощью ИИ.',
-        result: 'Возможность самостоятельно создавать анимированный контент.',
-        materials: 3,
-        featured: 'video',
+        id: 'motion',
+        title: 'Видео и моушен',
+        summary: 'Короткие ролики и моушен для соцсетей, рекламы и презентаций.',
         gallery: [
+          {
+            type: 'video',
+            src: asset('/assets/cases/motion/01.mp4'),
+            poster: asset('/assets/cases/motion/01-poster.webp'),
+          },
+          {
+            type: 'video',
+            src: asset('/assets/cases/motion/02.mp4'),
+            poster: asset('/assets/cases/motion/02-poster.webp'),
+          },
+          {
+            type: 'video',
+            src: asset('/assets/cases/motion/03.mp4'),
+            poster: asset('/assets/cases/motion/03-poster.webp'),
+          },
           {
             type: 'video',
             src: asset('/assets/cases/ai-shorts/featured.mp4'),
@@ -170,9 +156,31 @@ export const groups = [
             src: asset('/assets/cases/ai-shorts/02.mp4'),
             poster: asset('/assets/cases/ai-shorts/02-poster.webp'),
           },
-          { type: 'image', src: asset('/assets/cases/ai-shorts/03.webp') },
+          {
+            type: 'video',
+            src: asset('/assets/cases/flav/featured.mp4'),
+            poster: asset('/assets/cases/flav/featured-poster.webp'),
+          },
+          {
+            type: 'video',
+            src: asset('/assets/cases/flav/03.mp4'),
+            poster: asset('/assets/cases/flav/03-poster.webp'),
+          },
+          {
+            type: 'video',
+            src: asset('/assets/cases/flav/04.mp4'),
+            poster: asset('/assets/cases/flav/04-poster.webp'),
+          },
+          {
+            type: 'video',
+            src: asset('/assets/cases/reels/featured.mp4'),
+            poster: asset('/assets/cases/reels/featured-poster.webp'),
+          },
         ],
-        links: [],
+        links: [
+          { label: 'Видео на Дзене', href: DZEN_VIDEO },
+          { label: 'Видео на YouTube', href: YOUTUBE_VIDEO },
+        ],
       },
     ],
   },
@@ -180,40 +188,24 @@ export const groups = [
     id: 'ai',
     title: 'AI-системы для маркетинга',
     body: 'Разработка ИИ-инструментов для автоматизации маркетинговых задач и сокращения трудозатрат.',
-    /* Figma image_cases Property 1=AI_systems */
     image: asset('/assets/image_cases/ai.webp'),
     cases: [
       {
         id: 'ai-ops',
-        title: 'Аналитика рекламных компаний',
-        problem: 'Анализ рекламных метрик занимал много времени.',
-        done: 'Автоматизировала анализ метрик и подготовку рекомендаций.',
-        result: 'Расчётный эффект: экономия времени до 90% и рост ROI до 40%.',
-        materials: 0,
-        featured: 'video',
-        gallery: [
-          {
-            type: 'video',
-            src: asset('/assets/cases/ai-ops/featured.mp4'),
-            poster: asset('/assets/cases/ai-ops/featured-poster.webp'),
-          },
-        ],
+        title: 'Аналитика рекламных кампаний',
+        summary: 'Приложение считает метрики рекламы и готовит рекомендации.',
+        gallery: [{ type: 'image', src: asset('/assets/cases/ai-ops/screen.webp') }],
         links: [
           {
             label: 'Vitavie AI Suite',
             href: 'https://sites.google.com/view/vitavieaisuite?usp=sharing',
           },
-          { label: 'Видео на YouTube', href: 'https://youtu.be/0l-SrJ7KYbc' },
         ],
       },
       {
         id: 'insight',
         title: 'Аналитика и контент стратегия',
-        problem: 'Ручная аналитика замедляла разработку контент-стратегии.',
-        done: 'Автоматизировала анализ источников, расчёт метрик и поиск инсайтов.',
-        result: 'Экономия до 90% времени на аналитику и стратегию.',
-        materials: 0,
-        featured: 'image',
+        summary: 'Веб-приложение: аналитика источников и контент-стратегия соцсетей.',
         links: [
           {
             label: 'Демо приложения',
@@ -224,21 +216,13 @@ export const groups = [
       {
         id: 'postmagic',
         title: 'Автопостинг в VK',
-        problem: 'Каждый пост приходилось готовить и публиковать вручную.',
-        done: 'Автоматизировала создание постов и публикацию по расписанию.',
-        result: 'Экономия 80% времени на подготовку и публикацию.',
-        materials: 0,
-        featured: 'image',
+        summary: 'Приложение готовит посты и публикует их в VK по расписанию.',
         links: [{ label: 'postmagic-ai.lovable.app', href: 'https://postmagic-ai.lovable.app/' }],
       },
       {
         id: 'objection',
         title: 'Работа с возражениями',
-        problem: 'Индивидуальная отработка возражений занимала много времени.',
-        done: 'Автоматизировала анализ возражений и подбор аргументов.',
-        result: 'Персонализированные ответы формируются автоматически.',
-        materials: 0,
-        featured: 'image',
+        summary: 'Приложение разбирает отзывы и предлагает ответы на возражения.',
         links: [
           {
             label: 'Демо ai objection handler',
@@ -249,15 +233,26 @@ export const groups = [
       {
         id: 'bots-skills',
         title: 'Боты и скилы для маркетинга',
-        problem: 'Маркетинговые задачи требовали работы в разных ИИ-сервисах.',
-        done: 'Создала специализированных ботов на единой платформе.',
-        result: 'Контент создаётся без переключения между сервисами.',
-        materials: 2,
-        featured: 'image',
+        summary: 'Боты на одной платформе: контент, визуалы и тексты в одном чате.',
         gallery: [
           { type: 'image', src: asset('/assets/cases/email/01.webp') },
           { type: 'image', src: asset('/assets/cases/linkedin/04.webp') },
           { type: 'image', src: asset('/assets/cases/copywriting/bot-01.webp') },
+          { type: 'image', src: asset('/assets/cases/bots-skills/04.webp') },
+          { type: 'image', src: asset('/assets/cases/avatar-video/06.webp') },
+        ],
+        links: [],
+      },
+      {
+        id: 'reports-rag',
+        title: 'Создание отчетов и RAG системы',
+        summary: 'Отчёты и RAG-система: ответы по своим материалам без ручной сборки.',
+        gallery: [
+          { type: 'image', src: asset('/assets/cases/reports-rag/01.webp') },
+          { type: 'image', src: asset('/assets/cases/reports-rag/02.webp') },
+          { type: 'image', src: asset('/assets/cases/reports-rag/03.webp') },
+          { type: 'image', src: asset('/assets/cases/reports-rag/04.webp') },
+          { type: 'image', src: asset('/assets/cases/reports-rag/05.webp') },
         ],
         links: [],
       },
@@ -267,55 +262,12 @@ export const groups = [
     id: 'fundraising',
     title: 'Оформление заявок на гранты и субсидии для бизнеса и НКО',
     body: 'Привлечение финансирования, сотрудничество с бизнесом и коммуникация с донорами.',
-    /* Figma Case Image 106:650 */
     image: asset('/assets/image_cases/fundraising.webp'),
     cases: [
       {
-        id: 'email',
-        title: 'Стратегия email-рассылок',
-        problem: 'У НКО не было единого плана работы с донорами по email.',
-        done: 'Разработала и внедрила стратегию рассылок.',
-        result: 'НКО системно взаимодействует с донорами через email.',
-        materials: 0,
-        featured: 'image',
-        links: [
-          {
-            label: 'Аналитическая записка (образец)',
-            href: 'https://docs.google.com/document/d/1v3EXUfTUNErnBk_Ps8FV_Fo42y4xAxcu/edit?usp=sharing',
-          },
-        ],
-      },
-      {
-        id: 'b2b',
-        title: 'B2B для бизнес-партнёров',
-        problem: 'Бизнесу была непонятна ценность партнёрства с НКО.',
-        done: 'Разработала партнёрское предложение и презентацию.',
-        result: 'У НКО есть новые бизнес-партнёры.',
-        materials: 1,
-        featured: 'video',
-        gallery: [
-          {
-            type: 'video',
-            src: asset('/assets/cases/b2b/featured.mp4'),
-            poster: asset('/assets/cases/b2b/featured-poster.webp'),
-          },
-          { type: 'image', src: asset('/assets/cases/b2b/01.webp') },
-        ],
-        links: [
-          {
-            label: 'Видео на Дзене',
-            href: 'https://dzen.ru/video/watch/6b08274804559e3fa7f18c85?share_to=link',
-          },
-        ],
-      },
-      {
-        id: 'grant-applications',
-        title: 'Подготовка грантовых заявок',
-        problem: 'Собственных средств организаций не хватало для реализации проектов.',
-        done: 'Разрабатывала концепции, бюджеты и заявки на финансирование.',
-        result: 'Более 44 млн ₽ финансирования проектов.',
-        materials: 0,
-        featured: 'image',
+        id: 'grant-portfolio',
+        title: 'Грант-портфолио',
+        summary: 'Концепции, бюджеты и заявки: портфолио привлечённого финансирования.',
         gallery: [{ type: 'image', src: asset('/assets/cases/grant-applications/featured.webp') }],
         links: [
           {
@@ -325,83 +277,119 @@ export const groups = [
         ],
       },
       {
-        id: 'grant-digest',
-        title: 'Дайджест конкурсов и грантов',
-        problem: 'НКО и бизнес поздно узнавали о грантах и конкурсах.',
-        done: 'Автоматизировала мониторинг программ финансирования.',
-        result: 'Подходящие программы доступны без ручного поиска.',
-        materials: 0,
-        featured: 'image',
-        gallery: [{ type: 'image', src: asset('/assets/cases/grant-digest/featured.webp') }],
-        links: [],
-      },
-      {
-        id: 'crowdfunding',
-        title: 'Краудфандинг',
-        problem: 'Проекты НКО конкурировали за внимание доноров с другими благотворительными инициативами.',
-        done: 'Готовила контент для сборов на Planeta.ru, «Участие» и других площадках.',
-        result: 'Проекты представлены на специализированных площадках с собственной аудиторией.',
-        materials: 0,
-        featured: 'image',
+        id: 'project-dev',
+        title: 'Разработка проектов',
+        summary: 'Разработка проектов для НКО: от идеи до оформленного описания.',
+        gap: 'Не хватает: разработка проектов на русском и французском — ссылки на Google Docs.',
         links: [
           {
-            label: 'Статья: сборы на крауд-платформах',
+            label: 'Проект: Хвостатые истории',
+            href: 'https://docs.google.com/document/d/1iFnZYbwEcMgTCVZqCZF9Pv0J1movAL1-Ut5CSHgFy18/edit?tab=t.0#heading=h.bnbpyt4itv7r',
+          },
+        ],
+      },
+      {
+        id: 'invest',
+        title: 'Поиск инвестиций и краудфандинг',
+        summary: 'Сборы и поиск инвестиций: кампании на крауд-платформах и у партнёров.',
+        links: [
+          {
+            label: 'Сбор на Prodobro.ru',
             href: 'https://prodobro.ru/projects/pozabotimsya-o-bezdomnih-jivotnih',
           },
-          { label: 'RWB', href: 'https://esg.rwb.ru/charity/162' },
-          {
-            label: 'Сделай',
-            href: 'https://sdelai.org/listing/224-spasennye-zhizni-na-novom-meste-pomozhem-koman-1794851505606',
-          },
+          { label: 'Сбор на Planeta.ru', href: 'https://planeta.ru/campaigns/233378' },
+          { label: 'Видео НКО на Dzen.ru', href: DZEN_VIDEO },
+          { label: 'Видео на YouTube', href: YOUTUBE_VIDEO },
         ],
       },
     ],
   },
   {
     id: 'sites',
-    title: 'Сайты и цифровая упаковка',
+    title: 'Сайты и лендинги',
     body: 'Создание и развитие сайтов с учётом потребностей аудитории и целей организации.',
-    /* Figma image_cases Property 1=Sites */
     image: asset('/assets/image_cases/sites.webp'),
     cases: [
       {
         id: 'for-future',
-        title: 'Ведение for-future.ru',
-        problem: 'Без регулярных обновлений посетители могли пропустить информацию о проектах.',
-        done: 'Оформляла и наполняла разделы сайта НКО.',
-        result: 'Около 60 оформленных разделов и подразделов сайта.',
-        materials: 0,
-        featured: 'image',
+        title: 'Ведение сайта',
+        summary: 'Регулярное наполнение и оформление разделов сайта организации.',
+        links: [{ label: 'Сайт НКО', href: 'https://for-future.ru/yellow' }],
+      },
+      {
+        id: 'flkn',
+        title: 'Ребрендинг сайта компании',
+        summary: 'Исследование аудитории, тексты и путь пользователя на сайте.',
+        links: [{ label: 'Сайт flkn.ru', href: 'https://flkn.ru/' }],
+      },
+      {
+        id: 'tilda',
+        title: 'Создание сайтов-визиток',
+        summary: 'Сайты-визитки на конструкторе: от структуры до публикации.',
         links: [
-          { label: 'for-future.ru/yellow', href: 'https://for-future.ru/yellow' },
+          { label: 'Сайт LOUX Bali', href: 'https://viktoria-cv.tilda.ws/' },
+          { label: 'Сайт Фитнес ПРОФИ', href: 'https://viktoria-cv.tilda.ws/fitnessprofi' },
+          {
+            label: 'Сайт ИИ консалтинг',
+            href: 'https://vitaviebeja-star.github.io/vitavie-ai-consulting/',
+          },
+        ],
+      },
+      {
+        id: 'landings',
+        title: 'Оформление лендингов',
+        summary: 'Лендинги под запуск: учебные программы и разовые акции.',
+        links: [
+          {
+            label: 'Сайт VitaVie обучение',
+            href: 'https://sunday-sprint-ai-sb67vhk.gamma.site/',
+          },
           {
             label: 'Анонс: Кофе во благо',
             href: 'https://sites.google.com/view/coffevoblago/full-page-embed',
           },
         ],
       },
+    ],
+  },
+  {
+    id: 'strategy',
+    title: 'Маркетинговые стратегии и аналитики',
+    body: 'Стратегии, аналитика и контент-планы. Посты оформлены так, чтобы их было удобно подключать к Make и n8n.',
+    image: asset('/assets/image_cases/strategy.webp'),
+    cases: [
       {
-        id: 'flkn',
-        title: 'Ребрендинг flkn.ru',
-        problem: 'Без понятного пути к подписке и пожертвованию НКО рисковала терять потенциальных сторонников.',
-        done: 'Исследовала ЦА, разработала тексты и путь пользователя.',
-        result: 'Сайт направляет посетителей к подписке и пожертвованию.',
-        materials: 0,
-        featured: 'image',
-        links: [{ label: 'flkn.ru', href: 'https://flkn.ru/' }],
+        id: 'auto-collect',
+        title: 'Авто-сбор информации',
+        summary: 'Автоматический сбор грантов и конкурсов для НКО и бизнеса.',
+        gallery: [
+          { type: 'image', src: asset('/assets/cases/auto-collect/02.webp') },
+          { type: 'image', src: asset('/assets/cases/auto-collect/01.webp') },
+          { type: 'image', src: asset('/assets/cases/auto-collect/03.webp') },
+          { type: 'image', src: asset('/assets/cases/auto-collect/04.webp') },
+          { type: 'image', src: asset('/assets/cases/auto-collect/05.webp') },
+          { type: 'image', src: asset('/assets/cases/auto-collect/06.webp') },
+        ],
+        links: [],
       },
       {
-        id: 'tilda',
-        title: 'Прототипы на Tilda',
-        problem: 'Привлечение разработчиков увеличивало стоимость создания сайтов.',
-        done: 'Самостоятельно создала сайты на Tilda.',
-        result: 'Сайт без написания кода создается за 4 часа.',
-        materials: 0,
-        featured: 'image',
+        id: 'briefs',
+        title: 'Аналитические записки',
+        summary: 'Аналитические записки по рассылкам, маркетингу и аудитории.',
+        gap: 'Не хватает: аналитические записки о маркетинге (академия… друзей), журнал, йога-студия.',
         links: [
-          { label: 'Tilda CV', href: 'https://viktoria-cv.tilda.ws/' },
-          { label: 'Tilda fitnessprofi', href: 'https://viktoria-cv.tilda.ws/fitnessprofi' },
+          {
+            label: 'аналитические записки о рассылках',
+            href: 'https://docs.google.com/document/d/1v3EXUfTUNErnBk_Ps8FV_Fo42y4xAxcu/edit?usp=sharing',
+          },
         ],
+      },
+      {
+        id: 'content-plans',
+        title: 'Контент-планы',
+        summary: 'Контент-планы, посты и рассылки, готовые к подключению в Make и n8n.',
+        gap: 'Не хватает: контент-планы, посты и рассылки — ссылки на Google Docs.',
+        links: [],
       },
     ],
   },
@@ -426,8 +414,8 @@ export const copy = {
     },
     {
       id: 'efficiency',
-      value: 'В 2 раза',
-      label: 'Сокращены затраты времени на производство контента',
+      value: 'До 90%',
+      label: 'Экономия времени на аналитику и контент-стратегию',
       art: '/assets/metrics/speed.png',
     },
     {
@@ -440,8 +428,7 @@ export const copy = {
   ],
   aboutLeft:
     '13 лет в образовании и НКО. Разрабатываю маркетинговые стратегии и грантовые заявки, веду соцсети, рассылки и учебные группы, автоматизирую задачи с помощью ИИ.',
-  aboutRight:
-    'Напишите мне - уверена, что могу быть полезна вашей команде!',
+  aboutRight: 'Напишите мне - уверена, что могу быть полезна вашей команде!',
   phone: '+7 (920) 215 62 21',
   email: 'viktoriachelly@gmail.com',
   nav: [

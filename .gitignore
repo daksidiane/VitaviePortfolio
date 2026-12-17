@@ -19,5 +19,14 @@ Thumbs.db
 
 # Editor / IDE
 .idea/
+.cursor/
 *.swp
 *.swo
+
+# Working notes, drafts, source materials, helper scripts (local only)
+/materials/
+/wireframes/
+/ПЛАН.md
+/ЛОГ.md
+/package.json
+/site/scripts/

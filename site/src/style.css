@@ -86,7 +86,7 @@ a {
   position: relative;
   /* НЕ overflow:clip здесь — иначе обрезаются фото+полка, свисающие из sticky-nav */
   overflow: visible;
-  padding-bottom: 64px;
+  padding-bottom: 16px;
 }
 
 /* Клип watermark’ов (hero сверху / footer снизу), без обрезки nav-фото */
@@ -635,9 +635,20 @@ a {
   display: none;
 }
 
+/* Верхний блок хедера (плашки метрик) — без 75% усадки на десктопе, как и навбар */
+.hero-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 156px var(--page-pad) 0;
+}
+
 /*
- * HD/UHD@200%: усадка только блока main (nav целиком без transform — иначе ломается sticky).
- * transform не уменьшает layout-высоту: слот получает видимую высоту из JS и прячет хвост.
+ * Desktop: усадка до 75% только основного блока .main (nav и плашки .hero-top остаются 100%).
+ * transform не уменьшает layout-высоту: слот получает точную видимую высоту из JS и прячет хвост.
  */
 .page__scale-slot {
   position: relative;
@@ -663,11 +674,7 @@ a {
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  /*
-   * Фото в nav без scale; padding внутри .page__scale--main тоже сжимается.
-   * Делим на --site-scale → визуально снова ~160px под свисающее фото.
-   */
-  padding: calc(160px / var(--site-scale)) var(--page-pad) 12px;
+  padding: 0 var(--page-pad) 4px;
   width: 100%;
 }
 
@@ -1948,14 +1955,15 @@ button.materials__featured:active {
 .site-footer {
   width: 100%;
   max-width: var(--content-max);
-  margin: 24px 0 8px;
+  margin: 12px 0 0;
   text-align: center;
-  font-size: 15px;
+  /* Визуально ~14–15px (в размер текста навбара) с учётом --site-scale: 0.75 */
+  font-size: calc(15px / var(--site-scale));
   font-weight: 400;
   line-height: 1.4;
   letter-spacing: 0.15px;
   color: var(--brand-text);
-  opacity: 0.72;
+  opacity: 0.78;
 }
 
 /* —— Popup ——
@@ -2282,10 +2290,10 @@ button.materials__featured:active {
 }
 
 /* —— Mobile ——
- * Phone landscape (width >900) stays mobile via coarse pointer / no hover,
- * not orientation alone. Desktop mouse stays on max-width branch only.
+ * Phone landscape (width >900, height ≤520) stays mobile via coarse pointer / no hover.
+ * Desktop mouse, tablets, and Chrome FHD Responsive stay on desktop layout.
  */
-@media (max-width: 900px), (hover: none) and (pointer: coarse) {
+@media (max-width: 900px), (hover: none) and (pointer: coarse) and (max-height: 520px) {
   :root {
     --page-pad: 16px;
     --site-scale: 1;
@@ -2340,8 +2348,7 @@ button.materials__featured:active {
   }
 
   .page {
-    /* Figma Landing/Mobile: ~16px под Social Links до низа кадра */
-    padding-bottom: 16px;
+    padding-bottom: 8px;
     /* Не даёт отрицательному margin крышки схлопнуться и сдвинуть страницу. */
     display: flow-root;
   }
@@ -2658,8 +2665,12 @@ button.materials__featured:active {
 
   /* role ends y238 → intro y246 (= +8); без лишнего pad от desktop 160.
      Figma mobile: 8px между блоками (title↔cards, Cases↔About, …). */
+  .hero-top {
+    padding: 8px var(--page-pad) 0;
+  }
+
   .main {
-    padding-top: 8px;
+    padding: 4px var(--page-pad) 4px;
     gap: 8px;
   }
 
@@ -2691,7 +2702,8 @@ button.materials__featured:active {
     align-items: stretch;
     column-gap: 8px;
     row-gap: 8px;
-    margin: 0;
+    max-width: none;
+    margin: 0 auto;
   }
 
   .hero-metrics__card {
@@ -3039,7 +3051,7 @@ button.materials__featured:active {
     max-width: 100%;
     min-width: 0;
     box-sizing: border-box;
-    padding: 8px 0;
+    padding: 4px 0;
     gap: 16px;
     justify-content: center;
     align-items: center;
@@ -3551,7 +3563,7 @@ button.materials__featured:active {
 
   .site-footer {
     order: 4;
-    margin: 12px 0 6px;
+    margin: 4px 0 0;
     font-size: 12px;
   }
 
@@ -3746,7 +3758,7 @@ button.materials__featured:active {
  * Без (hover:none)/(pointer:coarse): на широком touch-десктопе светлая вода
  * скрывалась, а десктоп трогать нельзя.
  */
-@media (prefers-color-scheme: dark) and (hover: none) and (pointer: coarse), (prefers-color-scheme: dark) and (max-width: 900px) and (pointer: coarse) {
+@media (prefers-color-scheme: dark) and (hover: none) and (pointer: coarse) and (max-height: 520px), (prefers-color-scheme: dark) and (max-width: 900px) and (pointer: coarse) {
   :root {
     color-scheme: dark;
     --wave-edge: #04131E;

@@ -60,7 +60,7 @@ const currentResume = () => resumeByLang[state.lang] || resumeByLang.ru
 
 function syncDocumentLocale() {
   document.documentElement.lang = state.lang
-  document.title = tMeta(state.lang, 'pageTitle') || 'VitaVie'
+  document.title = tMeta(state.lang, 'pageTitle') || 'Виктория Шелли. Портфолио'
 }
 
 function placeholderCount(n = 4) {
@@ -623,10 +623,13 @@ function render() {
 
       ${renderNav()}
 
+      <div class="hero-top">
+        ${renderHeroMetrics()}
+      </div>
+
       <div class="page__scale-slot">
       <div class="page__scale page__scale--main">
         <main class="main">
-          ${renderHeroMetrics()}
           <div class="hero-cta-slot">
             <div class="hero-cta-scale">
               <a class="btn btn--green btn--lg" href="${resume.href}" data-external="resume" download="${resume.filename}">${ui('downloadResume')}</a>
@@ -2558,7 +2561,7 @@ function updateActiveSectionByScroll() {
 function isMobileLayout() {
   return (
     window.matchMedia('(max-width: 900px)').matches ||
-    window.matchMedia('(hover: none) and (pointer: coarse)').matches
+    window.matchMedia('(hover: none) and (pointer: coarse) and (max-height: 520px)').matches
   )
 }
 
@@ -2726,14 +2729,13 @@ function updateParallax() {
     const factor = Number(el.dataset.parallax) || 0.2
     if (isMobileLayout()) {
       /*
-        Baseline = current CSS top/transform (translateY 0).
-        Only allow positive translateY so text never climbs above the
-        current photo relationship; smooth section-relative parallax across viewport.
+        Верхнее положение текста относительно фото не выше исходного (+18px),
+        а нижнее плавно ходит до -10px (общий ход 28px, без CSS-задержки).
       */
       const about = el.closest('.about')
       const top = about ? about.getBoundingClientRect().top : 0
-      const raw = (window.innerHeight * 0.85 - top) * factor * 0.55
-      const offset = Math.max(0, Math.min(raw, 44))
+      const raw = (window.innerHeight * 0.62 - top) * factor * 0.42
+      const offset = Math.max(-10, Math.min(raw, 18))
       el.style.transform = `translateX(-50%) translateY(${offset.toFixed(1)}px)`
       return
     }
@@ -3117,8 +3119,9 @@ function layoutViewportSize() {
 }
 
 /**
- * T14: .page__scale--main → 0.75 при DPR≥1.5; весь .nav без transform (sticky).
- * transform:scale оставляет layout-высоту — слот режется по видимой высоте.
+ * Desktop: всё содержимое ниже плашек хедера (.page__scale--main) в 75% (включая 1920×1080 @ 100% и 4K).
+ * Навбар (.nav) и плашки в хедере (.hero-top) остаются в 100%. Мобила — 100%.
+ * transform:scale оставляет layout-высоту — слот обрезается точно по низу .site-footer.
  */
 function syncSiteScale() {
   const root = document.documentElement
@@ -3135,30 +3138,31 @@ function syncSiteScale() {
     return
   }
   const cs = getComputedStyle(root)
-  const refW = parseFloat(cs.getPropertyValue('--layout-ref-w')) || 1280
-  const refH = parseFloat(cs.getPropertyValue('--layout-ref-h')) || 800
   const floor = parseFloat(cs.getPropertyValue('--site-scale-floor')) || 0.75
-  const { w, h } = layoutViewportSize()
-  const dpr = window.devicePixelRatio || 1
-  let scale
-  if (dpr >= 1.5) {
-    scale = floor
-  } else {
-    scale = Math.max(floor, Math.min(1, w / refW, h / refH))
-  }
+  const scale = floor
   root.style.setProperty('--site-scale', String(scale))
   if (!scaleMain || !slot) return
   if (scale >= 0.999) {
     release()
     return
   }
-  requestAnimationFrame(() => {
-    const layoutH = scaleMain.offsetHeight
-    if (!layoutH) return
-    const next = `${Math.round(layoutH * scale)}px`
-    if (slot.style.height !== next) slot.style.height = next
-    if (slot.style.overflow !== 'hidden') slot.style.overflow = 'hidden'
-  })
+  const applySlotHeight = () => {
+    const mainEl = scaleMain.querySelector('.main') || scaleMain
+    const lastEl = mainEl.lastElementChild || mainEl
+    const slotTop = slot.getBoundingClientRect().top
+    const bottom = Math.max(
+      lastEl.getBoundingClientRect().bottom,
+      mainEl.getBoundingClientRect().bottom,
+    )
+    const exactH = Math.ceil(bottom - slotTop)
+    if (exactH > 0) {
+      const next = `${exactH}px`
+      if (slot.style.height !== next) slot.style.height = next
+      if (slot.style.overflow !== 'hidden') slot.style.overflow = 'hidden'
+    }
+  }
+  applySlotHeight()
+  requestAnimationFrame(applySlotHeight)
 }
 
 let scaleObserver = null

@@ -1283,10 +1283,11 @@ a {
 }
 
 .about__text {
-  /* Figma: две колонки + gap 144; 24px Regular Main05; h=209 — высота растёт с текстом */
+  /* Две колонки по бокам от портрета (577px): gap 280px (±140px от центра)
+     гарантирует отступ от волос и плеч/рук на всех языках (RU/EN/FR) */
   display: grid;
   grid-template-columns: 1fr 1fr;
-  column-gap: 144px;
+  column-gap: 280px;
   align-items: center;
   height: auto;
   min-height: 209px;

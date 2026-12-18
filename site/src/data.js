@@ -280,7 +280,12 @@ export const groups = [
         id: 'project-dev',
         title: 'Разработка проектов',
         summary: 'Разработка проектов для НКО: от идеи до оформленного описания.',
-        gallery: [{ type: 'image', src: asset('/assets/cases/project-dev/nahoul-bio.webp') }],
+        gallery: [
+          { type: 'image', src: asset('/assets/cases/project-dev/nahoul-bio.webp') },
+          { type: 'image', src: asset('/assets/cases/project-dev/pfki-01.webp') },
+          { type: 'image', src: asset('/assets/cases/project-dev/pfki-02.webp') },
+          { type: 'image', src: asset('/assets/cases/project-dev/pfki-03.webp') },
+        ],
         links: [
           {
             label: 'Проект: Хвостатые истории',

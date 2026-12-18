@@ -682,6 +682,13 @@ a {
   line-height: normal;
 }
 
+.hero-metrics-slot {
+  position: relative;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 0 12px;
+}
+
 .hero-metrics {
   list-style: none;
   display: grid;
@@ -693,8 +700,37 @@ a {
   row-gap: 8px;
   width: 100%;
   max-width: var(--content-max);
-  margin: 0 0 12px;
+  margin: 0;
   padding: 0;
+  transform-origin: top left;
+}
+
+.hero-metrics-slot.is-scaled > .hero-metrics {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+}
+
+.hero-cta-slot {
+  position: relative;
+  width: 100%;
+  max-width: var(--content-max);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.hero-cta-scale {
+  display: inline-flex;
+  justify-content: center;
+  transform-origin: top center;
+}
+
+.hero-cta-slot.is-scaled > .hero-cta-scale {
+  position: absolute;
+  left: 50%;
+  top: 0;
 }
 
 .hero-metrics__card {
@@ -887,6 +923,7 @@ a {
 }
 
 /* main gap 16px + отступы метрик и кнопки: вводный текст, карточки и кнопка не слипаются */
+.main > .hero-cta-slot,
 .main > .btn--lg {
   margin-top: 20px;
 }
@@ -954,7 +991,11 @@ a {
   transform: none;
 }
 
-.about.reveal .about__bg,
+.about.reveal .about__bg {
+  transition: opacity 0.75s var(--ease-indicator);
+  will-change: transform;
+}
+
 .about.reveal .about__content {
   transition:
     opacity 0.75s var(--ease-indicator),
@@ -1106,6 +1147,7 @@ a {
   font-weight: 400;
   letter-spacing: 0.15px;
   line-height: normal;
+  white-space: nowrap;
   min-width: 378px;
   min-height: 79px;
 }
@@ -1903,6 +1945,19 @@ button.materials__featured:active {
   line-height: normal;
 }
 
+.site-footer {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 24px 0 8px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.15px;
+  color: var(--brand-text);
+  opacity: 0.72;
+}
+
 /* —— Popup ——
  * Desktop Figma Gallery Modal 894×610. Scale fills the CSS viewport
  * (minus .popup padding), capped at ×2; shrinks below 1 when height/width
@@ -2394,7 +2449,7 @@ button.materials__featured:active {
     margin: 0;
     padding: 0;
     color: var(--brand-text);
-    font-size: 32px;
+    font-size: clamp(22px, 8.5vw, 32px);
     font-weight: 600;
     /*
      * Figma Name 17:3996: frame h24 @ y182 (gap 8 → role y214).
@@ -2623,12 +2678,20 @@ button.materials__featured:active {
     box-sizing: border-box;
   }
 
+  .hero-metrics-slot {
+    max-width: none;
+    margin: 0 0 4px;
+  }
+
   .hero-metrics {
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: none;
+    /* Верхний ряд (карточки 1–2): 3 общих subgrid-трека; нижний ряд (3–4): отдельный 4-й трек */
+    grid-template-rows: auto auto auto auto;
+    grid-auto-rows: auto;
     align-items: stretch;
-    gap: 8px;
-    margin: 0 0 4px;
+    column-gap: 8px;
+    row-gap: 8px;
+    margin: 0;
   }
 
   .hero-metrics__card {
@@ -2643,10 +2706,25 @@ button.materials__featured:active {
     aspect-ratio: auto;
   }
 
-  /* Десктопные :nth-child(1–4) { grid-column } специфичнее, без этого все 4 остаются в одном ряду. */
-  .hero-metrics__card:nth-child(n) {
-    grid-column: auto;
-    grid-row: auto;
+  /* Десктопные :nth-child(1–4) { grid-column } специфичнее — явно раскладываем сетку 2×2 */
+  .hero-metrics__card:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+  }
+
+  .hero-metrics__card:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  .hero-metrics__card:nth-child(3) {
+    grid-column: 1;
+    grid-row: 4;
+  }
+
+  .hero-metrics__card:nth-child(4) {
+    grid-column: 2;
+    grid-row: 4;
   }
 
   .hero-metrics__card:nth-child(1),
@@ -2695,31 +2773,58 @@ button.materials__featured:active {
     text-align: left;
   }
 
+  /* Верхний ряд: subgrid держит равную высоту без пустоты снизу и центрирует таймлайн с подписью 2-й карточки */
+  .hero-metrics__card--experience,
+  .hero-metrics__card--community {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    row-gap: 6px;
+    align-items: start;
+    align-content: start;
+  }
+
   .hero-metrics__card--community .hero-metrics__figure {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
+    display: contents;
+  }
+
+  .hero-metrics__card--experience .hero-metrics__value,
+  .hero-metrics__card--community .hero-metrics__value {
+    grid-row: 1;
+    justify-self: start;
+  }
+
+  .hero-metrics__card--experience .hero-metrics__label {
+    grid-row: 2;
+    align-self: center;
   }
 
   .hero-metrics__art--experience {
-    grid-row: auto;
-    margin-top: auto;
+    grid-row: 3;
+    width: 100%;
+    margin-top: 0;
+    align-self: center;
+    justify-self: stretch;
   }
 
   .hero-metrics__art--community {
-    grid-row: auto;
+    grid-row: 2;
     width: 50%;
     max-width: 211px;
     height: auto;
-    justify-self: auto;
-    align-self: flex-start;
+    justify-self: start;
+    align-self: center;
+  }
+
+  .hero-metrics__card--community .hero-metrics__label {
+    grid-row: 3;
+    align-self: center;
   }
 
   .hero-metrics__art--efficiency {
     grid-row: auto;
     width: 88px;
-    margin-top: 0;
+    margin-top: auto;
     justify-self: auto;
     /* От текущего места ещё 1/7 ширины картинки влево. */
     transform: translateX(calc(-30% + 100% / 3 - 100% / 7));
@@ -2772,6 +2877,7 @@ button.materials__featured:active {
   }
 
   /* Figma: intro bottom 302 → button y326 (= +24); main gap 8 → ещё 16 */
+  .main > .hero-cta-slot,
   .main > .btn--lg {
     margin-top: 12px;
   }
@@ -3394,11 +3500,12 @@ button.materials__featured:active {
     font-weight: 400;
     letter-spacing: 0.1125px;
     line-height: normal;
+    white-space: nowrap;
     padding: 12px 24px;
     min-width: 0;
     min-height: 0;
-    width: auto;
-    max-width: calc(100% - 32px);
+    width: max-content;
+    max-width: none;
   }
 
   .btn--md {
@@ -3440,6 +3547,12 @@ button.materials__featured:active {
     font-weight: 400;
     line-height: normal;
     letter-spacing: 0.15px;
+  }
+
+  .site-footer {
+    order: 4;
+    margin: 12px 0 6px;
+    font-size: 12px;
   }
 
   /*
@@ -3687,6 +3800,7 @@ button.materials__featured:active {
   .certs__item,
   .contacts-block__info,
   .contacts-block__info a,
+  .site-footer,
   .case-acc__title,
   .case-acc__desc,
   .case-acc__header,

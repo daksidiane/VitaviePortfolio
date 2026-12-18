@@ -13,8 +13,22 @@ export const certificates = [
   { src: asset('/assets/certs/cert-10-project-manager-diploma.webp') },
 ]
 
-/** Резюме PDF (этап 5) */
-export const resumeHref = asset('/assets/ViktoriaChelly_cv.pdf')
+/** Резюме PDF по языкам (RU / EN / FR) */
+export const resumeByLang = {
+  ru: {
+    href: asset('/assets/ViktoriaChelly_cv_RU.pdf'),
+    filename: 'ViktoriaChelly_cv_RU.pdf',
+  },
+  en: {
+    href: asset('/assets/VictoriaShelly_CV_EN.pdf'),
+    filename: 'VictoriaShelly_CV_EN.pdf',
+  },
+  fr: {
+    href: asset('/assets/ViktoriaChelly_CV_FR.pdf'),
+    filename: 'ViktoriaChelly_CV_FR.pdf',
+  },
+}
+export const resumeHref = resumeByLang.ru.href
 
 export const telegramHref = 'https://t.me/Victoria_Danilko_Chelly'
 export const linkedinHref = 'https://www.linkedin.com/in/viktoria-danilko-chelly/'

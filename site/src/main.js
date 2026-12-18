@@ -18,21 +18,28 @@ import '@fontsource/roboto/cyrillic-ext-700.css'
 import './style.css'
 import { asset } from './asset.js'
 import {
-  groups,
-  copy,
   certificates,
-  resumeHref,
+  resumeByLang,
   linkedinHref,
   maxHref,
   telegramHref,
 } from './data.js'
+import {
+  detectInitialLang,
+  saveLang,
+  tMeta,
+  tUi,
+  tAria,
+  getCopy,
+  getGroups,
+} from './i18n.js'
 
 const CERT_COUNT = certificates.length
 
 const app = document.querySelector('#app')
 
 const state = {
-  lang: 'ru',
+  lang: detectInitialLang(),
   openGroups: new Set(),
   activeCase: {}, // groupId -> caseId
   rememberedCases: {}, // groupId -> Set of caseIds
@@ -43,6 +50,17 @@ const state = {
   /** пока lock: фиксируем 01/02 (иначе mid-scroll сбросит фото-анимацию) */
   navScrolledPin: null,
   navScrollPinActive: false,
+}
+
+let copy = getCopy(state.lang)
+let groups = getGroups(state.lang)
+const ui = (key) => tUi(state.lang, key)
+const aria = (key) => tAria(state.lang, key)
+const currentResume = () => resumeByLang[state.lang] || resumeByLang.ru
+
+function syncDocumentLocale() {
+  document.documentElement.lang = state.lang
+  document.title = tMeta(state.lang, 'pageTitle') || 'VitaVie'
 }
 
 function placeholderCount(n = 4) {
@@ -107,6 +125,7 @@ function openCasePopup(caseItem, groupId, index = 0) {
 }
 
 function renderNav() {
+  const resume = currentResume()
   const tabs = copy.nav
     .map(
       (item) => `
@@ -118,7 +137,7 @@ function renderNav() {
 
   return `
     <header class="nav" id="site-nav">
-      <div class="nav__tabs" role="tablist" aria-label="Разделы">
+      <div class="nav__tabs" role="tablist" aria-label="${aria('navSections')}">
         ${tabs}
         <div class="nav__indicator" id="nav-indicator" aria-hidden="true"></div>
       </div>
@@ -132,17 +151,17 @@ function renderNav() {
           <p class="nav__location">${copy.location}</p>
         </div>
         <div class="nav__photo-wrap">
-          <img class="nav__photo" src="${asset('/assets/profile.webp')}" alt="Виктория Шелли" width="616" height="632" decoding="async" fetchpriority="high" />
+          <img class="nav__photo" src="${asset('/assets/profile.webp')}" alt="${copy.name}" width="616" height="632" decoding="async" fetchpriority="high" />
         </div>
         <p class="nav__name">${copy.name}</p>
-        <div class="nav__links" aria-label="Связь">
+        <div class="nav__links" aria-label="${aria('navContacts')}">
           <a class="nav__link nav__link--accent" href="${maxHref}" data-external="max" target="_blank" rel="noopener noreferrer"><span class="nav__link-label">Max</span><span class="nav__link-match" aria-hidden="true">LinkedIn</span></a>
-          <a class="nav__link nav__link--green" href="${resumeHref}" data-external="resume" download="ViktoriaChelly_cv.pdf">Скачать резюме</a>
+          <a class="nav__link nav__link--green" href="${resume.href}" data-external="resume" download="${resume.filename}">${ui('downloadResume')}</a>
           <a class="nav__link nav__link--accent" href="${linkedinHref}" data-external="linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </div>
       </div>
       <div class="lang-switch" data-lang-switch>
-        <div class="lang-switch__segments" role="group" aria-label="Язык">
+        <div class="lang-switch__segments" role="group" aria-label="${aria('langGroup')}">
           ${LANGS.map((l) => {
             const on = l.code === state.lang
             return `<button class="lang-switch__btn${on ? ' is-active' : ''}" type="button" data-lang="${l.code}" aria-pressed="${on}">${on ? LANG_CHECK_SVG : ''}<span>${l.label}</span></button>`
@@ -155,13 +174,13 @@ function renderNav() {
           aria-haspopup="menu"
           aria-expanded="false"
           aria-controls="lang-menu"
-          aria-label="Выбрать язык"
+          aria-label="${aria('langSelect')}"
         >
           ${LANG_GLOBE_SVG}
           <span class="lang-switch__current" data-lang-current>${state.lang.toUpperCase()}</span>
           ${LANG_CHEVRON_SVG}
         </button>
-        <div class="lang-switch__menu" id="lang-menu" role="menu" aria-label="Язык" hidden>
+        <div class="lang-switch__menu" id="lang-menu" role="menu" aria-label="${aria('langGroup')}" hidden>
           ${LANGS.map((l) => {
             const on = l.code === state.lang
             return `<button class="lang-switch__option${on ? ' is-active' : ''}" type="button" role="menuitemradio" data-lang-option="${l.code}" aria-checked="${on}"><span class="lang-switch__option-code">${l.label}</span><span class="lang-switch__option-name">${l.native}</span><span class="lang-switch__option-check" aria-hidden="true">${on ? LANG_CHECK_SVG : ''}</span></button>`
@@ -172,6 +191,7 @@ function renderNav() {
 }
 
 function renderSocialRow({ middle = 'resume' } = {}) {
+  const resume = currentResume()
   /* Desktop: текст как D2; mobile: иконки Figma 17:4007 (через CSS). */
   const middleBtn =
     middle === 'telegram'
@@ -179,10 +199,10 @@ function renderSocialRow({ middle = 'resume' } = {}) {
         <img class="btn__icon" src="${asset('/assets/icon-telegram.svg')}" alt="" width="16" height="14" />
         <span class="btn__label btn__label--full">Telegram</span>
       </a>`
-      : `<a class="btn btn--green btn--md" href="${resumeHref}" data-external="resume" download="ViktoriaChelly_cv.pdf">
+      : `<a class="btn btn--green btn--md" href="${resume.href}" data-external="resume" download="${resume.filename}">
         <img class="btn__icon" src="${asset('/assets/icon-resume.svg')}" alt="" width="16" height="15" />
-        <span class="btn__label btn__label--full">Скачать резюме</span>
-        <span class="btn__label btn__label--short">Резюме</span>
+        <span class="btn__label btn__label--full">${ui('downloadResume')}</span>
+        <span class="btn__label btn__label--short">${ui('resumeShort')}</span>
       </a>`
   return `
     <div class="btn-row btn-row--social">
@@ -222,7 +242,7 @@ function renderCollapsedCard(group) {
           </div>
         </div>
         <div class="case-card__action">
-          <span class="btn btn--ghost">Подробнее</span>
+          <span class="btn btn--ghost">${ui('more')}</span>
         </div>
       </div>
       <div class="case-open" hidden></div>
@@ -247,7 +267,7 @@ function renderCaseMaterials(group, active, { arrowSm = false } = {}) {
         data-open-popup="${group.id}"
         data-case-id="${active.id}"
         data-popup-index="${i + 1}"
-        aria-label="Материал ${i + 2}"
+        aria-label="${aria('materialItem')} ${i + 2}"
       >${img}</button>`
     })
     .join('')
@@ -285,7 +305,7 @@ function renderCaseMaterials(group, active, { arrowSm = false } = {}) {
           data-open-popup="${group.id}"
           data-case-id="${active.id}"
           data-popup-index="0"
-          aria-label="Смотреть видео"
+          aria-label="${aria('watchVideo')}"
         ><span class="materials__featured-frame">${img}${FEATURED_PLAY_SVG}</span></button>`
   } else if (featuredItem?.src) {
     featured = `<button
@@ -294,7 +314,7 @@ function renderCaseMaterials(group, active, { arrowSm = false } = {}) {
           data-open-popup="${group.id}"
           data-case-id="${active.id}"
           data-popup-index="0"
-          aria-label="Открыть материал"
+          aria-label="${aria('openMaterial')}"
         ><img class="materials__featured-img" src="${featuredItem.src}" alt="" decoding="async" /></button>`
   }
 
@@ -369,7 +389,7 @@ function renderGroupFooter(group) {
   return `
     <div class="case-open__footer">
       <p class="case-open__group-hint">${group.title}</p>
-      <button class="btn btn--ghost" type="button" data-collapse="${group.id}">Свернуть</button>
+      <button class="btn btn--ghost" type="button" data-collapse="${group.id}">${ui('collapse')}</button>
     </div>`
 }
 
@@ -444,7 +464,7 @@ function renderOpenInnerDesktop(group) {
   const { featured, thumbsBlock, links, gifChip } = renderCaseMaterials(group, active)
 
   return `
-    <div class="case-open__sidebar" role="navigation" aria-label="Кейсы группы">
+    <div class="case-open__sidebar" role="navigation" aria-label="${aria('groupCasesNav')}">
       ${nav}
     </div>
     <div class="case-open__content">
@@ -452,7 +472,7 @@ function renderOpenInnerDesktop(group) {
       ${renderSummary(active)}
       ${renderCaseGap(active)}
       <div class="materials">
-        <p class="materials__label">Материалы</p>
+        <p class="materials__label">${ui('materialsLabel')}</p>
         ${featured}
         ${thumbsBlock}
         ${gifChip}
@@ -474,7 +494,7 @@ function renderPopupThumbs(count, activeIndex = 0, sources = null) {
         ? ` style="background-image:url('${src}');background-size:cover;background-position:center"`
         : ''
       return `
-      <button class="popup__thumb${i === activeIndex ? ' is-active' : ''}" type="button" data-popup-goto="${i}" aria-label="Превью ${i + 1}"${bg}></button>`
+      <button class="popup__thumb${i === activeIndex ? ' is-active' : ''}" type="button" data-popup-goto="${i}" aria-label="${aria('previewItem')} ${i + 1}"${bg}></button>`
     })
     .join('')
 }
@@ -499,7 +519,7 @@ function renderPopupCloseIcon() {
 }
 
 function popupCloseLabel() {
-  return isMobileLayout() && isIosPlatform() ? 'Назад' : 'Закрыть'
+  return isMobileLayout() && isIosPlatform() ? aria('popupBack') : aria('popupClose')
 }
 
 function syncPopupCloseButton() {
@@ -517,20 +537,20 @@ function renderPopup() {
     isMobileLayout() && isIosPlatform() ? ' popup__close--back' : ''
   return `
     <div class="popup" id="media-popup" hidden aria-hidden="true">
-      <button class="popup__overlay" type="button" data-popup-close aria-label="Закрыть"></button>
-      <div class="popup__dialog" role="dialog" aria-modal="true" aria-label="Галерея материалов">
+      <button class="popup__overlay" type="button" data-popup-close aria-label="${aria('popupClose')}"></button>
+      <div class="popup__dialog" role="dialog" aria-modal="true" aria-label="${aria('popupDialog')}">
         <button class="popup__close${backClass}" type="button" data-popup-close aria-label="${closeLabel}">
           ${renderPopupCloseIcon()}
         </button>
         <div class="popup__stage">
-          <button class="popup__nav popup__nav--prev" type="button" data-popup-prev aria-label="Предыдущее">
+          <button class="popup__nav popup__nav--prev" type="button" data-popup-prev aria-label="${aria('popupPrev')}">
             <img src="${asset('/assets/popup-prev.svg')}" alt="" width="64" height="64" />
           </button>
           <div class="popup__main" id="popup-main">
             <div class="popup__media popup__media--peek" id="popup-media-peek" hidden aria-hidden="true"></div>
-            <div class="popup__media" id="popup-media" role="img" aria-label="Материал"></div>
+            <div class="popup__media" id="popup-media" role="img" aria-label="${aria('materialItem')}"></div>
           </div>
-          <button class="popup__nav popup__nav--next" type="button" data-popup-next aria-label="Следующее">
+          <button class="popup__nav popup__nav--next" type="button" data-popup-next aria-label="${aria('popupNext')}">
             <img src="${asset('/assets/popup-next.svg')}" alt="" width="64" height="64" />
           </button>
         </div>
@@ -545,14 +565,14 @@ function renderCertItems({ clone = false } = {}) {
     .map((cert, i) => {
       const a11y = clone
         ? 'tabindex="-1" aria-hidden="true"'
-        : `aria-label="Сертификат ${i + 1}"`
+        : `aria-label="${aria('certificateItem')} ${i + 1}"`
       return `<button class="certs__item" type="button" data-cert="${i}" ${a11y}><img src="${cert.src}" alt="" width="446" height="373" loading="lazy" decoding="async" /></button>`
     })
     .join('')
 }
 
 function renderHeroMetrics() {
-  return `<ul class="hero-metrics">
+  return `<div class="hero-metrics-slot"><ul class="hero-metrics">
     ${copy.metrics
       .map((item) => {
         const art = `<img class="hero-metrics__art hero-metrics__art--${item.id}" src="${asset(item.art)}" alt="" />`
@@ -571,10 +591,12 @@ function renderHeroMetrics() {
         </li>`
       })
       .join('')}
-  </ul>`
+  </ul></div>`
 }
 
 function render() {
+  syncDocumentLocale()
+  const resume = currentResume()
   const certsLive = renderCertItems()
   const certsClone = renderCertItems({ clone: true })
 
@@ -605,29 +627,33 @@ function render() {
       <div class="page__scale page__scale--main">
         <main class="main">
           ${renderHeroMetrics()}
-          <a class="btn btn--green btn--lg" href="${resumeHref}" data-external="resume" download="ViktoriaChelly_cv.pdf">Скачать резюме</a>
+          <div class="hero-cta-slot">
+            <div class="hero-cta-scale">
+              <a class="btn btn--green btn--lg" href="${resume.href}" data-external="resume" download="${resume.filename}">${ui('downloadResume')}</a>
+            </div>
+          </div>
 
-          <h2 class="section-title reveal" id="about">Обо мне</h2>
+          <h2 class="section-title reveal" id="about">${ui('sectionAbout')}</h2>
           <section class="about reveal" data-section="about">
             <div class="about__bg" data-parallax="0.2">
-              <img class="about__photo about__photo--light" src="${asset('/assets/about-bg.webp')}" alt="Виктория Шелли" width="1154" height="1154" loading="lazy" decoding="async" />
+              <img class="about__photo about__photo--light" src="${asset('/assets/about-bg.webp')}" alt="${copy.name}" width="1154" height="1154" loading="lazy" decoding="async" />
               <img class="about__photo about__photo--dark" src="${asset('/assets/about-bg-dark.webp')}" alt="" width="243" height="243" loading="lazy" decoding="async" />
             </div>
             <div class="about__content">
               <div class="about__text">
-                <p>${copy.aboutLeft.replace(/^13 лет в образовании и НКО\./, '<strong>13 лет в образовании и НКО.</strong>')}</p>
+                <p><strong>${copy.aboutLeftLead}</strong> ${copy.aboutLeftBody}</p>
                 <p class="about__right">${copy.aboutRight}</p>
               </div>
               ${renderSocialRow()}
             </div>
           </section>
 
-          <h2 class="section-title reveal" id="cases">Кейсы</h2>
-          <section class="cases reveal" data-section="cases" aria-label="Группы кейсов">
+          <h2 class="section-title reveal" id="cases">${ui('sectionCases')}</h2>
+          <section class="cases reveal" data-section="cases" aria-label="${aria('caseGroups')}">
             ${groups.map(renderCollapsedCard).join('')}
           </section>
 
-          <h2 class="section-title reveal" id="certificates">Сертификаты</h2>
+          <h2 class="section-title reveal" id="certificates">${ui('sectionCertificates')}</h2>
           <section
             class="certs reveal"
             data-section="certificates"
@@ -640,7 +666,7 @@ function render() {
             </div>
           </section>
 
-          <h2 class="section-title reveal" id="contacts">Контакты</h2>
+          <h2 class="section-title reveal" id="contacts">${ui('sectionContacts')}</h2>
           <section class="contacts-block reveal" data-section="contacts">
             <p class="contacts-block__info">
               <a href="tel:+79202156221">${copy.phone}</a><br />
@@ -648,6 +674,7 @@ function render() {
             </p>
             ${renderSocialRow({ middle: 'telegram' })}
           </section>
+          <footer class="site-footer">${ui('copyright')}</footer>
         </main>
       </div>
       </div>
@@ -658,9 +685,13 @@ function render() {
 
   bindEvents()
   syncOpenCards()
+  fitHeroBlocks()
   updateNavIndicator({ instant: true })
   observeReveals()
-  requestAnimationFrame(() => updateNavIndicator({ instant: true }))
+  requestAnimationFrame(() => {
+    fitHeroBlocks()
+    updateNavIndicator({ instant: true })
+  })
 }
 
 function getCard(groupId) {
@@ -1992,6 +2023,7 @@ function bindCertsCarousel() {
 
   function marqueeStep(ts) {
     rafMarquee = 0
+    if (!root.isConnected) return
     if (!lastTs) lastTs = ts
     const dt = Math.min(48, ts - lastTs)
     lastTs = ts
@@ -2542,6 +2574,97 @@ function clearNavScrollPin() {
   state.navScrolledPin = null
 }
 
+/**
+ * Плашки метрик и кнопка «Скачать резюме»:
+ * - плашки никогда не сжимаются уже нужной под текст ширины + отступ (и не вытягиваются в узкие прямоугольники);
+ * - текст на кнопке никогда не переносится на 2-ю строку;
+ * - если экран уже минимально допустимой ширины, оба блока пропорционально даунскейлятся.
+ */
+function fitHeroBlocks() {
+  const metricsSlot = document.querySelector('.hero-metrics-slot')
+  const metrics = metricsSlot?.querySelector('.hero-metrics')
+  if (metricsSlot && metrics) {
+    const availW = metricsSlot.clientWidth
+    if (availW > 0) {
+      metricsSlot.classList.remove('is-scaled')
+      metricsSlot.style.height = ''
+      metrics.style.width = ''
+      metrics.style.transform = ''
+
+      const mobile = isMobileLayout()
+      const cols = mobile ? 2 : 4
+      const cs = getComputedStyle(metrics)
+      const colGap = parseFloat(cs.columnGap) || (mobile ? 8 : 16)
+      const padReserve = mobile ? 14 : 12
+      const baseMinCardW = mobile ? 176 : 248
+      const cards = [...metrics.querySelectorAll('.hero-metrics__card')]
+
+      const measureRequiredCardW = () => {
+        let need = baseMinCardW
+        for (const card of cards) {
+          const ccs = getComputedStyle(card)
+          const padX = (parseFloat(ccs.paddingLeft) || 0) + (parseFloat(ccs.paddingRight) || 0)
+          const cw = card.clientWidth
+          if (card.scrollWidth > cw + 0.5) {
+            need = Math.max(need, card.scrollWidth + padReserve)
+          }
+          card
+            .querySelectorAll('.hero-metrics__value, .hero-metrics__label, .hero-metrics__note')
+            .forEach((el) => {
+              const sw = el.scrollWidth
+              const ew = el.clientWidth
+              if (sw > ew + 0.5) {
+                need = Math.max(need, cw + (sw - ew) + padReserve)
+              } else if (el.classList.contains('hero-metrics__value')) {
+                need = Math.max(need, sw + padX + padReserve)
+              }
+            })
+        }
+        return Math.ceil(need)
+      }
+
+      let neededCardW = measureRequiredCardW()
+      let naturalW = neededCardW * cols + colGap * (cols - 1)
+
+      if (naturalW > availW + 0.5) {
+        metricsSlot.classList.add('is-scaled')
+        metrics.style.width = `${naturalW}px`
+        const refinedCardW = measureRequiredCardW()
+        if (refinedCardW > neededCardW) {
+          neededCardW = refinedCardW
+          naturalW = neededCardW * cols + colGap * (cols - 1)
+          metrics.style.width = `${naturalW}px`
+        }
+        const scale = availW / naturalW
+        const naturalH = metrics.offsetHeight
+        metrics.style.transform = `scale(${scale})`
+        metricsSlot.style.height = `${Math.ceil(naturalH * scale)}px`
+      }
+    }
+  }
+
+  const ctaSlot = document.querySelector('.hero-cta-slot')
+  const ctaScale = ctaSlot?.querySelector('.hero-cta-scale')
+  const ctaBtn = ctaScale?.querySelector('.btn--lg')
+  if (ctaSlot && ctaScale && ctaBtn) {
+    const rawAvailW = ctaSlot.clientWidth
+    const maxBtnW = isMobileLayout() ? Math.max(120, rawAvailW - 12) : rawAvailW
+    if (maxBtnW > 0) {
+      ctaSlot.classList.remove('is-scaled')
+      ctaSlot.style.height = ''
+      ctaScale.style.transform = ''
+      const btnW = ctaBtn.offsetWidth
+      if (btnW > maxBtnW + 0.5) {
+        const scale = maxBtnW / btnW
+        const btnH = ctaBtn.offsetHeight
+        ctaSlot.classList.add('is-scaled')
+        ctaScale.style.transform = `translateX(-50%) scale(${scale})`
+        ctaSlot.style.height = `${Math.ceil(btnH * scale)}px`
+      }
+    }
+  }
+}
+
 /** Три кнопки шапки остаются в одну строку: если ряд не влезает, все три мельче. */
 function fitNavLinks() {
   const header = document.querySelector('.nav__header')
@@ -2605,13 +2728,13 @@ function updateParallax() {
       /*
         Baseline = current CSS top/transform (translateY 0).
         Only allow positive translateY so text never climbs above the
-        current photo relationship; subtle section-relative progress.
+        current photo relationship; smooth section-relative parallax across viewport.
       */
       const about = el.closest('.about')
       const top = about ? about.getBoundingClientRect().top : 0
-      const raw = (window.innerHeight * 0.45 - top) * factor * 0.55
-      const offset = Math.max(0, Math.min(raw, 18))
-      el.style.transform = `translateX(-50%) translateY(${offset}px)`
+      const raw = (window.innerHeight * 0.85 - top) * factor * 0.55
+      const offset = Math.max(0, Math.min(raw, 44))
+      el.style.transform = `translateX(-50%) translateY(${offset.toFixed(1)}px)`
       return
     }
     el.style.transform = `translateX(-50%) translateY(${y * factor * 0.12}px)`
@@ -2651,7 +2774,7 @@ function updateFloater() {
     if (floater.dataset.floaterGroup !== shownGroup.id) {
       floater.innerHTML = `
       <span class="case-floater__title">${shownGroup.title}</span>
-      <button class="btn btn--ghost case-floater__collapse" type="button" data-collapse="${shownGroup.id}">Свернуть</button>`
+      <button class="btn btn--ghost case-floater__collapse" type="button" data-collapse="${shownGroup.id}">${ui('collapse')}</button>`
       floater.dataset.floaterGroup = shownGroup.id
     }
     floater.hidden = false
@@ -2701,7 +2824,10 @@ function updateDeviceShade() {
   bottom?.setAttribute('aria-hidden', String(!floaterOn))
 }
 
+let revealObserver = null
 function observeReveals() {
+  revealObserver?.disconnect()
+  revealObserver = null
   const els = app.querySelectorAll('.reveal')
   if (!('IntersectionObserver' in window)) {
     els.forEach((el) => el.classList.add('is-visible'))
@@ -2710,7 +2836,7 @@ function observeReveals() {
 
   // появление каждый раз при входе в экран (макет: с Cases и ниже)
   // threshold 0: высокий .cases (~5 карточек) иначе не набирает 15% и остаётся opacity:0
-  const io = new IntersectionObserver(
+  revealObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -2732,7 +2858,7 @@ function observeReveals() {
     */
     { threshold: 0, rootMargin: '0px 0px -4% 0px' },
   )
-  els.forEach((el) => io.observe(el))
+  els.forEach((el) => revealObserver.observe(el))
 }
 
 function setLangMenuOpen(open) {
@@ -2745,30 +2871,33 @@ function setLangMenuOpen(open) {
 
 function setLang(code) {
   if (!LANGS.some((l) => l.code === code)) return
+  if (state.lang === code) {
+    setLangMenuOpen(false)
+    return
+  }
+  const prevScrollY = window.scrollY
+  if (state.popup.open) closePopup()
   state.lang = code
-  app.querySelectorAll('[data-lang]').forEach((btn) => {
-    const on = btn.dataset.lang === state.lang
-    btn.classList.toggle('is-active', on)
-    btn.setAttribute('aria-pressed', String(on))
-    if (on && !btn.querySelector('.lang-switch__check')) {
-      btn.insertAdjacentHTML('afterbegin', LANG_CHECK_SVG)
-    }
-    if (!on) btn.querySelector('.lang-switch__check')?.remove()
-  })
-  const currentEl = app.querySelector('[data-lang-current]')
-  if (currentEl) currentEl.textContent = state.lang.toUpperCase()
-  app.querySelectorAll('[data-lang-option]').forEach((opt) => {
-    const on = opt.dataset.langOption === state.lang
-    opt.classList.toggle('is-active', on)
-    opt.setAttribute('aria-checked', String(on))
-    const checkSlot = opt.querySelector('.lang-switch__option-check')
-    if (checkSlot) checkSlot.innerHTML = on ? LANG_CHECK_SVG : ''
-  })
-  setLangMenuOpen(false)
+  saveLang(code)
+  copy = getCopy(state.lang)
+  groups = getGroups(state.lang)
+  render()
+  bindScaleObserver()
+  fitHeroBlocks()
+  syncSiteScale()
+  updateDeviceShade()
+  updateNavScrollState()
+  updateActiveSectionByScroll()
+  updateFloater()
+  fitNavLinks()
+  window.scrollTo(0, prevScrollY)
 }
 
+let delegatedEventsBound = false
 function bindEvents() {
-  app.addEventListener('click', (e) => {
+  if (!delegatedEventsBound) {
+    delegatedEventsBound = true
+    app.addEventListener('click', (e) => {
     const langTrigger = e.target.closest('[data-lang-trigger]')
     if (langTrigger) {
       const isOpen = langTrigger.getAttribute('aria-expanded') === 'true'
@@ -2902,6 +3031,7 @@ function bindEvents() {
       if (state.popup.open) closePopup()
     }
   })
+  }
 
   bindCertsCarousel()
 
@@ -3031,11 +3161,14 @@ function syncSiteScale() {
   })
 }
 
+let scaleObserver = null
 function bindScaleObserver() {
+  scaleObserver?.disconnect()
+  scaleObserver = null
   const scaleMain = document.querySelector('.page__scale--main')
   if (!scaleMain || typeof ResizeObserver === 'undefined') return
-  const observer = new ResizeObserver(() => syncSiteScale())
-  observer.observe(scaleMain)
+  scaleObserver = new ResizeObserver(() => syncSiteScale())
+  scaleObserver.observe(scaleMain)
 }
 
 let layoutWasMobile = isMobileLayout()
@@ -3053,6 +3186,7 @@ window.addEventListener('resize', () => {
    * Иначе уши/controls обновлялись лишь после next/prev (paintPopupMedia).
    */
   if (state.popup.open) syncPopupVideoLayout()
+  fitHeroBlocks()
   syncSiteScale()
   updateNavIndicator()
   updateFloater()
@@ -3061,8 +3195,18 @@ window.addEventListener('resize', () => {
 
 render()
 bindScaleObserver()
+fitHeroBlocks()
 syncSiteScale()
-if (document.fonts?.ready) document.fonts.ready.then(() => syncSiteScale())
-window.addEventListener('load', () => syncSiteScale())
+if (document.fonts?.ready) {
+  document.fonts.ready.then(() => {
+    fitHeroBlocks()
+    syncSiteScale()
+  })
+}
+window.addEventListener('load', () => {
+  fitHeroBlocks()
+  syncSiteScale()
+})
 updateDeviceShade()
 updateNavScrollState()
+updateParallax()

@@ -1,0 +1,790 @@
+{
+  "meta": {
+    "pageTitle": {
+      "ru": "VitaVie — Виктория Шелли",
+      "en": "VitaVie — Victoria Shelly",
+      "fr": "VitaVie — Viktoria Chelly"
+    }
+  },
+  "nav": {
+    "about": {
+      "ru": "Обо мне",
+      "en": "About",
+      "fr": "À propos"
+    },
+    "cases": {
+      "ru": "Кейсы",
+      "en": "Projects",
+      "fr": "Réalisations"
+    },
+    "certificates": {
+      "ru": "Сертификаты",
+      "en": "Certificates",
+      "fr": "Certifications"
+    },
+    "contacts": {
+      "ru": "Контакты",
+      "en": "Contact",
+      "fr": "Contact"
+    }
+  },
+  "ui": {
+    "downloadResume": {
+      "ru": "Скачать резюме",
+      "en": "Download CV",
+      "fr": "Télécharger le CV"
+    },
+    "resumeShort": {
+      "ru": "Резюме",
+      "en": "CV",
+      "fr": "CV"
+    },
+    "more": {
+      "ru": "Подробнее",
+      "en": "Read more",
+      "fr": "En savoir plus"
+    },
+    "collapse": {
+      "ru": "Свернуть",
+      "en": "Collapse",
+      "fr": "Réduire"
+    },
+    "materialsLabel": {
+      "ru": "Материалы",
+      "en": "Samples",
+      "fr": "Supports"
+    },
+    "sectionAbout": {
+      "ru": "Обо мне",
+      "en": "About",
+      "fr": "À propos"
+    },
+    "sectionCases": {
+      "ru": "Кейсы",
+      "en": "Projects",
+      "fr": "Réalisations"
+    },
+    "sectionCertificates": {
+      "ru": "Сертификаты",
+      "en": "Certificates",
+      "fr": "Certifications"
+    },
+    "sectionContacts": {
+      "ru": "Контакты",
+      "en": "Contact",
+      "fr": "Contact"
+    },
+    "copyright": {
+      "ru": "© 2026 Виктория Шелли. Все права защищены.",
+      "en": "© 2026 Victoria Shelly. All rights reserved.",
+      "fr": "© 2026 Viktoria Chelly. Tous droits réservés."
+    }
+  },
+  "aria": {
+    "navSections": {
+      "ru": "Разделы",
+      "en": "Sections",
+      "fr": "Sections"
+    },
+    "navContacts": {
+      "ru": "Связь",
+      "en": "Contact",
+      "fr": "Contact"
+    },
+    "langGroup": {
+      "ru": "Язык",
+      "en": "Language",
+      "fr": "Langue"
+    },
+    "langSelect": {
+      "ru": "Выбрать язык",
+      "en": "Select language",
+      "fr": "Choisir la langue"
+    },
+    "caseGroups": {
+      "ru": "Группы кейсов",
+      "en": "Project categories",
+      "fr": "Catégories de réalisations"
+    },
+    "groupCasesNav": {
+      "ru": "Кейсы группы",
+      "en": "Category projects",
+      "fr": "Réalisations de la catégorie"
+    },
+    "watchVideo": {
+      "ru": "Смотреть видео",
+      "en": "Watch video",
+      "fr": "Voir la vidéo"
+    },
+    "openMaterial": {
+      "ru": "Открыть материал",
+      "en": "Open sample",
+      "fr": "Ouvrir le document"
+    },
+    "materialItem": {
+      "ru": "Материал",
+      "en": "Work sample",
+      "fr": "Document"
+    },
+    "previewItem": {
+      "ru": "Превью",
+      "en": "Preview",
+      "fr": "Aperçu"
+    },
+    "certificateItem": {
+      "ru": "Сертификат",
+      "en": "Certificate",
+      "fr": "Certificat"
+    },
+    "popupDialog": {
+      "ru": "Галерея материалов",
+      "en": "Work samples gallery",
+      "fr": "Galerie de documents"
+    },
+    "popupClose": {
+      "ru": "Закрыть",
+      "en": "Close",
+      "fr": "Fermer"
+    },
+    "popupBack": {
+      "ru": "Назад",
+      "en": "Back",
+      "fr": "Retour"
+    },
+    "popupPrev": {
+      "ru": "Предыдущее",
+      "en": "Previous",
+      "fr": "Précédent"
+    },
+    "popupNext": {
+      "ru": "Следующее",
+      "en": "Next",
+      "fr": "Suivant"
+    }
+  },
+  "copy": {
+    "role": {
+      "ru": "Контент менеджер",
+      "en": "Content Manager",
+      "fr": "Content Manager"
+    },
+    "name": {
+      "ru": "Виктория Шелли",
+      "en": "Victoria Shelly",
+      "fr": "Viktoria Chelly"
+    },
+    "aboutLeftLead": {
+      "ru": "13 лет в образовании и НКО.",
+      "en": "13 years in education and nonprofits.",
+      "fr": "13 ans d'expérience dans l'éducation et le secteur associatif."
+    },
+    "aboutLeftBody": {
+      "ru": "Разрабатываю маркетинговые стратегии и грантовые заявки, веду соцсети, рассылки и учебные группы, автоматизирую задачи с помощью ИИ.",
+      "en": "I develop marketing strategies and grant applications, manage social media, newsletters, and learning groups, and automate workflows with AI.",
+      "fr": "J'élabore des stratégies marketing et des dossiers de subvention, j'anime réseaux sociaux, newsletters et groupes de formation, et j'automatise les tâches grâce à l'IA."
+    },
+    "aboutRight": {
+      "ru": "Напишите мне - уверена, что могу быть полезна вашей команде!",
+      "en": "Get in touch — I'm confident I can add value to your team!",
+      "fr": "Contactez-moi — je serai ravie de mettre mes compétences au service de votre équipe !"
+    },
+    "location": {
+      "ru": "Работа в международной среде • Тунис / Россия",
+      "en": "International work environment • Tunisia / Russia",
+      "fr": "Environnement international • Tunisie / Russie"
+    },
+    "locationShort": {
+      "ru": "Тунис / Россия",
+      "en": "Tunisia / Russia",
+      "fr": "Tunisie / Russie"
+    }
+  },
+  "metrics": {
+    "experience": {
+      "value": {
+        "ru": "13+ лет",
+        "en": "13+ years",
+        "fr": "13+ ans"
+      },
+      "label": {
+        "ru": "Общий опыт работы",
+        "en": "Work experience",
+        "fr": "Expérience professionnelle"
+      }
+    },
+    "community": {
+      "value": {
+        "ru": "2 500 чел.",
+        "en": "2,500",
+        "fr": "2 500 pers."
+      },
+      "label": {
+        "ru": "Аудитория сопровождаемых каналов",
+        "en": "Audience across managed channels",
+        "fr": "Audience des canaux gérés"
+      }
+    },
+    "efficiency": {
+      "value": {
+        "ru": "До 90%",
+        "en": "Up to 90%",
+        "fr": "Jusqu'à 90 %"
+      },
+      "label": {
+        "ru": "Экономия времени на аналитику и контент-стратегию",
+        "en": "Time saved on analytics and content strategy",
+        "fr": "Gain de temps sur l'analyse et la stratégie éditoriale"
+      }
+    },
+    "fundraising": {
+      "value": {
+        "ru": "50 млн ₽",
+        "en": "50M ₽",
+        "fr": "50 M ₽"
+      },
+      "label": {
+        "ru": "Привлечённое финансирование",
+        "en": "Funding raised",
+        "fr": "Financements obtenus"
+      },
+      "note": {
+        "ru": "Автор и разработчик грантовых заявок",
+        "en": "Grant writing & proposal development",
+        "fr": "Rédaction et montage de dossiers de subvention"
+      }
+    }
+  },
+  "groups": {
+    "social": {
+      "title": {
+        "ru": "Контент и присутствие в соцсетях",
+        "en": "Content & Social Media Presence",
+        "fr": "Contenu et présence sur les réseaux sociaux"
+      },
+      "body": {
+        "ru": "Создание контента и развитие коммуникации с аудиторией.",
+        "en": "Content creation and audience communication.",
+        "fr": "Création de contenu et développement de la communication avec l'audience."
+      },
+      "cases": {
+        "copywriting": {
+          "title": {
+            "ru": "Копирайтинг",
+            "en": "Copywriting",
+            "fr": "Rédaction éditoriale"
+          },
+          "summary": {
+            "ru": "Пишу статьи и посты для соцсетей и рассылок: объясняю сложные темы простым языком.",
+            "en": "Write articles and posts for social media and newsletters, explaining complex topics in plain language.",
+            "fr": "Je rédige des articles et publications pour réseaux sociaux et newsletters en vulgarisant des sujets complexes."
+          },
+          "links": [
+            {
+              "ru": "Посты в Instagram",
+              "en": "Instagram posts",
+              "fr": "Publications Instagram"
+            },
+            {
+              "ru": "Посты в Telegram",
+              "en": "Telegram posts",
+              "fr": "Publications Telegram"
+            },
+            {
+              "ru": "Посты на Dzen.ru",
+              "en": "Dzen.ru posts",
+              "fr": "Publications Dzen.ru"
+            },
+            {
+              "ru": "Посты в LinkedIn",
+              "en": "LinkedIn posts",
+              "fr": "Publications LinkedIn"
+            }
+          ]
+        },
+        "study-groups": {
+          "title": {
+            "ru": "Ведение учебных групп",
+            "en": "Learning Group Management",
+            "fr": "Animation de groupes de formation"
+          },
+          "summary": {
+            "ru": "Веду учебные группы: публикую расписание и задания, отвечаю на вопросы и поддерживаю активность участников.",
+            "en": "Manage learning groups: post schedules and assignments, answer questions, and keep participants engaged.",
+            "fr": "J'anime des groupes de formation : planning, exercices, réponses aux questions et maintien de l'engagement."
+          },
+          "links": []
+        },
+        "product-visuals": {
+          "title": {
+            "ru": "Рекламные визуалы продукта",
+            "en": "Product Ad Visuals",
+            "fr": "Visuels publicitaires produit"
+          },
+          "summary": {
+            "ru": "Оформляю баннеры и карточки под требования разных площадок.",
+            "en": "Design banners and product cards formatted to each platform's specs.",
+            "fr": "Je conçois des bannières et fiches visuelles adaptées aux formats de chaque plateforme."
+          },
+          "links": []
+        },
+        "publication-visuals": {
+          "title": {
+            "ru": "Иллюстрации публикаций",
+            "en": "Editorial Graphics",
+            "fr": "Visuels de publications"
+          },
+          "summary": {
+            "ru": "Оформляю обложки и графику для постов, статей и разделов в соцсетях.",
+            "en": "Create covers and graphics for social media posts, articles, and channel sections.",
+            "fr": "Je crée des couvertures et des visuels graphiques pour les posts, articles et rubriques sur les réseaux sociaux."
+          },
+          "links": []
+        },
+        "avatars": {
+          "title": {
+            "ru": "Аватары и видеоаватары",
+            "en": "Avatars & Video Avatars",
+            "fr": "Avatars et avatars vidéo"
+          },
+          "summary": {
+            "ru": "Создаю цифровые портреты для профилей в соцсетях и выпуска роликов без съёмки спикера.",
+            "en": "Create digital portraits for social profiles and video production without on-camera filming.",
+            "fr": "Je crée des portraits numériques pour les profils sociaux et la production vidéo sans tournage."
+          },
+          "links": []
+        },
+        "motion": {
+          "title": {
+            "ru": "Видео и моушен",
+            "en": "Video & Motion Design",
+            "fr": "Vidéo et motion design"
+          },
+          "summary": {
+            "ru": "Делаю короткие ролики и видеопрезентации под задачи бизнеса и проектов.",
+            "en": "Produce short videos and video presentations tailored to business and project goals.",
+            "fr": "Je réalise de courtes vidéos et des présentations vidéo adaptées aux enjeux des entreprises et projets."
+          },
+          "links": [
+            {
+              "ru": "Видеопрезентация для поиска инвестиций",
+              "en": "Investor pitch video",
+              "fr": "Vidéo de présentation pour investisseurs"
+            },
+            {
+              "ru": "Видеопрезентация продукта",
+              "en": "Product video presentation",
+              "fr": "Vidéo de présentation produit"
+            }
+          ]
+        }
+      }
+    },
+    "sites": {
+      "title": {
+        "ru": "Сайты и лендинги",
+        "en": "Websites & Landing Pages",
+        "fr": "Sites web et landing pages"
+      },
+      "body": {
+        "ru": "Создание и развитие сайтов с учётом потребностей аудитории и целей организации.",
+        "en": "Building and developing websites aligned with audience needs and organizational goals.",
+        "fr": "Création et refonte de sites web en phase avec les attentes de l'audience et les objectifs de l'organisation."
+      },
+      "cases": {
+        "for-future": {
+          "title": {
+            "ru": "Ведение сайта",
+            "en": "Website Management",
+            "fr": "Gestion de site web"
+          },
+          "summary": {
+            "ru": "Обновляю разделы сайта: регулярно добавляю тексты, материалы и оформляю страницы.",
+            "en": "Maintain website sections: regularly publish new copy, update resources, and format pages.",
+            "fr": "Je mets à jour les rubriques du site : ajout régulier de textes, de ressources et mise en page."
+          },
+          "links": [
+            {
+              "ru": "Сайт НКО",
+              "en": "Nonprofit website",
+              "fr": "Site d'une association"
+            }
+          ]
+        },
+        "flkn": {
+          "title": {
+            "ru": "Ребрендинг сайта компании",
+            "en": "Corporate Website Rebranding",
+            "fr": "Refonte de site d'entreprise"
+          },
+          "summary": {
+            "ru": "Изучаю аудиторию, упрощаю путь до заявки и обновляю тексты и оформление страниц.",
+            "en": "Research the audience, streamline the conversion path, and refresh page copy and layout.",
+            "fr": "J'analyse l'audience, je simplifie le parcours de conversion et je refonds les textes et la mise en page."
+          },
+          "links": [
+            {
+              "ru": "Сайт flkn.ru",
+              "en": "flkn.ru website",
+              "fr": "Site flkn.ru"
+            }
+          ]
+        },
+        "tilda": {
+          "title": {
+            "ru": "Создание сайтов-визиток",
+            "en": "Small Business Websites",
+            "fr": "Création de sites vitrines"
+          },
+          "summary": {
+            "ru": "Собираю сайты-визитки на конструкторе: продумываю структуру, оформляю страницы и публикую.",
+            "en": "Build small business websites using no-code platforms: plan structure, design pages, and publish.",
+            "fr": "Je conçois des sites vitrines en no-code : structuration, mise en page et mise en ligne."
+          },
+          "links": [
+            {
+              "ru": "Сайт LOUX Bali",
+              "en": "LOUX Bali website",
+              "fr": "Site LOUX Bali"
+            },
+            {
+              "ru": "Сайт Фитнес ПРОФИ",
+              "en": "Fitness PROFI website",
+              "fr": "Site Fitness PROFI"
+            },
+            {
+              "ru": "Сайт ИИ консалтинг",
+              "en": "AI Consulting website",
+              "fr": "Site Conseil IA"
+            }
+          ]
+        },
+        "landings": {
+          "title": {
+            "ru": "Оформление лендингов",
+            "en": "Landing Page Design",
+            "fr": "Création de landing pages"
+          },
+          "summary": {
+            "ru": "Оформляю посадочные страницы под запуск курсов, мероприятий и разовых акций.",
+            "en": "Design landing pages for course launches, events, and one-off campaigns.",
+            "fr": "Je conçois des landing pages pour le lancement de formations, d'événements et d'opérations ponctuelles."
+          },
+          "links": [
+            {
+              "ru": "Лендинг: анонс обучения",
+              "en": "Landing page: course launch",
+              "fr": "Landing page : lancement de formation"
+            },
+            {
+              "ru": "Лендинг: анонс акции",
+              "en": "Landing page: promo campaign",
+              "fr": "Landing page : opération promotionnelle"
+            }
+          ]
+        }
+      }
+    },
+    "strategy": {
+      "title": {
+        "ru": "Маркетинговые стратегии и аналитика",
+        "en": "Marketing Strategy & Analytics",
+        "fr": "Stratégie marketing et analyse"
+      },
+      "body": {
+        "ru": "Стратегии, аналитика и контент-планы. Посты оформлены так, чтобы их было удобно подключать к Make и n8n.",
+        "en": "Strategies, analytics, and content plans. Posts are formatted for easy integration with Make and n8n.",
+        "fr": "Stratégies, études et calendriers éditoriaux. Les publications sont structurées pour s'intégrer facilement à Make et n8n."
+      },
+      "cases": {
+        "auto-collect": {
+          "title": {
+            "ru": "Авто-сбор информации",
+            "en": "Automated Data Monitoring",
+            "fr": "Veille automatisée"
+          },
+          "summary": {
+            "ru": "Настраиваю автоматический сбор писем, новостей о грантах и субсидиях и подбор тем для постов.",
+            "en": "Set up automated monitoring for emails and grant news, plus content topic sourcing.",
+            "fr": "Je mets en place la collecte automatisée d'e-mails, d'appels à subventions et de sujets de publications."
+          },
+          "links": []
+        },
+        "briefs": {
+          "title": {
+            "ru": "Аналитические записки",
+            "en": "Analytical Briefs",
+            "fr": "Notes d'analyse"
+          },
+          "summary": {
+            "ru": "Изучаю рынок, аудиторию и конкурентов, собираю брендбуки и готовлю отчёты по маркетингу.",
+            "en": "Research markets, audiences, and competitors, develop brand guidelines, and write marketing reports.",
+            "fr": "J'étudie le marché, la cible et la concurrence, j'élabore des chartes de marque et des rapports marketing."
+          },
+          "links": [
+            {
+              "ru": "Аналитика: рассылки",
+              "en": "Analytics: newsletters",
+              "fr": "Analyse : newsletters"
+            },
+            {
+              "ru": "Аналитика: продвижение проекта",
+              "en": "Analytics: project promotion",
+              "fr": "Analyse : promotion de projet"
+            },
+            {
+              "ru": "Аналитика: брендбук",
+              "en": "Analytics: brand guidelines",
+              "fr": "Analyse : charte de marque"
+            },
+            {
+              "ru": "Анализ рынка и конкурентов",
+              "en": "Market & competitor analysis",
+              "fr": "Étude de marché et de la concurrence"
+            }
+          ]
+        },
+        "content-plans": {
+          "title": {
+            "ru": "Контент-планы",
+            "en": "Content Plans",
+            "fr": "Calendriers éditoriaux"
+          },
+          "summary": {
+            "ru": "Составляю контент-планы, тексты постов и рассылок, готовые к загрузке в сервисы автопостинга.",
+            "en": "Build content plans, posts, and newsletters ready to upload into scheduling tools.",
+            "fr": "J'élabore des calendriers éditoriaux, posts et newsletters prêts à être importés dans des outils de publication."
+          },
+          "links": [
+            {
+              "ru": "Контент стратегия",
+              "en": "Content strategy",
+              "fr": "Stratégie éditoriale"
+            },
+            {
+              "ru": "Контент-план",
+              "en": "Content plan",
+              "fr": "Calendrier éditorial"
+            },
+            {
+              "ru": "Контент",
+              "en": "Content",
+              "fr": "Contenus"
+            }
+          ]
+        }
+      }
+    },
+    "ai": {
+      "title": {
+        "ru": "AI-системы и автоматизации",
+        "en": "AI Systems & Automation",
+        "fr": "Systèmes IA et automatisations"
+      },
+      "body": {
+        "ru": "Разработка AI-инструментов для автоматизации и создание RAG-систем.",
+        "en": "Developing AI automation tools and building RAG systems.",
+        "fr": "Développement d'outils IA d'automatisation et conception de systèmes RAG."
+      },
+      "cases": {
+        "ai-ops": {
+          "title": {
+            "ru": "Аналитика рекламных кампаний",
+            "en": "Ad Campaign Analytics",
+            "fr": "Analyse de campagnes publicitaires"
+          },
+          "summary": {
+            "ru": "Считаю цену заявки, снижаю траты на рекламу и готовлю ответы на отзывы через разработанный веб-помощник.",
+            "en": "Calculate cost per lead, reduce ad spend, and draft review replies using a custom web assistant.",
+            "fr": "Je calcule le coût par lead, j'optimise le budget publicitaire et je prépare les réponses aux avis via un assistant web dédié."
+          },
+          "links": [
+            {
+              "ru": "Демо: Vitavie AI Suite",
+              "en": "Demo: Vitavie AI Suite",
+              "fr": "Démo : Vitavie AI Suite"
+            }
+          ]
+        },
+        "insight": {
+          "title": {
+            "ru": "Автоанализ публикаций",
+            "en": "Automated Post Analysis",
+            "fr": "Analyse automatisée des publications"
+          },
+          "summary": {
+            "ru": "Автоматизирую оценку постов: мой ИИ-сервис оценивает охваты, отклик и форматы и предлагает улучшения.",
+            "en": "Automate post evaluation: a custom AI tool analyzes reach, engagement, and formats, and suggests improvements.",
+            "fr": "J'automatise l'évaluation des posts : mon outil IA analyse portée, engagement et formats, puis propose des optimisations."
+          },
+          "links": [
+            {
+              "ru": "Демо: SMM AI-Аналитик",
+              "en": "Demo: SMM AI Analyst",
+              "fr": "Démo : Analyste IA SMM"
+            }
+          ]
+        },
+        "postmagic": {
+          "title": {
+            "ru": "Автопостинг в VK",
+            "en": "VK Auto-Posting",
+            "fr": "Publication automatisée sur VK"
+          },
+          "summary": {
+            "ru": "Автоматизирую подготовку и выпуск постов в VK по расписанию с помощью собственного приложения.",
+            "en": "Automate drafting and scheduled publishing of VK posts using a custom-built app.",
+            "fr": "J'automatise la préparation et la publication programmée de posts sur VK grâce à une application développée sur mesure."
+          },
+          "links": [
+            {
+              "ru": "Генератор постов и автопостинг ВК",
+              "en": "VK post generator & auto-poster",
+              "fr": "Générateur de posts et publication automatisée sur VK"
+            }
+          ]
+        },
+        "objection": {
+          "title": {
+            "ru": "Работа с возражениями",
+            "en": "Objection Handling",
+            "fr": "Traitement des objections"
+          },
+          "summary": {
+            "ru": "Ускоряю разбор отзывов и подготовку ответов на возражения клиентов с помощью собранного мной ИИ-приложения.",
+            "en": "Speed up review analysis and customer objection replies with a custom AI app.",
+            "fr": "J'accélère l'analyse des avis et la rédaction de réponses aux objections clients via mon application IA dédiée."
+          },
+          "links": [
+            {
+              "ru": "Демо: Работа с возражениями",
+              "en": "Demo: Objection Handling",
+              "fr": "Démo : Traitement des objections"
+            }
+          ]
+        },
+        "bots-skills": {
+          "title": {
+            "ru": "Боты и скилы для маркетинга",
+            "en": "Marketing Bots & AI Skills",
+            "fr": "Bots et modules IA marketing"
+          },
+          "summary": {
+            "ru": "Ускоряю выпуск текстов, картинок и видео с помощью связки скилов на одной платформе.",
+            "en": "Speed up text, visual, and video production using a connected suite of AI skills on one platform.",
+            "fr": "J'accélère la production de textes, visuels et vidéos grâce à une suite de modules IA réunis sur une même plateforme."
+          },
+          "links": []
+        },
+        "reports-rag": {
+          "title": {
+            "ru": "Создание отчетов и RAG системы",
+            "en": "Reporting & RAG Systems",
+            "fr": "Reporting et systèmes RAG"
+          },
+          "summary": {
+            "ru": "Автоматизирую сборку отчётов и проверку данных по ФЗ-152 через собственного ИИ-помощника с базой знаний.",
+            "en": "Automate report generation and data privacy compliance checks (152-FZ) via a custom RAG-based AI assistant.",
+            "fr": "J'automatise la génération de rapports et le contrôle de conformité (loi 152-FZ) via un assistant IA avec base RAG."
+          },
+          "links": []
+        }
+      }
+    },
+    "fundraising": {
+      "title": {
+        "ru": "Оформление заявок на гранты и субсидии для бизнеса и НКО",
+        "en": "Grant & Subsidy Applications for Businesses & Nonprofits",
+        "fr": "Dossiers de subventions pour entreprises et associations"
+      },
+      "body": {
+        "ru": "Привлечение финансирования, сотрудничество с бизнесом и коммуникация с донорами.",
+        "en": "Fundraising, corporate partnerships, and donor communications.",
+        "fr": "Recherche de financements, partenariats entreprises et relations avec les bailleurs de fonds."
+      },
+      "cases": {
+        "grant-portfolio": {
+          "title": {
+            "ru": "Грант-портфолио",
+            "en": "Grant Portfolio",
+            "fr": "Portfolio de subventions"
+          },
+          "summary": {
+            "ru": "Готовлю заявки на гранты и субсидии. Имею опыт привлечения средств.",
+            "en": "Prepare grant and subsidy applications with a proven track record in raising funding.",
+            "fr": "Je monte des dossiers de demande de subventions et d'aides, avec une expérience confirmée en recherche de financements."
+          },
+          "links": [
+            {
+              "ru": "Портфолио грантовых проектов",
+              "en": "Grant projects portfolio",
+              "fr": "Portfolio de projets subventionnés"
+            }
+          ]
+        },
+        "project-dev": {
+          "title": {
+            "ru": "Разработка проектов",
+            "en": "Project Development",
+            "fr": "Ingénierie de projets"
+          },
+          "summary": {
+            "ru": "Составляю планы и структуру проектов для НКО и бизнеса, проверяю бизнес-планы под требования инвесторов.",
+            "en": "Structure project plans for nonprofits and businesses, and review business plans for investor readiness.",
+            "fr": "Je structure les plans de projets pour associations et entreprises, et j'audite les business plans pour investisseurs."
+          },
+          "links": [
+            {
+              "ru": "Разработка концепции проекта",
+              "en": "Project concept development",
+              "fr": "Conception de projet"
+            },
+            {
+              "ru": "Аудит бизнес-плана под субсидии",
+              "en": "Business plan review for subsidies",
+              "fr": "Audit de business plan pour subventions"
+            },
+            {
+              "ru": "Логическая матрица проекта",
+              "en": "Project logical framework",
+              "fr": "Cadre logique de projet"
+            }
+          ]
+        },
+        "invest": {
+          "title": {
+            "ru": "Поиск инвестиций и краудфандинг",
+            "en": "Fundraising & Crowdfunding",
+            "fr": "Recherche d'investissements et crowdfunding"
+          },
+          "summary": {
+            "ru": "Оформляю сборы на площадках народного финансирования и готовлю материалы для поиска партнёров и инвесторов.",
+            "en": "Launch crowdfunding campaigns and prepare pitch materials to attract partners and investors.",
+            "fr": "Je monte des campagnes de crowdfunding et je prépare les dossiers pour rechercher partenaires et investisseurs."
+          },
+          "links": [
+            {
+              "ru": "Краудфандинг на Prodobro.ru",
+              "en": "Crowdfunding on Prodobro.ru",
+              "fr": "Crowdfunding sur Prodobro.ru"
+            },
+            {
+              "ru": "Краудфандинг на Planeta.ru",
+              "en": "Crowdfunding on Planeta.ru",
+              "fr": "Crowdfunding sur Planeta.ru"
+            },
+            {
+              "ru": "Поиск бизнес-партнёров",
+              "en": "Business partner outreach",
+              "fr": "Recherche de partenaires commerciaux"
+            },
+            {
+              "ru": "Поиск инвестиций",
+              "en": "Investor outreach",
+              "fr": "Recherche d'investissements"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

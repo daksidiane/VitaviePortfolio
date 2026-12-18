@@ -1,4 +1,4 @@
-/** Тексты этапа 8 — materials/конспект-заказчика-2.md */
+/** Тексты этапа 8 — materials/конспект-заказчика-2.md, конспект-заказчика-3.md */
 
 import { asset } from './asset.js'
 
@@ -280,11 +280,19 @@ export const groups = [
         id: 'project-dev',
         title: 'Разработка проектов',
         summary: 'Разработка проектов для НКО: от идеи до оформленного описания.',
-        gap: 'Не хватает: разработка проектов на русском и французском — ссылки на Google Docs.',
+        gallery: [{ type: 'image', src: asset('/assets/cases/project-dev/nahoul-bio.webp') }],
         links: [
           {
             label: 'Проект: Хвостатые истории',
             href: 'https://docs.google.com/document/d/1iFnZYbwEcMgTCVZqCZF9Pv0J1movAL1-Ut5CSHgFy18/edit?tab=t.0#heading=h.bnbpyt4itv7r',
+          },
+          {
+            label: 'Аудит бизнес-плана под субсидии ЕБРР (FR)',
+            href: 'https://sites.google.com/view/rapport-strategique-nahoul-bio/full-page-embed',
+          },
+          {
+            label: 'Проект VAGA BRIDGE: логическая матрица',
+            href: 'https://docs.google.com/spreadsheets/d/1KEp_TggPPBGu0zCoEZUd8TF0cpBjO1gz/edit?gid=219806613#gid=219806613',
           },
         ],
       },
@@ -376,11 +384,19 @@ export const groups = [
         id: 'briefs',
         title: 'Аналитические записки',
         summary: 'Аналитические записки по рассылкам, маркетингу и аудитории.',
-        gap: 'Не хватает: аналитические записки о маркетинге (академия… друзей), журнал, йога-студия.',
+        gap: 'Не хватает: аналитическая записка по журналу.',
         links: [
           {
             label: 'Аналитика: рассылки',
             href: 'https://docs.google.com/document/d/1v3EXUfTUNErnBk_Ps8FV_Fo42y4xAxcu/edit?usp=sharing',
+          },
+          {
+            label: 'Аналитика: маркетинг',
+            href: 'https://drive.google.com/file/d/1WBNMt5OmL-Zs6iLhEUXLg1dse-RUGhmb/view?usp=sharing',
+          },
+          {
+            label: 'Аналитика: брендбук для йога студии',
+            href: 'https://docs.google.com/document/d/1C7j7tp8cAPpJgbz8jdohZy8NaiRsrIIO33gRkINeUrE/edit?usp=drive_link',
           },
         ],
       },
@@ -388,8 +404,17 @@ export const groups = [
         id: 'content-plans',
         title: 'Контент-планы',
         summary: 'Контент-планы, посты и рассылки, готовые к подключению в Make и n8n.',
-        gap: 'Не хватает: контент-планы, посты и рассылки — ссылки на Google Docs.',
-        links: [],
+        gap: 'Не хватает: посты и рассылки — ссылки на Google Docs.',
+        links: [
+          {
+            label: 'Контент-план',
+            href: 'https://docs.google.com/document/d/1tHrG_5bRFGSiY_WsHfQ1o6co8Gd7ntdlMI78x9tfrTU/edit?usp=sharing',
+          },
+          {
+            label: 'Контент стратегия',
+            href: 'https://docs.google.com/document/d/1pEzic28c1peiaaZOWKdUmMzezQlAztGCSgOGh9exWYo/edit?tab=t.0',
+          },
+        ],
       },
     ],
   },
@@ -420,7 +445,7 @@ export const copy = {
     },
     {
       id: 'fundraising',
-      value: '44+ млн ₽',
+      value: '50 млн ₽',
       label: 'Привлечённое финансирование',
       note: 'Автор и разработчик грантовых заявок',
       art: '/assets/metrics/graphic.png',

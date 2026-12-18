@@ -49,9 +49,19 @@ function placeholderCount(n = 4) {
   return Array.from({ length: n }, (_, i) => i)
 }
 
-/** Галочка Ru/Fr: inline SVG + currentColor = цвет подписи сегмента */
+/** Галочка, глобус и шеврон для переключателя языков RU / EN / FR (inline SVG + currentColor) */
 const LANG_CHECK_SVG =
   '<svg class="lang-switch__check" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M7.1625 13.5L2.8875 9.225L3.95625 8.15625L7.1625 11.3625L14.0438 4.48125L15.1125 5.55L7.1625 13.5Z" fill="currentColor"/></svg>'
+const LANG_GLOBE_SVG =
+  '<svg class="lang-switch__globe" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5" stroke="currentColor" stroke-width="1.6"/><path d="M2.8 9.2H21.2M2.8 14.8H21.2" stroke="currentColor" stroke-width="1.6"/></svg>'
+const LANG_CHEVRON_SVG =
+  '<svg class="lang-switch__chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.25 6.25L8 10L11.75 6.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+const LANGS = [
+  { code: 'ru', label: 'RU', native: 'Русский' },
+  { code: 'en', label: 'EN', native: 'English' },
+  { code: 'fr', label: 'FR', native: 'Français' },
+]
 
 /** Mobile accordion chevrons — inline, без <img>/BOM/404 рядом с заголовком кейса */
 const CASE_CHEVRON_COLLAPSE =
@@ -114,10 +124,13 @@ function renderNav() {
       </div>
       <div class="nav__line" aria-hidden="true"></div>
       <div class="nav__header">
-        <p class="nav__role">
-          <span class="nav__role-01">${copy.role}</span>
-          <span class="nav__role-02">${copy.role} • ${copy.name}</span>
-        </p>
+        <div class="nav__role-wrap">
+          <p class="nav__role">
+            <span class="nav__role-01">${copy.role}</span>
+            <span class="nav__role-02">${copy.role} • ${copy.name} • ${copy.locationShort}</span>
+          </p>
+          <p class="nav__location">${copy.location}</p>
+        </div>
         <div class="nav__photo-wrap">
           <img class="nav__photo" src="${asset('/assets/profile.webp')}" alt="Виктория Шелли" width="616" height="632" decoding="async" fetchpriority="high" />
         </div>
@@ -128,12 +141,32 @@ function renderNav() {
           <a class="nav__link nav__link--accent" href="${linkedinHref}" data-external="linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </div>
       </div>
-      <div class="lang-switch" role="group" aria-label="Язык">
-        <button class="lang-switch__btn is-active" type="button" data-lang="ru" aria-pressed="true">
-          ${LANG_CHECK_SVG}
-          Ru
+      <div class="lang-switch" data-lang-switch>
+        <div class="lang-switch__segments" role="group" aria-label="Язык">
+          ${LANGS.map((l) => {
+            const on = l.code === state.lang
+            return `<button class="lang-switch__btn${on ? ' is-active' : ''}" type="button" data-lang="${l.code}" aria-pressed="${on}">${on ? LANG_CHECK_SVG : ''}<span>${l.label}</span></button>`
+          }).join('')}
+        </div>
+        <button
+          class="lang-switch__trigger"
+          type="button"
+          data-lang-trigger
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="lang-menu"
+          aria-label="Выбрать язык"
+        >
+          ${LANG_GLOBE_SVG}
+          <span class="lang-switch__current" data-lang-current>${state.lang.toUpperCase()}</span>
+          ${LANG_CHEVRON_SVG}
         </button>
-        <button class="lang-switch__btn" type="button" data-lang="fr" aria-pressed="false">Fr</button>
+        <div class="lang-switch__menu" id="lang-menu" role="menu" aria-label="Язык" hidden>
+          ${LANGS.map((l) => {
+            const on = l.code === state.lang
+            return `<button class="lang-switch__option${on ? ' is-active' : ''}" type="button" role="menuitemradio" data-lang-option="${l.code}" aria-checked="${on}"><span class="lang-switch__option-code">${l.label}</span><span class="lang-switch__option-name">${l.native}</span><span class="lang-switch__option-check" aria-hidden="true">${on ? LANG_CHECK_SVG : ''}</span></button>`
+          }).join('')}
+        </div>
       </div>
     </header>`
 }
@@ -571,7 +604,6 @@ function render() {
       <div class="page__scale-slot">
       <div class="page__scale page__scale--main">
         <main class="main">
-          <p class="hero-lead">${copy.hero}</p>
           ${renderHeroMetrics()}
           <a class="btn btn--green btn--lg" href="${resumeHref}" data-external="resume" download="ViktoriaChelly_cv.pdf">Скачать резюме</a>
 
@@ -2703,21 +2735,61 @@ function observeReveals() {
   els.forEach((el) => io.observe(el))
 }
 
+function setLangMenuOpen(open) {
+  const trigger = app.querySelector('[data-lang-trigger]')
+  const menu = app.querySelector('#lang-menu')
+  if (!trigger || !menu) return
+  trigger.setAttribute('aria-expanded', String(open))
+  menu.hidden = !open
+}
+
+function setLang(code) {
+  if (!LANGS.some((l) => l.code === code)) return
+  state.lang = code
+  app.querySelectorAll('[data-lang]').forEach((btn) => {
+    const on = btn.dataset.lang === state.lang
+    btn.classList.toggle('is-active', on)
+    btn.setAttribute('aria-pressed', String(on))
+    if (on && !btn.querySelector('.lang-switch__check')) {
+      btn.insertAdjacentHTML('afterbegin', LANG_CHECK_SVG)
+    }
+    if (!on) btn.querySelector('.lang-switch__check')?.remove()
+  })
+  const currentEl = app.querySelector('[data-lang-current]')
+  if (currentEl) currentEl.textContent = state.lang.toUpperCase()
+  app.querySelectorAll('[data-lang-option]').forEach((opt) => {
+    const on = opt.dataset.langOption === state.lang
+    opt.classList.toggle('is-active', on)
+    opt.setAttribute('aria-checked', String(on))
+    const checkSlot = opt.querySelector('.lang-switch__option-check')
+    if (checkSlot) checkSlot.innerHTML = on ? LANG_CHECK_SVG : ''
+  })
+  setLangMenuOpen(false)
+}
+
 function bindEvents() {
   app.addEventListener('click', (e) => {
+    const langTrigger = e.target.closest('[data-lang-trigger]')
+    if (langTrigger) {
+      const isOpen = langTrigger.getAttribute('aria-expanded') === 'true'
+      setLangMenuOpen(!isOpen)
+      return
+    }
+
+    const langOption = e.target.closest('[data-lang-option]')
+    if (langOption) {
+      setLang(langOption.dataset.langOption)
+      return
+    }
+
     const langBtn = e.target.closest('[data-lang]')
     if (langBtn) {
-      state.lang = langBtn.dataset.lang
-      app.querySelectorAll('[data-lang]').forEach((btn) => {
-        const on = btn.dataset.lang === state.lang
-        btn.classList.toggle('is-active', on)
-        btn.setAttribute('aria-pressed', String(on))
-        if (on && !btn.querySelector('.lang-switch__check')) {
-          btn.insertAdjacentHTML('afterbegin', LANG_CHECK_SVG)
-        }
-        if (!on) btn.querySelector('.lang-switch__check')?.remove()
-      })
+      setLang(langBtn.dataset.lang)
       return
+    }
+
+    if (!e.target.closest('[data-lang-switch]')) {
+      setLangMenuOpen(false)
     }
 
     const navTab = e.target.closest('[data-nav]')
@@ -2820,7 +2892,15 @@ function bindEvents() {
       if (card.classList.contains('is-open')) return
       openGroup(card.dataset.group)
     }
-    if (e.key === 'Escape' && state.popup.open) closePopup()
+    if (e.key === 'Escape') {
+      const menu = app.querySelector('#lang-menu')
+      if (menu && !menu.hidden) {
+        setLangMenuOpen(false)
+        app.querySelector('[data-lang-trigger]')?.focus()
+        return
+      }
+      if (state.popup.open) closePopup()
+    }
   })
 
   bindCertsCarousel()

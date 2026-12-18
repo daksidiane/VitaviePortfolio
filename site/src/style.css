@@ -261,8 +261,9 @@ a {
   color: var(--brand-text);
   font-size: 14px;
   font-weight: 500;
-  letter-spacing: 0.1px;
+  letter-spacing: 0.4px;
   line-height: 20px;
+  text-transform: uppercase;
   position: relative;
 }
 
@@ -318,7 +319,7 @@ a {
   gap: 16px;
   flex: 1 1 auto;
   min-height: 0;
-  padding: 0 var(--page-pad) 16px;
+  padding: 0 var(--page-pad) 12px;
   position: relative;
   overflow: visible;
 }
@@ -336,9 +337,19 @@ a {
   text-overflow: ellipsis;
 }
 
-.nav__role {
+.nav__role-wrap {
   flex: 1 1 40%;
-  max-width: 453px;
+  max-width: calc(50% - 152px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.nav__role {
+  flex: none;
+  max-width: 100%;
 }
 
 .nav__role-02 {
@@ -347,14 +358,37 @@ a {
 
 .nav__name {
   flex: 1 1 30%;
-  max-width: 321px;
+  max-width: calc(50% - 152px);
+  margin-bottom: 22px;
   text-align: right;
-  /* Figma: Name x=879 w=321, lang выше и правее (right 32) — без сдвига имени */
+  /* Figma: Name справа на одной линии с «Контент менеджер», lang выше (right 32) */
 }
 
-.nav.is-scrolled .nav__name {
-  /* состояние 02: отдельное имя справа скрыто */
+.nav__location {
+  margin: 0;
+  max-width: 100%;
+  color: var(--brand-text);
+  opacity: 0.82;
+  font-size: clamp(12px, 1.05vw, 14px);
+  font-weight: 400;
+  letter-spacing: 0.15px;
+  line-height: 19px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav.is-scrolled .nav__name,
+.nav.is-scrolled .nav__location {
+  /* состояние 02: отдельное имя справа и строка локации скрыты */
   display: none;
+}
+
+.nav.is-scrolled .nav__role-wrap {
+  max-width: none;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .nav.is-scrolled .nav__role-01 {
@@ -362,14 +396,13 @@ a {
 }
 
 .nav.is-scrolled .nav__role-02 {
-  /* Figma 02: «Контент менеджер • Виктория Шелли», 16px */
+  /* Figma 02: «Контент менеджер • Виктория Шелли • Тунис / Россия», 16px */
   display: inline;
 }
 
 .nav.is-scrolled .nav__role {
-  max-width: 453px;
-  flex: 0 1 453px;
-  font-size: 16px;
+  max-width: 100%;
+  font-size: clamp(13px, 1.25vw, 16px);
   line-height: 24px;
 }
 
@@ -535,28 +568,36 @@ a {
 }
 
 .lang-switch {
-  /* Figma Segmented button: x=1093 → right 32 на 1280 */
+  /* Desktop: M3 3-segment pill (RU | EN | FR) в правом верхнем углу */
   position: absolute;
   right: 32px;
-  top: 88px;
+  top: 86px;
+  z-index: 5;
+}
+
+.lang-switch__segments {
   display: flex;
-  height: 36px;
-  width: var(--lang-w);
-  z-index: 3;
+  height: 40px;
 }
 
 .lang-switch__btn {
-  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
+  min-width: 72px;
   color: var(--brand-text);
   font-size: 14px;
   font-weight: 500;
+  letter-spacing: 0.4px;
   border: 1px solid rgba(63, 133, 158, 0.45);
-  padding: 0 12px;
+  padding: 0 14px;
+  background: transparent;
   transition: background 0.2s;
+}
+
+.lang-switch__btn + .lang-switch__btn {
+  border-left: none;
 }
 
 .lang-switch__btn:first-child {
@@ -565,11 +606,14 @@ a {
 
 .lang-switch__btn:last-child {
   border-radius: 0 100px 100px 0;
-  border-left: none;
+}
+
+.lang-switch__btn:hover {
+  background: rgba(63, 133, 158, 0.08);
 }
 
 .lang-switch__btn.is-active {
-  background: rgba(63, 133, 158, 0.12);
+  background: rgba(63, 133, 158, 0.14);
 }
 
 .lang-switch__check {
@@ -579,9 +623,16 @@ a {
   display: block;
 }
 
-.lang-switch__btn:focus-visible {
+.lang-switch__btn:focus-visible,
+.lang-switch__trigger:focus-visible,
+.lang-switch__option:focus-visible {
   outline: 2px solid var(--brand-text);
   outline-offset: 2px;
+}
+
+.lang-switch__trigger,
+.lang-switch__menu {
+  display: none;
 }
 
 /*
@@ -642,7 +693,7 @@ a {
   row-gap: 8px;
   width: 100%;
   max-width: var(--content-max);
-  margin: 20px 0 12px;
+  margin: 0 0 12px;
   padding: 0;
 }
 
@@ -1504,9 +1555,9 @@ a {
 
 .case-summary__text {
   margin: 0;
-  background: var(--bg-soft);
-  border-radius: 24px;
-  padding: 16px 20px;
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
   font-size: 23px;
   line-height: 1.35;
   min-width: 0;
@@ -1749,6 +1800,8 @@ button.materials__featured:active {
   align-items: center;
   gap: 8px;
   width: 100%;
+  margin-top: auto;
+  padding-top: 8px;
 }
 
 .case-open__group-hint {
@@ -2327,6 +2380,11 @@ button.materials__featured:active {
     box-shadow: none;
   }
 
+  .nav__role-wrap,
+  .nav.is-scrolled .nav__role-wrap {
+    display: contents !important;
+  }
+
   .nav__name,
   .nav.is-scrolled .nav__name {
     display: block !important;
@@ -2372,6 +2430,25 @@ button.materials__featured:active {
     text-overflow: ellipsis;
   }
 
+  .nav__location,
+  .nav.is-scrolled .nav__location {
+    display: block !important;
+    order: 2;
+    width: 100%;
+    max-width: none;
+    margin: -2px 0 0;
+    color: var(--brand-text);
+    opacity: 0.82;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 18px;
+    letter-spacing: 0.15px;
+    text-align: center;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
   /* на mobile всегда только «Контент менеджер», без «• Имя» */
   .nav__role-01,
   .nav.is-scrolled .nav__role-01 {
@@ -2389,19 +2466,139 @@ button.materials__featured:active {
 
   .lang-switch {
     position: absolute;
-    right: 8px;
+    right: 10px;
     top: max(8px, env(safe-area-inset-top, 0px));
-    width: 125px;
-    height: 36px;
+    width: auto;
+    height: auto;
+    z-index: 25;
   }
 
-  .lang-switch__btn {
+  .lang-switch__segments {
+    display: none;
+  }
+
+  /* Mobile M3 + Apple HIG: компактная кнопка-меню (~78px, не касается 110px фото даже на 320px).
+     Визуальная высота 40px + ::after до 48px зоны касания (M3 48dp / HIG 44pt). */
+  .lang-switch__trigger {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 76px;
+    height: 40px;
+    padding: 0 10px 0 11px;
+    border-radius: 100px;
+    border: 1px solid var(--btn-accent);
+    background: rgba(255, 255, 255, 0.78);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    color: var(--brand-text);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.4px;
+    line-height: 1;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .lang-switch__trigger::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+
+  .lang-switch__trigger[aria-expanded='true'] {
+    background: rgba(79, 182, 211, 0.24);
+  }
+
+  .lang-switch__globe,
+  .lang-switch__chevron {
+    flex-shrink: 0;
+    display: block;
     color: var(--btn-accent);
-    border-color: var(--btn-accent);
   }
 
-  .lang-switch__btn.is-active {
-    background: rgba(79, 182, 211, 0.3);
+  .lang-switch__chevron {
+    transition: transform 0.2s ease;
+  }
+
+  .lang-switch__trigger[aria-expanded='true'] .lang-switch__chevron {
+    transform: rotate(180deg);
+  }
+
+  .lang-switch__menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 172px;
+    padding: 6px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.96);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(63, 133, 158, 0.22);
+    box-shadow:
+      0 10px 28px rgba(4, 19, 30, 0.16),
+      0 2px 6px rgba(4, 19, 30, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 30;
+  }
+
+  .lang-switch__menu[hidden] {
+    display: none;
+  }
+
+  /* Пункты меню 48px — строго M3 (48dp) и Apple HIG (44pt) */
+  .lang-switch__option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--brand-text);
+    font-size: 15px;
+    font-weight: 400;
+    text-align: left;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s;
+  }
+
+  .lang-switch__option:active {
+    background: rgba(79, 182, 211, 0.14);
+  }
+
+  .lang-switch__option.is-active {
+    background: rgba(79, 182, 211, 0.2);
+    font-weight: 500;
+  }
+
+  .lang-switch__option-code {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    min-width: 24px;
+    color: var(--btn-accent);
+  }
+
+  .lang-switch__option-name {
+    flex: 1;
+  }
+
+  .lang-switch__option-check {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--btn-accent);
   }
 
   /* role ends y238 → intro y246 (= +8); без лишнего pad от desktop 160.
@@ -2431,7 +2628,7 @@ button.materials__featured:active {
     grid-template-rows: none;
     align-items: stretch;
     gap: 8px;
-    margin: 8px 0 4px;
+    margin: 0 0 4px;
   }
 
   .hero-metrics__card {
@@ -2500,6 +2697,9 @@ button.materials__featured:active {
 
   .hero-metrics__card--community .hero-metrics__figure {
     display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
   }
 
   .hero-metrics__art--experience {
@@ -2509,9 +2709,11 @@ button.materials__featured:active {
 
   .hero-metrics__art--community {
     grid-row: auto;
-    width: 64px;
+    width: 50%;
+    max-width: 211px;
     height: auto;
     justify-self: auto;
+    align-self: flex-start;
   }
 
   .hero-metrics__art--efficiency {
@@ -3020,8 +3222,9 @@ button.materials__featured:active {
   }
 
   .case-card.is-open .case-summary__text {
-    padding: 8px 10px;
-    border-radius: 8px;
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
     font-size: 14px;
     letter-spacing: 0.15px;
     line-height: 1.35;
@@ -3129,6 +3332,7 @@ button.materials__featured:active {
     gap: 8px;
     width: 100%;
     min-height: 40px;
+    margin-top: 0;
     padding: 8px;
     box-sizing: border-box;
   }
@@ -3494,6 +3698,7 @@ button.materials__featured:active {
 
   /* Как Ru/Fr (.lang-switch__btn → --btn-accent / #4FB6D3). */
   .nav__role,
+  .nav__location,
   .hero-lead,
   .section-title,
   .case-card__desc,
@@ -3656,7 +3861,6 @@ button.materials__featured:active {
   }
 
   .triad__card,
-  .case-summary__text,
   .materials__featured,
   .materials__thumb {
     background: #123241;
@@ -3697,6 +3901,39 @@ button.materials__featured:active {
 
   .nav__photo-wrap {
     background: #0A2230;
+  }
+
+  .lang-switch__btn {
+    color: var(--btn-accent);
+    border-color: var(--btn-accent);
+  }
+
+  .lang-switch__btn.is-active {
+    background: rgba(79, 182, 211, 0.24);
+  }
+
+  .lang-switch__trigger {
+    background: rgba(11, 36, 50, 0.86);
+    border-color: var(--btn-accent);
+    color: #D7F0FF;
+  }
+
+  .lang-switch__trigger[aria-expanded='true'] {
+    background: rgba(79, 182, 211, 0.28);
+  }
+
+  .lang-switch__menu {
+    background: #0B2432;
+    border-color: rgba(79, 182, 211, 0.35);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+
+  .lang-switch__option {
+    color: #D7F0FF;
+  }
+
+  .lang-switch__option.is-active {
+    background: rgba(79, 182, 211, 0.22);
   }
 
   /* Mobile popup/media viewer keeps its own dark treatment; no desktop changes needed. */

@@ -28,8 +28,7 @@ const YOUTUBE_VIDEO = 'https://youtu.be/0l-SrJ7KYbc'
 /**
  * gallery[0] = featured; остальное = thumbs.
  * type: image | video; у video — poster для превью thumbs/popup.
- * summary — одна карточка вместо тройки, до 100 символов.
- * gap — красное напоминание заказчику о недостающих материалах.
+ * summary — короткое описание кейса от 1-го лица без подложки.
  * links.href — живые URL для гостя (без `#`-заглушек).
  */
 export const groups = [
@@ -42,7 +41,7 @@ export const groups = [
       {
         id: 'copywriting',
         title: 'Копирайтинг',
-        summary: 'Статьи и посты: экспертные темы простым языком для соцсетей и рассылок.',
+        summary: 'Пишу статьи и посты для соцсетей и рассылок: объясняю сложные темы простым языком.',
         gallery: [
           { type: 'image', src: asset('/assets/cases/social-fund/featured.webp') },
           { type: 'image', src: asset('/assets/cases/social-fund/01.webp') },
@@ -51,11 +50,11 @@ export const groups = [
           { type: 'image', src: asset('/assets/cases/social-fund/04.webp') },
         ],
         links: [
-          { label: 'Статьи: Instagram wisdomway.de', href: 'https://www.instagram.com/wisdomway.de' },
-          { label: 'Канал НКО в Telegram', href: 'https://t.me/ya_kotoshef/478' },
-          { label: 'Канал НКО на Dzen.ru', href: 'https://dzen.ru/we_work_for_future' },
+          { label: 'Посты в Instagram', href: 'https://www.instagram.com/wisdomway.de' },
+          { label: 'Посты в Telegram', href: 'https://t.me/ya_kotoshef/478' },
+          { label: 'Посты на Dzen.ru', href: 'https://dzen.ru/we_work_for_future' },
           {
-            label: 'Статья LinkedIn',
+            label: 'Посты в LinkedIn',
             href: 'https://www.linkedin.com/pulse/je-cherche-un-marketeur-capable-de-me-faire-gagner-danilko-chelly-ifaef/',
           },
         ],
@@ -63,7 +62,8 @@ export const groups = [
       {
         id: 'study-groups',
         title: 'Ведение учебных групп',
-        summary: 'Расписание, задания и ответы: учебная группа ведётся регулярно.',
+        summary:
+          'Веду учебные группы: публикую расписание и задания, отвечаю на вопросы и поддерживаю активность участников.',
         gallery: [
           { type: 'image', src: asset('/assets/cases/channels/01.webp') },
           { type: 'image', src: asset('/assets/cases/channels/02.webp') },
@@ -74,19 +74,19 @@ export const groups = [
       {
         id: 'product-visuals',
         title: 'Рекламные визуалы продукта',
-        summary: 'Рекламные макеты продукта для разных площадок.',
+        summary: 'Оформляю баннеры и карточки под требования разных площадок.',
         gallery: [
+          {
+            type: 'video',
+            src: asset('/assets/cases/flav/03.mp4'),
+            poster: asset('/assets/cases/flav/03-poster.webp'),
+          },
           { type: 'image', src: asset('/assets/cases/flav/01.webp') },
           { type: 'image', src: asset('/assets/cases/flav/02.webp') },
           {
             type: 'video',
             src: asset('/assets/cases/flav/featured.mp4'),
             poster: asset('/assets/cases/flav/featured-poster.webp'),
-          },
-          {
-            type: 'video',
-            src: asset('/assets/cases/flav/03.mp4'),
-            poster: asset('/assets/cases/flav/03-poster.webp'),
           },
           {
             type: 'video',
@@ -98,8 +98,8 @@ export const groups = [
       },
       {
         id: 'publication-visuals',
-        title: 'Визуалы для публикаций',
-        summary: 'Иллюстрации и обложки для постов, статей и соцсетей.',
+        title: 'Иллюстрации публикаций',
+        summary: 'Оформляю обложки и графику для постов, статей и разделов в соцсетях.',
         gallery: [
           { type: 'image', src: asset('/assets/cases/publication-visuals/01.webp') },
           { type: 'image', src: asset('/assets/cases/publication-visuals/02.webp') },
@@ -119,8 +119,8 @@ export const groups = [
       },
       {
         id: 'avatars',
-        title: 'Аватары для видео и соцсетей',
-        summary: 'AI-аватары для роликов и соцсетей без съёмки спикера.',
+        title: 'Аватары и видеоаватары',
+        summary: 'Создаю цифровые портреты для профилей в соцсетях и выпуска роликов без съёмки спикера.',
         gallery: [
           {
             type: 'video',
@@ -139,22 +139,17 @@ export const groups = [
       {
         id: 'motion',
         title: 'Видео и моушен',
-        summary: 'Короткие ролики и моушен для соцсетей, рекламы и презентаций.',
+        summary: 'Делаю короткие ролики и видеопрезентации под задачи бизнеса и проектов.',
         gallery: [
+          {
+            type: 'video',
+            src: asset('/assets/cases/reels/featured.mp4'),
+            poster: asset('/assets/cases/reels/featured-poster.webp'),
+          },
           {
             type: 'video',
             src: asset('/assets/cases/motion/01.mp4'),
             poster: asset('/assets/cases/motion/01-poster.webp'),
-          },
-          {
-            type: 'video',
-            src: asset('/assets/cases/motion/02.mp4'),
-            poster: asset('/assets/cases/motion/02-poster.webp'),
-          },
-          {
-            type: 'video',
-            src: asset('/assets/cases/motion/03.mp4'),
-            poster: asset('/assets/cases/motion/03-poster.webp'),
           },
           {
             type: 'video',
@@ -171,29 +166,143 @@ export const groups = [
             src: asset('/assets/cases/ai-shorts/02.mp4'),
             poster: asset('/assets/cases/ai-shorts/02-poster.webp'),
           },
-          {
-            type: 'video',
-            src: asset('/assets/cases/reels/featured.mp4'),
-            poster: asset('/assets/cases/reels/featured-poster.webp'),
-          },
         ],
         links: [
-          { label: 'Видео НКО на Dzen.ru', href: DZEN_VIDEO },
-          { label: 'Видео на YouTube', href: YOUTUBE_VIDEO },
+          { label: 'Видеопрезентация для поиска инвестиций', href: DZEN_VIDEO },
+          { label: 'Видеопрезентация продукта', href: YOUTUBE_VIDEO },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'sites',
+    title: 'Сайты и лендинги',
+    body: 'Создание и развитие сайтов с учётом потребностей аудитории и целей организации.',
+    image: asset('/assets/image_cases/sites.webp'),
+    cases: [
+      {
+        id: 'for-future',
+        title: 'Ведение сайта',
+        summary: 'Обновляю разделы сайта: регулярно добавляю тексты, материалы и оформляю страницы.',
+        gallery: [{ type: 'image', src: asset('/assets/cases/sites/for-future.webp') }],
+        links: [{ label: 'Сайт НКО', href: 'https://for-future.ru/yellow' }],
+      },
+      {
+        id: 'flkn',
+        title: 'Ребрендинг сайта компании',
+        summary: 'Изучаю аудиторию, упрощаю путь до заявки и обновляю тексты и оформление страниц.',
+        gallery: [{ type: 'image', src: asset('/assets/cases/sites/flkn.webp') }],
+        links: [{ label: 'Сайт flkn.ru', href: 'https://flkn.ru/' }],
+      },
+      {
+        id: 'tilda',
+        title: 'Создание сайтов-визиток',
+        summary: 'Собираю сайты-визитки на конструкторе: продумываю структуру, оформляю страницы и публикую.',
+        gallery: [{ type: 'image', src: asset('/assets/cases/sites/ai-consulting.webp') }],
+        links: [
+          { label: 'Сайт LOUX Bali', href: 'https://viktoria-cv.tilda.ws/' },
+          { label: 'Сайт Фитнес ПРОФИ', href: 'https://viktoria-cv.tilda.ws/fitnessprofi' },
+          {
+            label: 'Сайт ИИ консалтинг',
+            href: 'https://vitaviebeja-star.github.io/vitavie-ai-consulting/',
+          },
+        ],
+      },
+      {
+        id: 'landings',
+        title: 'Оформление лендингов',
+        summary: 'Оформляю посадочные страницы под запуск курсов, мероприятий и разовых акций.',
+        gallery: [
+          { type: 'image', src: asset('/assets/cases/sites/vitavie-edu.webp') },
+          { type: 'image', src: asset('/assets/cases/sites/coffevoblago.webp') },
+        ],
+        links: [
+          {
+            label: 'Лендинг: анонс обучения',
+            href: 'https://sunday-sprint-ai-sb67vhk.gamma.site/',
+          },
+          {
+            label: 'Лендинг: анонс акции',
+            href: 'https://sites.google.com/view/coffevoblago/full-page-embed',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'strategy',
+    title: 'Маркетинговые стратегии и аналитика',
+    body: 'Стратегии, аналитика и контент-планы. Посты оформлены так, чтобы их было удобно подключать к Make и n8n.',
+    image: asset('/assets/image_cases/strategy.webp'),
+    cases: [
+      {
+        id: 'auto-collect',
+        title: 'Авто-сбор информации',
+        summary: 'Настраиваю автоматический сбор писем, новостей о грантах и субсидиях и подбор тем для постов.',
+        gallery: [
+          { type: 'image', src: asset('/assets/cases/auto-collect/02.webp') },
+          { type: 'image', src: asset('/assets/cases/auto-collect/01.webp') },
+          { type: 'image', src: asset('/assets/cases/auto-collect/03.webp') },
+          { type: 'image', src: asset('/assets/cases/auto-collect/04.webp') },
+          { type: 'image', src: asset('/assets/cases/auto-collect/05.webp') },
+          { type: 'image', src: asset('/assets/cases/auto-collect/06.webp') },
+        ],
+        links: [],
+      },
+      {
+        id: 'briefs',
+        title: 'Аналитические записки',
+        summary: 'Изучаю рынок, аудиторию и конкурентов, собираю брендбуки и готовлю отчёты по маркетингу.',
+        links: [
+          {
+            label: 'Аналитика: рассылки',
+            href: 'https://docs.google.com/document/d/1v3EXUfTUNErnBk_Ps8FV_Fo42y4xAxcu/edit?usp=sharing',
+          },
+          {
+            label: 'Аналитика: продвижение проекта',
+            href: 'https://drive.google.com/file/d/1WBNMt5OmL-Zs6iLhEUXLg1dse-RUGhmb/view?usp=sharing',
+          },
+          {
+            label: 'Аналитика: брендбук',
+            href: 'https://docs.google.com/document/d/1C7j7tp8cAPpJgbz8jdohZy8NaiRsrIIO33gRkINeUrE/edit?usp=drive_link',
+          },
+          {
+            label: 'Анализ рынка и конкурентов',
+            href: 'https://docs.google.com/document/d/1dgEGw5PkXdJp8pI5gdUwyoPjnE9BygJLS4iKPTgZRnM/edit?tab=t.0',
+          },
+        ],
+      },
+      {
+        id: 'content-plans',
+        title: 'Контент-планы',
+        summary: 'Составляю контент-планы, тексты постов и рассылок, готовые к загрузке в сервисы автопостинга.',
+        links: [
+          {
+            label: 'Контент стратегия',
+            href: 'https://docs.google.com/document/d/1pEzic28c1peiaaZOWKdUmMzezQlAztGCSgOGh9exWYo/edit?tab=t.0',
+          },
+          {
+            label: 'Контент-план',
+            href: 'https://docs.google.com/document/d/1El-I4JaGCdvOW4F6dH0VDl_PgzT4Dyv7vjHuHsABJjg/edit?tab=t.0',
+          },
+          {
+            label: 'Контент',
+            href: 'https://docs.google.com/document/d/1tHrG_5bRFGSiY_WsHfQ1o6co8Gd7ntdlMI78x9tfrTU/edit?usp=sharing',
+          },
         ],
       },
     ],
   },
   {
     id: 'ai',
-    title: 'AI-системы для маркетинга',
-    body: 'Разработка ИИ-инструментов для автоматизации маркетинговых задач и сокращения трудозатрат.',
+    title: 'AI-системы и автоматизации',
+    body: 'Разработка AI-инструментов для автоматизации и создание RAG-систем.',
     image: asset('/assets/image_cases/ai.webp'),
     cases: [
       {
         id: 'ai-ops',
         title: 'Аналитика рекламных кампаний',
-        summary: 'Веб-помощник для рекламы: оценка цены лида (CPL) и тексты объявлений из отзывов клиентов.',
+        summary: 'Считаю цену заявки, снижаю траты на рекламу и готовлю ответы на отзывы через разработанный веб-помощник.',
         gallery: [{ type: 'image', src: asset('/assets/cases/ai-ops/screen.webp') }],
         links: [
           {
@@ -204,8 +313,9 @@ export const groups = [
       },
       {
         id: 'insight',
-        title: 'Аналитика и контент стратегия',
-        summary: 'Веб-приложение: аналитика источников и контент-стратегия соцсетей.',
+        title: 'Автоанализ публикаций',
+        summary: 'Автоматизирую оценку постов: мой ИИ-сервис оценивает охваты, отклик и форматы и предлагает улучшения.',
+        gallery: [{ type: 'image', src: asset('/assets/cases/insight/demo.webp') }],
         links: [
           {
             label: 'Демо: SMM AI-Аналитик',
@@ -216,13 +326,15 @@ export const groups = [
       {
         id: 'postmagic',
         title: 'Автопостинг в VK',
-        summary: 'Приложение готовит посты и публикует их в VK по расписанию.',
+        summary: 'Автоматизирую подготовку и выпуск постов в VK по расписанию с помощью собственного приложения.',
+        gallery: [{ type: 'image', src: asset('/assets/cases/postmagic/generator.webp') }],
         links: [{ label: 'Генератор постов и автопостинг ВК', href: 'https://postmagic-ai.lovable.app/' }],
       },
       {
         id: 'objection',
         title: 'Работа с возражениями',
-        summary: 'Приложение разбирает отзывы и предлагает ответы на возражения.',
+        summary: 'Ускоряю разбор отзывов и подготовку ответов на возражения клиентов с помощью собранного мной ИИ-приложения.',
+        gallery: [{ type: 'image', src: asset('/assets/cases/objection/demo.webp') }],
         links: [
           {
             label: 'Демо: Работа с возражениями',
@@ -233,23 +345,23 @@ export const groups = [
       {
         id: 'bots-skills',
         title: 'Боты и скилы для маркетинга',
-        summary: 'Боты на одной платформе: контент, визуалы и тексты в одном чате.',
+        summary: 'Ускоряю выпуск текстов, картинок и видео с помощью связки скилов на одной платформе.',
         gallery: [
           { type: 'image', src: asset('/assets/cases/email/01.webp') },
           { type: 'image', src: asset('/assets/cases/linkedin/04.webp') },
           { type: 'image', src: asset('/assets/cases/copywriting/bot-01.webp') },
           { type: 'image', src: asset('/assets/cases/bots-skills/04.webp') },
           { type: 'image', src: asset('/assets/cases/avatar-video/06.webp') },
+          { type: 'image', src: asset('/assets/cases/reports-rag/02.webp') },
         ],
         links: [],
       },
       {
         id: 'reports-rag',
         title: 'Создание отчетов и RAG системы',
-        summary: 'Настройка ИИ-ассистентов с базой знаний: автосборка рабочих отчётов и таблиц показателей.',
+        summary: 'Автоматизирую сборку отчётов и проверку данных по ФЗ-152 через собственного ИИ-помощника с базой знаний.',
         gallery: [
           { type: 'image', src: asset('/assets/cases/reports-rag/01.webp') },
-          { type: 'image', src: asset('/assets/cases/reports-rag/02.webp') },
           { type: 'image', src: asset('/assets/cases/reports-rag/03.webp') },
           { type: 'image', src: asset('/assets/cases/reports-rag/04.webp') },
           { type: 'image', src: asset('/assets/cases/reports-rag/05.webp') },
@@ -267,7 +379,7 @@ export const groups = [
       {
         id: 'grant-portfolio',
         title: 'Грант-портфолио',
-        summary: 'Концепции, бюджеты и заявки: портфолио привлечённого финансирования.',
+        summary: 'Готовлю заявки на гранты и субсидии. Имею опыт привлечения средств.',
         gallery: [{ type: 'image', src: asset('/assets/cases/grant-applications/featured.webp') }],
         links: [
           {
@@ -279,24 +391,26 @@ export const groups = [
       {
         id: 'project-dev',
         title: 'Разработка проектов',
-        summary: 'Проекты для бизнеса и НКО: заявки, логические матрицы и аудит под гранты.',
+        summary: 'Составляю планы и структуру проектов для НКО и бизнеса, проверяю бизнес-планы под требования инвесторов.',
         gallery: [
           { type: 'image', src: asset('/assets/cases/project-dev/nahoul-bio.webp') },
           { type: 'image', src: asset('/assets/cases/project-dev/pfki-01.webp') },
           { type: 'image', src: asset('/assets/cases/project-dev/pfki-02.webp') },
           { type: 'image', src: asset('/assets/cases/project-dev/pfki-03.webp') },
+          { type: 'image', src: asset('/assets/cases/project-dev/pfki-04.webp') },
+          { type: 'image', src: asset('/assets/cases/project-dev/bizplan-budget.webp') },
         ],
         links: [
           {
-            label: 'Проект: Хвостатые истории',
+            label: 'Разработка концепции проекта',
             href: 'https://docs.google.com/document/d/1iFnZYbwEcMgTCVZqCZF9Pv0J1movAL1-Ut5CSHgFy18/edit?tab=t.0#heading=h.bnbpyt4itv7r',
           },
           {
-            label: 'Аудит бизнес-плана под субсидии ЕБРР (FR)',
+            label: 'Аудит бизнес-плана под субсидии',
             href: 'https://sites.google.com/view/rapport-strategique-nahoul-bio/full-page-embed',
           },
           {
-            label: 'Проект VAGA BRIDGE: логическая матрица',
+            label: 'Логическая матрица проекта',
             href: 'https://docs.google.com/spreadsheets/d/1KEp_TggPPBGu0zCoEZUd8TF0cpBjO1gz/edit?gid=219806613#gid=219806613',
           },
         ],
@@ -304,121 +418,15 @@ export const groups = [
       {
         id: 'invest',
         title: 'Поиск инвестиций и краудфандинг',
-        summary: 'Сборы и поиск инвестиций: кампании на крауд-платформах и у партнёров.',
+        summary: 'Оформляю сборы на площадках народного финансирования и готовлю материалы для поиска партнёров и инвесторов.',
         links: [
           {
-            label: 'Сбор на Prodobro.ru',
+            label: 'Краудфандинг на Prodobro.ru',
             href: 'https://prodobro.ru/projects/pozabotimsya-o-bezdomnih-jivotnih',
           },
-          { label: 'Сбор на Planeta.ru', href: 'https://planeta.ru/campaigns/233378' },
-          { label: 'Видео НКО на Dzen.ru', href: DZEN_VIDEO },
-          { label: 'Видео на YouTube', href: YOUTUBE_VIDEO },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'sites',
-    title: 'Сайты и лендинги',
-    body: 'Создание и развитие сайтов с учётом потребностей аудитории и целей организации.',
-    image: asset('/assets/image_cases/sites.webp'),
-    cases: [
-      {
-        id: 'for-future',
-        title: 'Ведение сайта',
-        summary: 'Регулярное наполнение и оформление разделов сайта организации.',
-        links: [{ label: 'Сайт НКО', href: 'https://for-future.ru/yellow' }],
-      },
-      {
-        id: 'flkn',
-        title: 'Ребрендинг сайта компании',
-        summary: 'Исследование аудитории, тексты и путь пользователя на сайте.',
-        links: [{ label: 'Сайт flkn.ru', href: 'https://flkn.ru/' }],
-      },
-      {
-        id: 'tilda',
-        title: 'Создание сайтов-визиток',
-        summary: 'Сайты-визитки на конструкторе: от структуры до публикации.',
-        links: [
-          { label: 'Сайт LOUX Bali', href: 'https://viktoria-cv.tilda.ws/' },
-          { label: 'Сайт Фитнес ПРОФИ', href: 'https://viktoria-cv.tilda.ws/fitnessprofi' },
-          {
-            label: 'Сайт ИИ консалтинг',
-            href: 'https://vitaviebeja-star.github.io/vitavie-ai-consulting/',
-          },
-        ],
-      },
-      {
-        id: 'landings',
-        title: 'Оформление лендингов',
-        summary: 'Лендинги под запуск: учебные программы и разовые акции.',
-        links: [
-          {
-            label: 'Сайт VitaVie обучение',
-            href: 'https://sunday-sprint-ai-sb67vhk.gamma.site/',
-          },
-          {
-            label: 'Анонс: Кофе во благо',
-            href: 'https://sites.google.com/view/coffevoblago/full-page-embed',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'strategy',
-    title: 'Маркетинговые стратегии и аналитики',
-    body: 'Стратегии, аналитика и контент-планы. Посты оформлены так, чтобы их было удобно подключать к Make и n8n.',
-    image: asset('/assets/image_cases/strategy.webp'),
-    cases: [
-      {
-        id: 'auto-collect',
-        title: 'Авто-сбор информации',
-        summary: 'Автомониторинг почты, грантов, новостей и YouTube: сводные дайджесты и темы для постов.',
-        gallery: [
-          { type: 'image', src: asset('/assets/cases/auto-collect/02.webp') },
-          { type: 'image', src: asset('/assets/cases/auto-collect/01.webp') },
-          { type: 'image', src: asset('/assets/cases/auto-collect/03.webp') },
-          { type: 'image', src: asset('/assets/cases/auto-collect/04.webp') },
-          { type: 'image', src: asset('/assets/cases/auto-collect/05.webp') },
-          { type: 'image', src: asset('/assets/cases/auto-collect/06.webp') },
-        ],
-        links: [],
-      },
-      {
-        id: 'briefs',
-        title: 'Аналитические записки',
-        summary: 'Аналитические записки по рассылкам, маркетингу и аудитории.',
-        gap: 'Не хватает: аналитическая записка по журналу.',
-        links: [
-          {
-            label: 'Аналитика: рассылки',
-            href: 'https://docs.google.com/document/d/1v3EXUfTUNErnBk_Ps8FV_Fo42y4xAxcu/edit?usp=sharing',
-          },
-          {
-            label: 'Аналитика: маркетинг',
-            href: 'https://drive.google.com/file/d/1WBNMt5OmL-Zs6iLhEUXLg1dse-RUGhmb/view?usp=sharing',
-          },
-          {
-            label: 'Аналитика: брендбук для йога студии',
-            href: 'https://docs.google.com/document/d/1C7j7tp8cAPpJgbz8jdohZy8NaiRsrIIO33gRkINeUrE/edit?usp=drive_link',
-          },
-        ],
-      },
-      {
-        id: 'content-plans',
-        title: 'Контент-планы',
-        summary: 'Контент-планы, посты и рассылки, готовые к подключению в Make и n8n.',
-        gap: 'Не хватает: посты и рассылки — ссылки на Google Docs.',
-        links: [
-          {
-            label: 'Контент-план',
-            href: 'https://docs.google.com/document/d/1tHrG_5bRFGSiY_WsHfQ1o6co8Gd7ntdlMI78x9tfrTU/edit?usp=sharing',
-          },
-          {
-            label: 'Контент стратегия',
-            href: 'https://docs.google.com/document/d/1pEzic28c1peiaaZOWKdUmMzezQlAztGCSgOGh9exWYo/edit?tab=t.0',
-          },
+          { label: 'Краудфандинг на Planeta.ru', href: 'https://planeta.ru/campaigns/233378' },
+          { label: 'Поиск бизнес-партнёров', href: DZEN_VIDEO },
+          { label: 'Поиск инвестиций', href: YOUTUBE_VIDEO },
         ],
       },
     ],
@@ -428,7 +436,9 @@ export const groups = [
 export const copy = {
   role: 'Контент менеджер',
   name: 'Виктория Шелли',
-  hero: 'Разрабатываю контент-стратегии, создаю информационные и образовательные материалы с учётом особенностей аудитории.',
+  location: 'Работа в международной среде • Тунис / Россия',
+  locationShort: 'Тунис / Россия',
+  hero: '',
   metrics: [
     {
       id: 'experience',

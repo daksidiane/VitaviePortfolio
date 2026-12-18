@@ -78,6 +78,21 @@ export const groups = [
         gallery: [
           { type: 'image', src: asset('/assets/cases/flav/01.webp') },
           { type: 'image', src: asset('/assets/cases/flav/02.webp') },
+          {
+            type: 'video',
+            src: asset('/assets/cases/flav/featured.mp4'),
+            poster: asset('/assets/cases/flav/featured-poster.webp'),
+          },
+          {
+            type: 'video',
+            src: asset('/assets/cases/flav/03.mp4'),
+            poster: asset('/assets/cases/flav/03-poster.webp'),
+          },
+          {
+            type: 'video',
+            src: asset('/assets/cases/flav/04.mp4'),
+            poster: asset('/assets/cases/flav/04-poster.webp'),
+          },
         ],
         links: [],
       },
@@ -158,21 +173,6 @@ export const groups = [
           },
           {
             type: 'video',
-            src: asset('/assets/cases/flav/featured.mp4'),
-            poster: asset('/assets/cases/flav/featured-poster.webp'),
-          },
-          {
-            type: 'video',
-            src: asset('/assets/cases/flav/03.mp4'),
-            poster: asset('/assets/cases/flav/03-poster.webp'),
-          },
-          {
-            type: 'video',
-            src: asset('/assets/cases/flav/04.mp4'),
-            poster: asset('/assets/cases/flav/04-poster.webp'),
-          },
-          {
-            type: 'video',
             src: asset('/assets/cases/reels/featured.mp4'),
             poster: asset('/assets/cases/reels/featured-poster.webp'),
           },
@@ -193,7 +193,7 @@ export const groups = [
       {
         id: 'ai-ops',
         title: 'Аналитика рекламных кампаний',
-        summary: 'Приложение считает метрики рекламы и готовит рекомендации.',
+        summary: 'Веб-помощник для рекламы: оценка цены лида (CPL) и тексты объявлений из отзывов клиентов.',
         gallery: [{ type: 'image', src: asset('/assets/cases/ai-ops/screen.webp') }],
         links: [
           {
@@ -246,7 +246,7 @@ export const groups = [
       {
         id: 'reports-rag',
         title: 'Создание отчетов и RAG системы',
-        summary: 'Отчёты и RAG-система: ответы по своим материалам без ручной сборки.',
+        summary: 'Настройка ИИ-ассистентов с базой знаний: автосборка рабочих отчётов и таблиц показателей.',
         gallery: [
           { type: 'image', src: asset('/assets/cases/reports-rag/01.webp') },
           { type: 'image', src: asset('/assets/cases/reports-rag/02.webp') },
@@ -279,7 +279,7 @@ export const groups = [
       {
         id: 'project-dev',
         title: 'Разработка проектов',
-        summary: 'Разработка проектов для НКО: от идеи до оформленного описания.',
+        summary: 'Проекты для бизнеса и НКО: заявки, логические матрицы и аудит под гранты.',
         gallery: [
           { type: 'image', src: asset('/assets/cases/project-dev/nahoul-bio.webp') },
           { type: 'image', src: asset('/assets/cases/project-dev/pfki-01.webp') },
@@ -374,7 +374,7 @@ export const groups = [
       {
         id: 'auto-collect',
         title: 'Авто-сбор информации',
-        summary: 'Автоматический сбор грантов и конкурсов для НКО и бизнеса.',
+        summary: 'Автомониторинг почты, грантов, новостей и YouTube: сводные дайджесты и темы для постов.',
         gallery: [
           { type: 'image', src: asset('/assets/cases/auto-collect/02.webp') },
           { type: 'image', src: asset('/assets/cases/auto-collect/01.webp') },

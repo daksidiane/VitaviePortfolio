@@ -568,9 +568,9 @@ a {
 }
 
 .lang-switch {
-  /* Desktop: M3 3-segment pill (RU | EN | FR) в правом верхнем углу */
+  /* Desktop: M3 3-segment pill (RU | EN | FR) выровнен по правому краю с .nav__name */
   position: absolute;
-  right: 32px;
+  right: var(--page-pad);
   top: 86px;
   z-index: 5;
 }

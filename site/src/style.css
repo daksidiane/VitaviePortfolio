@@ -2397,6 +2397,7 @@ button.materials__featured:active {
     transform: none;
     width: 100%;
     margin-left: 0;
+    will-change: auto;
   }
 
   .nav,

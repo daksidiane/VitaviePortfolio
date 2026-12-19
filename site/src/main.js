@@ -688,11 +688,11 @@ function render() {
 
   bindEvents()
   syncOpenCards()
-  fitHeroBlocks()
+  fitHeroBlocks({ force: true })
   updateNavIndicator({ instant: true })
   observeReveals()
   requestAnimationFrame(() => {
-    fitHeroBlocks()
+    fitHeroBlocks({ force: true })
     updateNavIndicator({ instant: true })
   })
 }
@@ -2583,18 +2583,29 @@ function clearNavScrollPin() {
  * - текст на кнопке никогда не переносится на 2-ю строку;
  * - если экран уже минимально допустимой ширины, оба блока пропорционально даунскейлятся.
  */
-function fitHeroBlocks() {
+let lastFitHeroKey = ''
+
+function fitHeroBlocks({ force = false } = {}) {
   const metricsSlot = document.querySelector('.hero-metrics-slot')
   const metrics = metricsSlot?.querySelector('.hero-metrics')
+  const ctaSlot = document.querySelector('.hero-cta-slot')
+  const ctaScale = ctaSlot?.querySelector('.hero-cta-scale')
+  const ctaBtn = ctaScale?.querySelector('.btn--lg')
+  const mobile = isMobileLayout()
+  const fitKey = `${mobile ? 'm' : 'd'}|${state.lang}|${metricsSlot?.clientWidth || 0}|${ctaSlot?.clientWidth || 0}`
+  if (!force && fitKey === lastFitHeroKey) return
+  lastFitHeroKey = fitKey
+
   if (metricsSlot && metrics) {
     const availW = metricsSlot.clientWidth
     if (availW > 0) {
+      const prevSlotH = metricsSlot.offsetHeight
+      /* Удерживаем высоту слота на время замера, чтобы position:absolute не схлопывал scrollHeight и не прыгал scrollY на мобиле */
+      if (prevSlotH > 0) metricsSlot.style.height = `${prevSlotH}px`
       metricsSlot.classList.remove('is-scaled')
-      metricsSlot.style.height = ''
       metrics.style.width = ''
       metrics.style.transform = ''
 
-      const mobile = isMobileLayout()
       const cols = mobile ? 2 : 4
       const cs = getComputedStyle(metrics)
       const colGap = parseFloat(cs.columnGap) || (mobile ? 8 : 16)
@@ -2642,19 +2653,19 @@ function fitHeroBlocks() {
         const naturalH = metrics.offsetHeight
         metrics.style.transform = `scale(${scale})`
         metricsSlot.style.height = `${Math.ceil(naturalH * scale)}px`
+      } else {
+        metricsSlot.style.height = ''
       }
     }
   }
 
-  const ctaSlot = document.querySelector('.hero-cta-slot')
-  const ctaScale = ctaSlot?.querySelector('.hero-cta-scale')
-  const ctaBtn = ctaScale?.querySelector('.btn--lg')
   if (ctaSlot && ctaScale && ctaBtn) {
     const rawAvailW = ctaSlot.clientWidth
-    const maxBtnW = isMobileLayout() ? Math.max(120, rawAvailW - 12) : rawAvailW
+    const maxBtnW = mobile ? Math.max(120, rawAvailW - 12) : rawAvailW
     if (maxBtnW > 0) {
+      const prevCtaH = ctaSlot.offsetHeight
+      if (prevCtaH > 0) ctaSlot.style.height = `${prevCtaH}px`
       ctaSlot.classList.remove('is-scaled')
-      ctaSlot.style.height = ''
       ctaScale.style.transform = ''
       const btnW = ctaBtn.offsetWidth
       if (btnW > maxBtnW + 0.5) {
@@ -2663,6 +2674,8 @@ function fitHeroBlocks() {
         ctaSlot.classList.add('is-scaled')
         ctaScale.style.transform = `translateX(-50%) scale(${scale})`
         ctaSlot.style.height = `${Math.ceil(btnH * scale)}px`
+      } else {
+        ctaSlot.style.height = ''
       }
     }
   }
@@ -2885,7 +2898,7 @@ function setLang(code) {
   groups = getGroups(state.lang)
   render()
   bindScaleObserver()
-  fitHeroBlocks()
+  fitHeroBlocks({ force: true })
   syncSiteScale()
   updateDeviceShade()
   updateNavScrollState()
@@ -3199,16 +3212,16 @@ window.addEventListener('resize', () => {
 
 render()
 bindScaleObserver()
-fitHeroBlocks()
+fitHeroBlocks({ force: true })
 syncSiteScale()
 if (document.fonts?.ready) {
   document.fonts.ready.then(() => {
-    fitHeroBlocks()
+    fitHeroBlocks({ force: true })
     syncSiteScale()
   })
 }
 window.addEventListener('load', () => {
-  fitHeroBlocks()
+  fitHeroBlocks({ force: true })
   syncSiteScale()
 })
 updateDeviceShade()
